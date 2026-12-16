@@ -1,1297 +1,1502 @@
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ระบบบัญชีแท็บเล็ต + AI (14 คอลัมน์ & สรรพากร 6 คอลัมน์)</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  body { font-family: 'Sarabun', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
-  .tab-active { border-bottom: 4px solid #2563eb; color: #1e40af; font-weight: 700; background-color: #eff6ff; }
-  .btn-touch { min-height: 48px; touch-action: manipulation; }
-  .btn-big { min-height: 56px; font-size: 1.05rem; font-weight: 700; touch-action: manipulation; }
-  /* Custom Scrollbar for Tablet */
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: #e2e8f0; }
-  ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
-  .blink-warning { animation: pulse-red 2s infinite; }
-  @keyframes pulse-red {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
-    50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
-  }
-</style>
-</head>
-<body class="text-slate-800 pb-20">
-
-<!-- TOP BAR: User Selector, Storage Meter, Quick Excel & AI Audit -->
-<header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg">
-  <div class="max-w-7xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-3">
-      <div class="bg-blue-600 p-2 rounded-lg font-bold text-lg">📊 AI-TaxAcc</div>
-      <!-- Active User Selector -->
-      <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-        <span class="text-xs text-slate-400">ผู้คีย์:</span>
-        <select id="activeUserSelect" onchange="changeActiveUser()" class="bg-transparent font-bold text-amber-300 text-sm focus:outline-none">
-        </select>
-        <button onclick="openUserModal()" class="ml-1 bg-slate-700 hover:bg-slate-600 text-xs px-2 py-1 rounded text-white">+ ชื่อ</button>
-      </div>
-    </div>
-
-    <!-- Storage Capacity Meter -->
-    <div class="flex-1 max-w-xs mx-2">
-      <div class="flex justify-between text-xs mb-1">
-        <span id="storageLabel" class="text-slate-300">พื้นที่เก็บข้อมูลรูป/บัญชี: 0%</span>
-        <span id="storageMB" class="text-slate-400">0.0 / 4.5 MB</span>
-      </div>
-      <div class="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
-        <div id="storageBar" class="bg-emerald-500 h-2.5 transition-all duration-300" style="width: 0%"></div>
-      </div>
-    </div>
-
-    <!-- Top Quick Action Buttons -->
-    <div class="flex items-center gap-2">
-      <button onclick="copyAuditPrompt()" class="btn-touch bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 text-sm">
-        <span>🕵️ ก๊อปให้ AI ตรวจบัญชีทั้งหมด</span>
-      </button>
-      <label class="btn-touch bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl shadow cursor-pointer flex items-center gap-1.5 text-sm">
-        <span>📂 โหลด Excel</span>
-        <input type="file" id="excelUploadInput" accept=".xlsx, .xls" class="hidden" onchange="importFromExcel(event)">
-      </label>
-      <button onclick="exportToExcel()" class="btn-touch bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 text-sm">
-        <span>💾 เซฟเป็น Excel</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Storage Warning Banner -->
-  <div id="storageAlertBanner" class="hidden bg-red-600 text-white text-center py-1.5 px-4 text-sm font-bold">
-    ⚠️ แจ้งเตือนขนาดไฟล์! ข้อมูลรูปภาพใกล้เต็มความจุเบราว์เซอร์แล้ว กรุณา "เซฟเป็น Excel" และ "ส่งออก PDF หลักฐาน" จากนั้นล้างรูปเก่าออก
-  </div>
-</header>
-
-<!-- MAIN CONTAINER -->
-<main class="max-w-7xl mx-auto px-3 pt-4 space-y-4">
-
-  <!-- SECTION 1: AI PROMPT WORKSPACE (Copy / Paste / Clear with Big Buttons) -->
-  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-        🤖 ศูนย์สั่งงาน AI (ก๊อปคำสั่งไปวางให้ AI -> นำรหัสที่ได้มาวางที่นี่)
-      </h2>
-      <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full font-semibold border border-blue-200">
-        เกณฑ์: ภาษีบุคคลธรรมดาหักตามจริง (ไม่มี VAT) | ลงบัญชีภายใน 3 วันทำการ
-      </span>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <!-- Box 1: Prompt to Copy to AI -->
-      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between">
-        <div>
-          <div class="flex justify-between items-center mb-1.5">
-            <label class="text-sm font-bold text-slate-700">1. คำสั่งสำหรับก๊อปไปวางใน AI (แนบรูปสลิป/บิลในแชต AI)</label>
-          </div>
-          <textarea id="aiPromptTemplate" rows="4" readonly class="w-full text-xs bg-white border border-slate-300 rounded-lg p-2.5 text-slate-600 focus:outline-none">ทำหน้าที่เป็นผู้เชี่ยวชาญบัญชีและภาษีไทย (บุคคลธรรมดาหักค่าใช้จ่ายตามจริง ไม่มี VAT ตามประกาศอธิบดีฯ ฉบับที่ 161) วิเคราะห์ข้อมูล/รูปสลิปนี้ แล้วตอบกลับเป็นรหัส JSON เท่านั้น (ห้ามอธิบายนอก JSON) ตามโครงสร้างนี้:
-[{"transaction_date":"YYYY-MM-DD","type":"รายรับ หรือ รายจ่าย","category":"หมวดหมู่เช่น ขายสินค้า/ต้นทุนสินค้า/ค่าขนส่ง/ค่าโฆษณา/ค่าน้ำไฟ/อื่นๆ","vendor_customer":"ชื่อร้านค้าหรือลูกค้า","description":"สรุปรายการสั้นๆ","amount":0.00,"evidence_status":"มีใบเสร็จ หรือ ใบสำคัญจ่าย+สลิป หรือ ไม่มีบิล","extra_info":"ข้อมูลส่วนเกินเช่น เลขที่บิล/ธนาคาร/รหัสอ้างอิง","missing_fields":["ระบุชื่อฟิลด์ที่มองไม่เห็นหรือไม่แน่ใจเช่น transaction_date, vendor_customer, amount, evidence_status"],"extra_columns":{}}]</textarea>
-        </div>
-        <div class="grid grid-cols-3 gap-2 mt-2.5">
-          <button onclick="copyText('aiPromptTemplate', 'คัดลอกคำสั่ง AI เรียบร้อย! นำไปวางคู่กับรูปสลิปใน AI ได้เลย')" class="col-span-2 btn-big bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow flex items-center justify-center gap-2">
-            📋 ก๊อปคำสั่งไปถาม AI
-          </button>
-          <button onclick="resetPromptTemplate()" class="btn-touch bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl">
-            🔄 รีเซ็ตคำสั่ง
-          </button>
-        </div>
-      </div>
-
-      <!-- Box 2: Paste AI Output Here -->
-      <div class="bg-blue-50/60 p-3.5 rounded-xl border border-blue-200 flex flex-col justify-between">
-        <div>
-          <label class="text-sm font-bold text-blue-900 block mb-1.5">2. วางรหัส JSON ที่ AI คลายออกมาที่นี่</label>
-          <textarea id="aiResponseInput" rows="4" placeholder='วางรหัส JSON ที่ AI ตอบกลับมาตรงนี้ เช่น [{"transaction_date":"2026-12-16", ...}]' class="w-full text-sm bg-white border border-blue-300 rounded-lg p-2.5 text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
-        </div>
-        <div class="grid grid-cols-4 gap-2 mt-2.5">
-          <button onclick="pasteToInput('aiResponseInput')" class="btn-touch bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl">
-            📥 วาง
-          </button>
-          <button onclick="clearInput('aiResponseInput')" class="btn-touch bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold rounded-xl">
-            🧹 ล้าง
-          </button>
-          <button onclick="processAIJson()" class="col-span-2 btn-big bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow flex items-center justify-center gap-1.5">
-            ⚡ นำเข้าและตรวจสอบ
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 2: LEGAL & COMPLIANCE ALERTS PANEL -->
-  <section id="legalAlertPanel" class="hidden bg-white rounded-2xl shadow-sm border-2 border-red-300 p-4">
-    <div class="flex items-center justify-between mb-2">
-      <h3 class="font-bold text-red-700 flex items-center gap-2 text-base">
-        🚨 ศูนย์แจ้งเตือนความเสี่ยงทางกฎหมาย / ข้อมูลไม่ครบถ้วน (<span id="alertCount">0</span> รายการ)
-      </h3>
-      <button onclick="toggleAlertDetails()" class="text-xs text-red-600 underline font-semibold">ซ่อน/แสดงรายละเอียด</button>
-    </div>
-    <div id="legalAlertList" class="space-y-2 max-h-48 overflow-y-auto text-sm"></div>
-  </section>
-
-  <!-- SECTION 3: SUMMARY CARDS & TABS -->
-  <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
-    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-      <div class="text-xs text-slate-500 font-semibold">รายรับรวมทั้งหมด</div>
-      <div id="sumIncome" class="text-xl font-bold text-emerald-600 mt-0.5">0.00 ฿</div>
-    </div>
-    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-      <div class="text-xs text-slate-500 font-semibold">รายจ่ายหักภาษีได้ (ช่อง K)</div>
-      <div id="sumDeductible" class="text-xl font-bold text-blue-600 mt-0.5">0.00 ฿</div>
-    </div>
-    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-      <div class="text-xs text-slate-500 font-semibold">รายจ่ายไม่มีบิล/บวกกลับ (ช่อง L)</div>
-      <div id="sumNonDeductible" class="text-xl font-bold text-rose-600 mt-0.5">0.00 ฿</div>
-    </div>
-    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-      <div class="text-xs text-slate-500 font-semibold">กำไรสุทธิทางภาษี (รับ - K)</div>
-      <div id="sumNetTaxProfit" class="text-xl font-bold text-slate-800 mt-0.5">0.00 ฿</div>
-    </div>
-  </section>
-
-  <!-- TABS & TOOLBAR -->
-  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-    <div class="flex flex-wrap items-center justify-between border-b border-slate-200 bg-slate-50 px-2">
-      <div class="flex">
-        <button id="tabBtn1" onclick="switchTab(1)" class="btn-touch px-4 py-3 text-sm tab-active transition">
-          🗂️ ชุดที่ 1: บัญชีหลังบ้าน + AI (14 คอลัมน์)
-        </button>
-        <button id="tabBtn2" onclick="switchTab(2)" class="btn-touch px-4 py-3 text-sm text-slate-600 hover:bg-slate-100 transition">
-          🏛️ ชุดที่ 2: รายงานเงินสดรับ-จ่าย สรรพากร (6 คอลัมน์)
-        </button>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 py-2 px-2">
-        <button onclick="openManualEntryModal()" class="btn-touch bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-3.5 py-2 rounded-xl shadow">
-          ➕ เพิ่มรายการเอง
-        </button>
-        <button onclick="addCustomColumnPrompt()" class="btn-touch bg-purple-100 hover:bg-purple-200 text-purple-800 text-sm font-bold px-3 py-2 rounded-xl border border-purple-300">
-          📐 + คอลัมน์เสริม
-        </button>
-        <button onclick="sortRecordsByDate()" class="btn-touch bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold px-3 py-2 rounded-xl">
-          📅 เรียงตามวันที่เกิดรายการ
-        </button>
-        <button onclick="exportEvidencePDF()" class="btn-touch bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold px-3.5 py-2 rounded-xl shadow">
-          📄 ส่งออก PDF หลักฐาน (เรียงรหัสใหม่)
-        </button>
-      </div>
-    </div>
-
-    <!-- TAB 1: 14-COLUMN BACKEND TABLE -->
-    <div id="viewTab1" class="overflow-x-auto">
-      <table class="w-full text-left border-collapse text-sm">
-        <thead>
-          <tr class="bg-slate-800 text-white text-xs uppercase">
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">รหัสอ้างอิง</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">A: หลักฐาน/ไฟล์รูป</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">B: วันที่ลงบัญชี</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">C: ผู้นำเข้า</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">D: วันที่เกิดรายการ</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">E: ประเภท</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">F: หมวดหมู่</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">G: คู่ค้า/ลูกค้า</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">H: รายละเอียด</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right">I: ยอดเงินสุทธิ</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">J: สถานะบิล</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right bg-blue-900">K: หักภาษีได้</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right bg-rose-900">L: บวกกลับ/ไม่มีบิล</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">M: ตรวจทาน</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">N: ข้อมูลเสริม (Extra)</th>
-            <th id="customColsHeaderContainer" class="hidden"></th>
-            <th class="p-2.5 whitespace-nowrap text-center">จัดการ</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody1" class="divide-y divide-slate-200"></tbody>
-      </table>
-    </div>
-
-    <!-- TAB 2: 6-COLUMN REVENUE DEPARTMENT REPORT -->
-    <div id="viewTab2" class="hidden overflow-x-auto">
-      <div class="p-3 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex flex-wrap justify-between items-center gap-2">
-        <span>📌 <strong>รายงานเงินสดรับ-จ่าย ตามประกาศอธิบดีกรมสรรพากร (ฉบับที่ 161)</strong> — ดึงข้อมูลอัตโนมัติจากชุดที่ 1 เฉพาะรายจ่ายที่มีหลักฐานพิสูจน์ผู้รับเงินได้</span>
-        <span class="font-bold">ยื่นแบบ ภ.ง.ด.90 / 94 (หักค่าใช้จ่ายตามจริง)</span>
-      </div>
-      <table class="w-full text-left border-collapse text-sm">
-        <thead>
-          <tr class="bg-slate-800 text-white text-xs">
-            <th class="p-3 border-r border-slate-700 w-32">1. วัน เดือน ปี</th>
-            <th class="p-3 border-r border-slate-700">2. รายการ (คู่ค้า + รายละเอียด)</th>
-            <th class="p-3 border-r border-slate-700 text-right w-36 bg-emerald-900">3. รายรับ (บาท)</th>
-            <th class="p-3 border-r border-slate-700 text-right w-36 bg-blue-900">4. รายจ่าย (บาท)</th>
-            <th class="p-3 border-r border-slate-700 w-64">5. หมายเหตุ (เลขที่เอกสาร/อ้างอิง)</th>
-            <th class="p-3 w-44">6. สรุปสะสม / หมายเหตุภาษี</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody2" class="divide-y divide-slate-200"></tbody>
-        <tfoot id="tableFoot2" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-400"></tfoot>
-      </table>
-    </div>
-  </section>
-</main>
-
-<!-- MODAL 1: MISSING FIELDS / AI COMPLETION / EDIT ENTRY -->
-<div id="entryModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
-  <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto">
-    <div class="flex justify-between items-center border-b pb-3">
-      <h3 id="modalTitle" class="text-lg font-bold text-slate-800">📝 บันทึก / แก้ไขรายการบัญชี</h3>
-      <button onclick="closeModal('entryModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
-    </div>
-
-    <!-- Missing Fields Alert Box inside Modal -->
-    <div id="modalMissingAlert" class="hidden bg-amber-50 border-l-4 border-amber-500 p-3 text-sm text-amber-900 rounded">
-      <p class="font-bold">⚠️ AI แจ้งว่าข้อมูลบางส่วนขาดหายหรือไม่ชัดเจน:</p>
-      <p id="modalMissingText" class="text-xs mt-1"></p>
-      <p class="text-xs mt-1 text-slate-600">คุณสามารถกรอกเพิ่มเติมด้านล่าง หรือกด <strong>"ข้ามไปก่อน (เตือนทีหลัง)"</strong> เพื่อบันทึกไว้ก่อนได้</p>
-    </div>
-
-    <form id="entryForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-      <input type="hidden" id="editIndex" value="-1">
-      
-      <div>
-        <label class="font-bold block mb-1">D: วันที่เกิดรายการ (รับ/จ่ายจริง) *</label>
-        <input type="date" id="f_transDate" class="w-full border rounded-lg p-2.5 bg-slate-50">
-      </div>
-      <div>
-        <label class="font-bold block mb-1">B: วันที่ลงบัญชี</label>
-        <input type="date" id="f_recDate" class="w-full border rounded-lg p-2.5 bg-slate-50">
-      </div>
-
-      <div>
-        <label class="font-bold block mb-1">E: ประเภท *</label>
-        <select id="f_type" class="w-full border rounded-lg p-2.5 bg-slate-50">
-          <option value="รายจ่าย">รายจ่าย</option>
-          <option value="รายรับ">รายรับ</option>
-        </select>
-      </div>
-      <div>
-        <label class="font-bold block mb-1">F: หมวดหมู่</label>
-        <input type="text" id="f_category" placeholder="เช่น ขายสินค้า, ต้นทุนสินค้า, ค่าขนส่ง" class="w-full border rounded-lg p-2.5">
-      </div>
-
-      <div>
-        <label class="font-bold block mb-1">G: คู่ค้า / ร้านค้า / ลูกค้า *</label>
-        <input type="text" id="f_vendor" placeholder="ชื่อร้านค้าหรือชื่อลูกค้า" class="w-full border rounded-lg p-2.5">
-      </div>
-      <div>
-        <label class="font-bold block mb-1">I: ยอดเงินสุทธิ (บาท) *</label>
-        <input type="number" step="0.01" id="f_amount" placeholder="0.00" class="w-full border rounded-lg p-2.5 font-bold text-right">
-      </div>
-
-      <div class="md:col-span-2">
-        <label class="font-bold block mb-1">H: รายละเอียดรายการ *</label>
-        <input type="text" id="f_desc" placeholder="สรุปสาระสำคัญว่าซื้อ/ขายอะไร" class="w-full border rounded-lg p-2.5">
-      </div>
-
-      <div>
-        <label class="font-bold block mb-1">J: ความสมบูรณ์ของบิล (เกณฑ์สรรพากร)</label>
-        <select id="f_evidence" class="w-full border rounded-lg p-2.5 bg-slate-50">
-          <option value="มีใบเสร็จ">มีใบเสร็จ / บิลเงินสดระบุผู้รับเงินชัดเจน</option>
-          <option value="ใบสำคัญจ่าย+สลิป">ใบสำคัญจ่าย + สลิปโอนเงิน + สำเนาบัตร</option>
-          <option value="ไม่มีบิล">ไม่มีบิล / มีแต่สลิปลอย (หักภาษีไม่ได้)</option>
-        </select>
-      </div>
-      <div>
-        <label class="font-bold block mb-1">M: สถานะการตรวจทาน</label>
-        <select id="f_verified" class="w-full border rounded-lg p-2.5 bg-slate-50">
-          <option value="รอตรวจ">รอตรวจ</option>
-          <option value="ครบถ้วน">ครบถ้วน</option>
-          <option value="ตามเอกสารเพิ่ม">ตามเอกสารเพิ่ม</option>
-        </select>
-      </div>
-
-      <div class="md:col-span-2">
-        <label class="font-bold block mb-1">N: ข้อมูลเสริม / ข้อมูลส่วนเกิน (Extra Info)</label>
-        <input type="text" id="f_extra" placeholder="เลขที่บิล, ชื่อบัญชีธนาคาร, ต้นทุนแฝง, มูลค่าเคลม" class="w-full border rounded-lg p-2.5">
-      </div>
-
-      <!-- Slip Image Upload -->
-      <div class="md:col-span-2 bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300">
-        <label class="font-bold block mb-1">A: แนบรูปภาพสลิป / ใบเสร็จ (ระบบจะบีบอัดอัตโนมัติเพื่อประหยัดพื้นที่)</label>
-        <div class="flex flex-wrap items-center gap-3">
-          <input type="file" id="f_imageInput" accept="image/*" onchange="handleSlipImageUpload(event)" class="text-xs">
-          <input type="text" id="f_rawInput" placeholder="ชื่อไฟล์หรือข้อความดิบอ้างอิง" class="flex-1 border rounded p-1.5 text-xs">
-        </div>
-        <div id="modalImagePreviewBox" class="mt-2 hidden flex items-center gap-3">
-          <img id="modalImagePreview" src="" class="h-16 w-16 object-cover rounded border">
-          <button type="button" onclick="removeCurrentModalImage()" class="text-xs text-red-600 underline">ลบรูปภาพนี้</button>
-        </div>
-      </div>
-
-      <!-- Dynamic Custom Columns inside Modal -->
-      <div id="modalCustomColumnsContainer" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-    </form>
-
-    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t">
-      <button type="button" onclick="closeModal('entryModal')" class="btn-touch px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold">ยกเลิก</button>
-      <button type="button" onclick="saveEntryFromModal(true)" class="btn-touch px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold">
-        ⏭️ ข้ามส่วนที่ขาด (แจ้งเตือนทีหลัง)
-      </button>
-      <button type="button" onclick="saveEntryFromModal(false)" class="btn-touch px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow">
-        💾 บันทึกรายการ
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL 2: IMAGE VIEWER -->
-<div id="imageViewerModal" class="fixed inset-0 bg-black/85 z-50 hidden flex flex-col items-center justify-center p-4">
-  <div class="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
-    <div class="p-3 bg-slate-900 text-white flex justify-between items-center">
-      <span id="viewerCaption" class="font-bold text-sm">หลักฐานอ้างอิง</span>
-      <button onclick="closeModal('imageViewerModal')" class="text-2xl font-bold px-2">&times;</button>
-    </div>
-    <div class="p-4 flex justify-center bg-slate-100 max-h-[75vh] overflow-auto">
-      <img id="viewerImg" src="" class="max-w-full max-h-[70vh] object-contain rounded shadow">
-    </div>
-  </div>
-</div>
-
-<!-- MODAL 3: USER MANAGEMENT -->
-<div id="userModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
-    <h3 class="text-lg font-bold">👤 จัดการรายชื่อผู้คีย์ข้อมูล</h3>
-    <div class="flex gap-2">
-      <input type="text" id="newUserNameInput" placeholder="พิมพ์ชื่อผู้คีย์ เช่น คุณเมย์, แอดมิน" class="flex-1 border rounded-xl px-3 py-2">
-      <button onclick="addNewUser()" class="btn-touch bg-blue-600 text-white font-bold px-4 rounded-xl">เพิ่ม</button>
-    </div>
-    <div id="userListContainer" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
-    <div class="text-right pt-2 border-t">
-      <button onclick="closeModal('userModal')" class="btn-touch bg-slate-200 px-4 py-2 rounded-xl font-bold">ปิดหน้าต่าง</button>
-    </div>
-  </div>
-</div>
-
-<!-- TOAST NOTIFICATION -->
-<div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold border border-slate-700"></div>
-
-<script>
-// ==================== STATE & INITIALIZATION ====================
-const STORAGE_KEY_RECORDS = 'ai_tax_acc_records_v1';
-const STORAGE_KEY_USERS = 'ai_tax_acc_users_v1';
-const STORAGE_KEY_ACTIVE_USER = 'ai_tax_acc_active_user_v1';
-const STORAGE_KEY_CUSTOM_COLS = 'ai_tax_acc_custom_cols_v1';
-
-let records = JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS) || '[]');
-let users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '["เจ้าของกิจการ", "แอดมินบัญชี"]');
-let activeUser = localStorage.getItem(STORAGE_KEY_ACTIVE_USER) || users[0];
-let customColumns = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_COLS) || '[]');
-
-let pendingAIQueue = [];
-let currentModalImageBase64 = '';
-let currentPendingMissingFields = [];
-
-window.onload = () => {
-  renderUserDropdown();
-  renderAll();
-};
-
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-    localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
-    localStorage.setItem(STORAGE_KEY_ACTIVE_USER, activeUser);
-    localStorage.setItem(STORAGE_KEY_CUSTOM_COLS, JSON.stringify(customColumns));
-    updateStorageMeter();
-  } catch (e) {
-    alert('⚠️ หน่วยความจำเบราว์เซอร์เต็ม! กรุณากด "เซฟเป็น Excel" และ "ส่งออก PDF หลักฐาน" ทันที จากนั้นลบรายการเก่าหรือรูปภาพออก');
-  }
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toastBox');
-  t.textContent = msg;
-  t.classList.remove('hidden');
-  setTimeout(() => t.classList.add('hidden'), 3500);
-}
-
-// ==================== STORAGE METER (70% & 80% WARNINGS) ====================
-function updateStorageMeter() {
-  const totalBytes = new Blob([
-    localStorage.getItem(STORAGE_KEY_RECORDS) || '',
-    localStorage.getItem(STORAGE_KEY_USERS) || ''
-  ]).size;
-  const maxBytes = 4.5 * 1024 * 1024; // ~4.5MB safe localStorage limit
-  const pct = Math.min(100, Math.round((totalBytes / maxBytes) * 100));
-  const mb = (totalBytes / (1024 * 1024)).toFixed(2);
-
-  const bar = document.getElementById('storageBar');
-  const label = document.getElementById('storageLabel');
-  const mbText = document.getElementById('storageMB');
-  const banner = document.getElementById('storageAlertBanner');
-
-  label.textContent = `พื้นที่เก็บข้อมูลรูป/บัญชี: ${pct}%`;
-  mbText.textContent = `${mb} / 4.5 MB`;
-  bar.style.width = `${pct}%`;
-
-  if (pct >= 80) {
-    bar.className = 'bg-red-600 h-2.5 transition-all duration-300';
-    banner.classList.remove('hidden');
-    banner.textContent = `🚨 วิกฤต! พื้นที่เก็บข้อมูลถึง ${pct}% แล้ว (เกิน 80%) กรุณาเซฟ Excel และส่งออก PDF หลักฐานทันทีก่อนข้อมูลเต็ม!`;
-  } else if (pct >= 70) {
-    bar.className = 'bg-amber-500 h-2.5 transition-all duration-300';
-    banner.classList.remove('hidden');
-    banner.textContent = `⚠️ แจ้งเตือน! พื้นที่เก็บข้อมูลถึง ${pct}% แล้ว (เกิน 70%) แนะนำให้เซฟ Excel และส่งออก PDF สำรองไว้ก่อน`;
-  } else {
-    bar.className = 'bg-emerald-500 h-2.5 transition-all duration-300';
-    banner.classList.add('hidden');
-  }
-}
-
-// ==================== USER MANAGEMENT ====================
-function renderUserDropdown() {
-  const sel = document.getElementById('activeUserSelect');
-  sel.innerHTML = users.map(u => `<option value="${u}" ${u === activeUser ? 'selected' : ''}>${u}</option>`).join('');
-}
-
-function changeActiveUser() {
-  activeUser = document.getElementById('activeUserSelect').value;
-  saveState();
-  showToast(`เปลี่ยนผู้คีย์ข้อมูลเป็น: ${activeUser}`);
-}
-
-function openUserModal() {
-  renderUserList();
-  document.getElementById('userModal').classList.remove('hidden');
-}
-
-function renderUserList() {
-  const container = document.getElementById('userListContainer');
-  container.innerHTML = users.map((u, idx) => `
-    <div class="flex justify-between items-center bg-slate-100 px-3 py-2 rounded-lg">
-      <span class="font-semibold">${u}</span>
-      ${users.length > 1 ? `<button onclick="deleteUser(${idx})" class="text-xs text-red-600 font-bold">ลบ</button>` : ''}
-    </div>
-  `).join('');
-}
-
-function addNewUser() {
-  const inp = document.getElementById('newUserNameInput');
-  const name = inp.value.trim();
-  if (!name) return;
-  if (!users.includes(name)) {
-    users.push(name);
-    activeUser = name;
-    saveState();
-    renderUserDropdown();
-    renderUserList();
-  }
-  inp.value = '';
-}
-
-function deleteUser(idx) {
-  users.splice(idx, 1);
-  if (!users.includes(activeUser)) activeUser = users[0];
-  saveState();
-  renderUserDropdown();
-  renderUserList();
-}
-
-// ==================== CLIPBOARD HELPERS ====================
-async function copyText(elementId, successMsg) {
-  const el = document.getElementById(elementId);
-  try {
-    await navigator.clipboard.writeText(el.value);
-    showToast(successMsg);
-  } catch (err) {
-    el.select();
-    document.execCommand('copy');
-    showToast(successMsg);
-  }
-}
-
-async function pasteToInput(elementId) {
-  try {
-    const text = await navigator.clipboard.readText();
-    document.getElementById(elementId).value = text;
-    showToast('วางข้อมูลจากคลิปบอร์ดแล้ว');
-  } catch (err) {
-    showToast('กรุณากดค้างในช่องแล้วเลือก "วาง" (Paste)');
-  }
-}
-
-function clearInput(elementId) {
-  document.getElementById(elementId).value = '';
-  showToast('ล้างข้อความเรียบร้อย');
-}
-
-function resetPromptTemplate() {
-  document.getElementById('aiPromptTemplate').value = `ทำหน้าที่เป็นผู้เชี่ยวชาญบัญชีและภาษีไทย (บุคคลธรรมดาหักค่าใช้จ่ายตามจริง ไม่มี VAT ตามประกาศอธิบดีฯ ฉบับที่ 161) วิเคราะห์ข้อมูล/รูปสลิปนี้ แล้วตอบกลับเป็นรหัส JSON เท่านั้น (ห้ามอธิบายนอก JSON) ตามโครงสร้างนี้:
-[{"transaction_date":"YYYY-MM-DD","type":"รายรับ หรือ รายจ่าย","category":"หมวดหมู่เช่น ขายสินค้า/ต้นทุนสินค้า/ค่าขนส่ง/ค่าโฆษณา/ค่าน้ำไฟ/อื่นๆ","vendor_customer":"ชื่อร้านค้าหรือลูกค้า","description":"สรุปรายการสั้นๆ","amount":0.00,"evidence_status":"มีใบเสร็จ หรือ ใบสำคัญจ่าย+สลิป หรือ ไม่มีบิล","extra_info":"ข้อมูลส่วนเกินเช่น เลขที่บิล/ธนาคาร/รหัสอ้างอิง","missing_fields":["ระบุชื่อฟิลด์ที่มองไม่เห็นหรือไม่แน่ใจเช่น transaction_date, vendor_customer, amount, evidence_status"],"extra_columns":{}}]`;
-  showToast('รีเซ็ตคำสั่ง AI เป็นค่าเริ่มต้นแล้ว');
-}
-
-// ==================== AI AUDIT PROMPT GENERATOR ====================
-async function copyAuditPrompt() {
-  const cleanData = records.map((r, i) => ({
-    ref: `REF-${String(i + 1).padStart(3, '0')}`,
-    recorded_date: r.recordedDate,
-    recorded_by: r.recordedBy,
-    transaction_date: r.transactionDate,
-    type: r.type,
-    category: r.category,
-    vendor_customer: r.vendorCustomer,
-    description: r.description,
-    amount: r.amount,
-    evidence_status: r.evidenceStatus,
-    tax_deductible: r.taxDeductible,
-    non_deductible: r.nonDeductible,
-    extra_info: r.extraInfo
-  }));
-
-  const auditPrompt = `กรุณาตรวจสอบการลงบัญชีชุดนี้ให้หน่อยว่ามีอะไรแปลกๆ ผิดปกติ รายการซ้ำซ้อน ลงบัญชีล่าช้าเกิน 3 วันทำการตามประกาศอธิบดีกรมสรรพากร ฉบับที่ 161 หรือมีความเสี่ยงทางภาษี (บุคคลธรรมดาหักค่าใช้จ่ายตามจริง ไม่มี VAT) ตรงไหนบ้าง โดยระบุรหัสอ้างอิง (ref) ของรายการที่มีปัญหาให้ชัดเจนเพื่อจะได้เลื่อนขึ้นไปแก้ไขได้ง่าย:\n\n${JSON.stringify(cleanData, null, 2)}`;
-
-  try {
-    await navigator.clipboard.writeText(auditPrompt);
-    showToast('🕵️ คัดลอกข้อมูลบัญชีทั้งหมด + คำสั่งตรวจสอบเรียบร้อย! นำไปวางให้ AI ตรวจได้เลย');
-  } catch (e) {
-    alert('คัดลอกไม่สำเร็จ กรุณาอนุญาตสิทธิ์ Clipboard');
-  }
-}
-
-// ==================== AI JSON PARSING, DUPLICATE & MISSING CHECK ====================
-function processAIJson() {
-  const raw = document.getElementById('aiResponseInput').value.trim();
-  if (!raw) {
-    showToast('⚠️ กรุณาวางรหัส JSON ที่ได้จาก AI ก่อน');
-    return;
-  }
-
-  try {
-    // Extract JSON array even if wrapped in ```json ... ```
-    const jsonMatch = raw.match(/\[[\s\S]*\]/) || raw.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('ไม่พบรูปแบบ JSON');
-    let parsed = JSON.parse(jsonMatch[0]);
-    if (!Array.isArray(parsed)) parsed = [parsed];
-
-    pendingAIQueue = parsed;
-    document.getElementById('aiResponseInput').value = '';
-    processNextAIItem();
-  } catch (err) {
-    alert('❌ รูปแบบรหัสไม่ถูกต้อง กรุณาตรวจสอบว่าก๊อปโค้ด JSON จาก AI มาครบถ้วนหรือไม่\nรายละเอียด: ' + err.message);
-  }
-}
-
-function processNextAIItem() {
-  if (pendingAIQueue.length === 0) {
-    renderAll();
-    showToast('✅ นำเข้าข้อมูลจาก AI เรียบร้อยแล้ว');
-    return;
-  }
-
-  const item = pendingAIQueue.shift();
-  const todayStr = new Date().toISOString().split('T')[0];
-
-  // Check duplicates (same date + amount + vendor)
-  const isDuplicate = records.some(r =>
-    r.transactionDate === item.transaction_date &&
-    Number(r.amount) === Number(item.amount) &&
-    (r.vendorCustomer || '').trim() === (item.vendor_customer || '').trim()
-  );
-
-  let extraNotes = item.extra_info || '';
-  if (isDuplicate) {
-    extraNotes = `[⚠️ ตรวจพบข้อมูลซ้ำกับรายการก่อนหน้า] ` + extraNotes;
-  }
-
-  // Handle extra_columns suggested by AI
-  if (item.extra_columns && typeof item.extra_columns === 'object') {
-    const keys = Object.keys(item.extra_columns);
-    for (const k of keys) {
-      if (!customColumns.includes(k)) {
-        if (confirm(`🤖 AI พบข้อมูลเพิ่มเติม "${k}" (${item.extra_columns[k]})\nคุณต้องการสร้างคอลัมน์ "${k}" เพิ่มในตารางหรือไม่? (หากกดยกเลิก ระบบจะเก็บไว้ในช่อง Extra_Info แทน)`)) {
-          customColumns.push(k);
-        } else {
-          extraNotes += ` | ${k}: ${item.extra_columns[k]}`;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบบันทึกบัญชีและการนับคลังสินค้า (บุคคลธรรมดา หักค่าใช้จ่ายตามจริง ไม่มี VAT)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
         }
       }
+    };
+  </script>
+  <style>
+    /* Custom styling for smooth sticky headers, crisp table borders, and tactile cell editing */
+    body {
+      font-family: 'IBM Plex Sans Thai', 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
-  }
 
-  // Detect missing fields
-  const missing = Array.isArray(item.missing_fields) ? [...item.missing_fields] : [];
-  if (!item.transaction_date && !missing.includes('transaction_date')) missing.push('transaction_date');
-  if (!item.vendor_customer && !missing.includes('vendor_customer')) missing.push('vendor_customer');
-  if ((item.amount === undefined || item.amount === null || item.amount === '') && !missing.includes('amount')) missing.push('amount');
-
-  const newRecord = {
-    rawInput: 'AI_Import_' + todayStr,
-    imageData: '',
-    recordedDate: todayStr,
-    recordedBy: activeUser,
-    transactionDate: item.transaction_date || '',
-    type: item.type === 'รายรับ' ? 'รายรับ' : 'รายจ่าย',
-    category: item.category || 'ทั่วไป',
-    vendorCustomer: item.vendor_customer || '',
-    description: item.description || '',
-    amount: Number(item.amount) || 0,
-    evidenceStatus: item.evidence_status || 'ไม่มีบิล',
-    verified: missing.length > 0 || isDuplicate ? 'ตามเอกสารเพิ่ม' : 'รอตรวจ',
-    extraInfo: extraNotes.trim(),
-    skippedMissing: false,
-    customData: item.extra_columns || {}
-  };
-
-  calculateTaxColumns(newRecord);
-  records.push(newRecord);
-  saveState();
-
-  // If missing fields or duplicate, prompt user immediately via Modal
-  if (missing.length > 0 || isDuplicate) {
-    openEditModal(records.length - 1, missing, isDuplicate);
-  } else {
-    processNextAIItem();
-  }
-}
-
-// ==================== TAX & LEGAL COMPLIANCE LOGIC ====================
-function calculateTaxColumns(rec) {
-  const amt = Number(rec.amount) || 0;
-  if (rec.type === 'รายรับ') {
-    rec.taxDeductible = 0;
-    rec.nonDeductible = 0;
-  } else {
-    if (rec.evidenceStatus === 'มีใบเสร็จ' || rec.evidenceStatus === 'ใบสำคัญจ่าย+สลิป') {
-      rec.taxDeductible = amt;
-      rec.nonDeductible = 0;
-    } else {
-      rec.taxDeductible = 0;
-      rec.nonDeductible = amt;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-  }
-}
 
-function getBusinessDaysDiff(startDateStr, endDateStr) {
-  if (!startDateStr || !endDateStr) return 0;
-  const start = new Date(startDateStr);
-  const end = new Date(endDateStr);
-  if (isNaN(start) || isNaN(end) || end <= start) return 0;
+    /* Sticky table wrapper and multi-tier sticky headers */
+    .table-scroll-container {
+      max-height: calc(100vh - 290px);
+      min-height: 420px;
+      overflow: auto;
+      position: relative;
+      border-radius: 0.75rem;
+    }
 
-  let count = 0;
-  let cur = new Date(start);
-  while (cur < end) {
-    cur.setDate(cur.getDate() + 1);
-    const day = cur.getDay();
-    if (day !== 0 && day !== 6) count++; // Exclude Sat & Sun
-  }
-  return count;
-}
+    thead.sticky-ledger-head {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
 
-function evaluateRecordWarnings(rec, index) {
-  const warnings = [];
-  const refCode = `REF-${String(index + 1).padStart(3, '0')}`;
+    thead.sticky-ledger-head tr.col-title-row th {
+      position: sticky;
+      top: 0;
+      z-index: 32;
+      background-color: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+    }
 
-  // 1. Missing fields check
-  if (!rec.transactionDate || !rec.vendorCustomer || !rec.description) {
-    warnings.push({
-      level: 'warning',
-      ref: refCode,
-      index,
-      text: `[${refCode}] ข้อมูลยังไม่ครบถ้วน (ขาดวันที่เกิดรายการ / คู่ค้า / รายละเอียด) — กดเพื่อเติมข้อมูล`
-    });
-  }
+    thead.sticky-ledger-head tr.col-guide-row th {
+      position: sticky;
+      top: 42px;
+      z-index: 31;
+      background-color: #eef2ff;
+      color: #312e81;
+      border-bottom: 2px solid #c7d2fe;
+      font-weight: 500;
+    }
 
-  // 2. Late recording (> 3 business days per Revenue Dept Notification No. 161)
-  const delayDays = getBusinessDaysDiff(rec.transactionDate, rec.recordedDate);
-  if (delayDays > 3) {
-    warnings.push({
-      level: 'severe',
-      ref: refCode,
-      index,
-      text: `🚨 [${refCode}] ผิดเกณฑ์ลงบัญชีล่าช้า (${delayDays} วันทำการ)! ประกาศอธิบดีฯ ฉบับที่ 161 กำหนดให้ลงรายงานเงินสดรับ-จ่าย ภายใน 3 วันทำการนับแต่วันที่มีรายการ (หากไม่จัดทำหรือล่าช้าอาจถูกประเมินภาษีและมีโทษปรับทางอาญาตามมาตรา 35 ทวิ แห่งประมวลรัษฎากร สูงสุด 2,000 บาท)`
-    });
-  }
+    /* Editable cell hover and active states */
+    td.editable-cell {
+      cursor: pointer;
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+      position: relative;
+    }
 
-  // 3. No receipt / Unsubstantiated expense (Illegal to deduct as tax expense)
-  if (rec.type === 'รายจ่าย' && rec.evidenceStatus === 'ไม่มีบิล' && rec.amount > 0) {
-    warnings.push({
-      level: 'severe',
-      ref: refCode,
-      index,
-      text: `⛔ [${refCode}] รายจ่ายไม่มีหลักฐานพิสูจน์ผู้รับเงิน (${rec.amount.toLocaleString()} บาท): ห้ามนำไปหักเป็นค่าใช้จ่ายทางภาษีเด็ดขาด! ระบบแยกยอดไปช่อง L (บวกกลับ) แล้ว หากนำไปหักภาษีโดยไม่มีบิลจะถือเป็นการยื่นรายการเท็จ มีเบี้ยปรับ 1-2 เท่า และเงินเพิ่ม 1.5% ต่อเดือน`
-    });
-  }
+    td.editable-cell:hover {
+      background-color: #fef9c3 !important;
+      box-shadow: inset 0 0 0 1.5px #eab308;
+    }
 
-  // 4. Duplicate warning in extraInfo
-  if ((rec.extraInfo || '').includes('ตรวจพบข้อมูลซ้ำ')) {
-    warnings.push({
-      level: 'warning',
-      ref: refCode,
-      index,
-      text: `⚠️ [${refCode}] ตรวจพบรายการซ้ำซ้อนกับรายการก่อนหน้า กรุณาตรวจสอบว่าลงซ้ำหรือไม่`
-    });
-  }
+    td.editable-cell::after {
+      content: "✎";
+      opacity: 0;
+      font-size: 10px;
+      color: #92400e;
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
 
-  return warnings;
-}
+    td.editable-cell:hover::after {
+      opacity: 0.75;
+    }
 
-// ==================== RENDER TABLES & ALERTS ====================
-function renderAll() {
-  renderTable1();
-  renderTable2();
-  renderAlertsAndSummary();
-  updateStorageMeter();
-}
+    .cell-editor-input {
+      width: 100%;
+      padding: 0.35rem 0.45rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      border: 2px solid #2563eb;
+      border-radius: 0.375rem;
+      background-color: #ffffff;
+      color: #0f172a;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+    }
 
-function renderTable1() {
-  const tbody = document.getElementById('tableBody1');
-  const customHeader = document.getElementById('customColsHeaderContainer');
+    /* Custom subtle scrollbar */
+    .table-scroll-container::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
 
-  if (customColumns.length > 0) {
-    customHeader.classList.remove('hidden');
-    customHeader.outerHTML = customColumns.map(c => `<th class="p-2.5 border-r border-slate-700 whitespace-nowrap bg-purple-900">${c}</th>`).join('') + `<th id="customColsHeaderContainer" class="hidden"></th>`;
-  }
+    .table-scroll-container::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
 
-  if (records.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="16" class="p-8 text-center text-slate-400">ยังไม่มีรายการบัญชี กด "ก๊อปคำสั่งไปถาม AI" หรือ "เพิ่มรายการเอง" ด้านบนได้เลย</td></tr>`;
-    return;
-  }
+    .table-scroll-container::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+      border: 2px solid #f1f5f9;
+    }
 
-  tbody.innerHTML = records.map((r, idx) => {
-    const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const delayDays = getBusinessDaysDiff(r.transactionDate, r.recordedDate);
-    const isLate = delayDays > 3;
-    const isNoBill = r.type === 'รายจ่าย' && r.evidenceStatus === 'ไม่มีบิล';
-    const isMissing = !r.transactionDate || !r.vendorCustomer || !r.description;
+    .table-scroll-container::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
-    const rowBg = isLate || isNoBill ? 'bg-red-50/60' : (isMissing ? 'bg-amber-50/60' : 'hover:bg-slate-50');
-    const customCells = customColumns.map(c => `<td class="p-2 border-r text-xs">${(r.customData && r.customData[c]) || '-'}</td>`).join('');
-
-    return `
-      <tr class="${rowBg} transition">
-        <td class="p-2 border-r font-mono font-bold text-xs text-slate-700 whitespace-nowrap">${refCode}</td>
-        <td class="p-2 border-r whitespace-nowrap">
-          ${r.imageData
-            ? `<button onclick="viewSlipImage(${idx})" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1">🖼️ ดูสลิป (${refCode})</button>`
-            : `<span class="text-xs text-slate-400">${r.rawInput || 'ไม่มีรูป'}</span>`
-          }
-        </td>
-        <td class="p-2 border-r text-xs whitespace-nowrap ${isLate ? 'text-red-700 font-bold' : ''}">
-          ${r.recordedDate || '-'} ${isLate ? `(ช้า ${delayDays} วัน!)` : ''}
-        </td>
-        <td class="p-2 border-r text-xs whitespace-nowrap font-semibold text-slate-600">${r.recordedBy || '-'}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap font-bold">${r.transactionDate || '<span class="text-red-500">ขาดวันที่!</span>'}</td>
-        <td class="p-2 border-r whitespace-nowrap">
-          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.type === 'รายรับ' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
-            ${r.type}
+  <!-- Top Sticky Summary & Tax Context Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5">
+      <!-- Top Row: Title + Tax Rule Badge + Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-sm">฿</span>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                สมุดรวมบัญชีการเงิน &amp; นับคลังสินค้า
+              </h1>
+              <p class="text-[11px] sm:text-xs text-slate-500">
+                บุคคลธรรมดา หักค่าใช้จ่ายตามจริง ไม่มี VAT (อ้างอิงประกาศอธิบดีฯ ฉบับที่ 161) • ดับเบิลคลิกที่เซลล์ใดก็ได้เพื่อแก้ไขทันที
+              </p>
+            </div>
+          </div>
+          <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+            หักค่าใช้จ่ายตามจริง • ไม่มี VAT (ป.อ. 161)
           </span>
-        </td>
-        <td class="p-2 border-r text-xs whitespace-nowrap">${r.category || '-'}</td>
-        <td class="p-2 border-r text-xs font-semibold">${r.vendorCustomer || '<span class="text-red-500">ขาดคู่ค้า!</span>'}</td>
-        <td class="p-2 border-r text-xs max-w-xs truncate" title="${r.description}">${r.description || '-'}</td>
-        <td class="p-2 border-r text-right font-bold whitespace-nowrap">${Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap">
-          <span class="px-2 py-0.5 rounded text-xs font-semibold ${isNoBill ? 'bg-red-200 text-red-900' : 'bg-slate-200 text-slate-800'}">
-            ${r.evidenceStatus}
-          </span>
-        </td>
-        <td class="p-2 border-r text-right font-bold text-blue-700 bg-blue-50/40 whitespace-nowrap">${Number(r.taxDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-right font-bold text-rose-700 bg-rose-50/40 whitespace-nowrap">${Number(r.nonDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap">
-          <span class="px-2 py-0.5 rounded text-xs ${r.verified === 'ครบถ้วน' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.verified}</span>
-        </td>
-        <td class="p-2 border-r text-xs text-slate-600 max-w-xs truncate" title="${r.extraInfo}">${r.extraInfo || '-'}</td>
-        ${customCells}
-        <td class="p-2 text-center whitespace-nowrap space-x-1">
-          <button onclick="openEditModal(${idx})" class="bg-slate-200 hover:bg-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold">✏️ แก้ไข</button>
-          <button onclick="deleteRecord(${idx})" class="bg-red-100 hover:bg-red-200 text-red-700 px-2 py-1.5 rounded-lg text-xs font-bold">🗑️</button>
-        </td>
-      </tr>
-    `;
-  }).join('');
-}
+        </div>
 
-function renderTable2() {
-  const tbody = document.getElementById('tableBody2');
-  const tfoot = document.getElementById('tableFoot2');
-
-  let totalIn = 0;
-  let totalOut = 0;
-  let runningBalance = 0;
-
-  if (records.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">ยังไม่มีข้อมูลสำหรับออกรายงานสรรพากร</td></tr>`;
-    tfoot.innerHTML = '';
-    return;
-  }
-
-  tbody.innerHTML = records.map((r, idx) => {
-    const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const inc = r.type === 'รายรับ' ? Number(r.amount) : 0;
-    const exp = r.type === 'รายจ่าย' ? Number(r.taxDeductible) : 0; // Only deductible expenses per Revenue Dept rules
-    totalIn += inc;
-    totalOut += exp;
-    runningBalance += (inc - exp);
-
-    const isUnclaimedExpense = r.type === 'รายจ่าย' && exp === 0 && r.amount > 0;
-    const noteText = `[${refCode}] ${r.evidenceStatus}${r.extraInfo ? ' | ' + r.extraInfo : ''}`;
-
-    return `
-      <tr class="${isUnclaimedExpense ? 'bg-slate-100 text-slate-400' : 'hover:bg-slate-50'}">
-        <td class="p-2.5 border-r text-xs font-semibold whitespace-nowrap">${r.transactionDate || 'ไม่ระบุวันที่'}</td>
-        <td class="p-2.5 border-r text-xs">
-          <strong>${r.vendorCustomer || 'ไม่ระบุคู่ค้า'}</strong> — ${r.description || '-'}
-          ${isUnclaimedExpense ? '<span class="ml-1 text-red-500 font-bold">(ไม่มีบิล: ไม่นำมาหักรายจ่ายทางภาษี)</span>' : ''}
-        </td>
-        <td class="p-2.5 border-r text-right font-bold text-emerald-700">${inc > 0 ? inc.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
-        <td class="p-2.5 border-r text-right font-bold text-blue-700">${exp > 0 ? exp.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
-        <td class="p-2.5 border-r text-xs">${noteText}</td>
-        <td class="p-2.5 text-right text-xs font-mono font-bold">${runningBalance.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-      </tr>
-    `;
-  }).join('');
-
-  tfoot.innerHTML = `
-    <tr>
-      <td colspan="2" class="p-3 text-right">รวมยอดเงินสดรับ - จ่ายสุทธิ (สำหรับกรอกแบบ ภ.ง.ด.90 / 94):</td>
-      <td class="p-3 text-right text-emerald-700 text-base">${totalIn.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-      <td class="p-3 text-right text-blue-700 text-base">${totalOut.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-      <td colspan="2" class="p-3 text-right text-slate-900 text-base">กำไรสุทธิ: ${(totalIn - totalOut).toLocaleString('th-TH', {minimumFractionDigits: 2})} ฿</td>
-    </tr>
-  `;
-}
-
-function renderAlertsAndSummary() {
-  let sumIn = 0, sumK = 0, sumL = 0;
-  let allWarnings = [];
-
-  records.forEach((r, idx) => {
-    if (r.type === 'รายรับ') sumIn += Number(r.amount) || 0;
-    sumK += Number(r.taxDeductible) || 0;
-    sumL += Number(r.nonDeductible) || 0;
-    allWarnings = allWarnings.concat(evaluateRecordWarnings(r, idx));
-  });
-
-  document.getElementById('sumIncome').textContent = sumIn.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿';
-  document.getElementById('sumDeductible').textContent = sumK.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿';
-  document.getElementById('sumNonDeductible').textContent = sumL.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿';
-  document.getElementById('sumNetTaxProfit').textContent = (sumIn - sumK).toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿';
-
-  const panel = document.getElementById('legalAlertPanel');
-  const list = document.getElementById('legalAlertList');
-  document.getElementById('alertCount').textContent = allWarnings.length;
-
-  if (allWarnings.length > 0) {
-    panel.classList.remove('hidden');
-    list.innerHTML = allWarnings.map(w => `
-      <div onclick="openEditModal(${w.index})" class="cursor-pointer p-2.5 rounded-xl border flex justify-between items-center gap-2 ${
-        w.level === 'severe'
-          ? 'bg-red-100 border-red-400 text-red-950 font-semibold blink-warning'
-          : 'bg-amber-50 border-amber-300 text-amber-900'
-      }">
-        <span>${w.text}</span>
-        <span class="text-xs underline whitespace-nowrap font-bold">แก้ไขรายการ &rarr;</span>
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button
+            id="btnAddRow"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-sm transition cursor-pointer"
+          >
+            <span>+ เพิ่มแถวใหม่</span>
+          </button>
+          <button
+            id="btnAddStockCount"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-sm transition cursor-pointer"
+          >
+            <span>+ เพิ่มรายการนับคลัง</span>
+          </button>
+          <button
+            id="btnExportJson"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition cursor-pointer"
+          >
+            <span>ส่งออก JSON</span>
+          </button>
+          <button
+            id="btnResetData"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer"
+            title="รีเซ็ตข้อมูลกลับเป็นชุดเริ่มต้นจากสมุดบันทึก"
+          >
+            <span>รีเซ็ตข้อมูล</span>
+          </button>
+        </div>
       </div>
-    `).join('');
-  } else {
-    panel.classList.add('hidden');
-  }
-}
 
-function toggleAlertDetails() {
-  document.getElementById('legalAlertList').classList.toggle('hidden');
-}
+      <!-- Summary KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg px-3 py-1.5">
+          <div class="text-[11px] font-medium text-emerald-700 flex items-center justify-between">
+            <span>รายรับจริง (เงินได้/ขาย)</span>
+            <span class="text-[10px] bg-emerald-100 px-1.5 rounded">money_effect: in</span>
+          </div>
+          <div id="kpiIncome" class="text-sm sm:text-base font-bold text-emerald-900 tabular-nums mt-0.5">0.00</div>
+        </div>
 
-// ==================== MODAL & MANUAL ENTRY / EDIT ====================
-function openManualEntryModal() {
-  const todayStr = new Date().toISOString().split('T')[0];
-  document.getElementById('modalTitle').textContent = '➕ เพิ่มรายการบัญชีใหม่';
-  document.getElementById('editIndex').value = -1;
-  document.getElementById('modalMissingAlert').classList.add('hidden');
+        <div class="bg-rose-50/80 border border-rose-200 rounded-lg px-3 py-1.5">
+          <div class="text-[11px] font-medium text-rose-700 flex items-center justify-between">
+            <span>รายจ่ายจริง (หักค่าใช้จ่าย)</span>
+            <span class="text-[10px] bg-rose-100 px-1.5 rounded">money_effect: out</span>
+          </div>
+          <div id="kpiExpense" class="text-sm sm:text-base font-bold text-rose-900 tabular-nums mt-0.5">0.00</div>
+        </div>
 
-  document.getElementById('f_transDate').value = todayStr;
-  document.getElementById('f_recDate').value = todayStr;
-  document.getElementById('f_type').value = 'รายจ่าย';
-  document.getElementById('f_category').value = '';
-  document.getElementById('f_vendor').value = '';
-  document.getElementById('f_amount').value = '';
-  document.getElementById('f_desc').value = '';
-  document.getElementById('f_evidence').value = 'มีใบเสร็จ';
-  document.getElementById('f_verified').value = 'รอตรวจ';
-  document.getElementById('f_extra').value = '';
-  document.getElementById('f_rawInput').value = '';
-  currentModalImageBase64 = '';
-  document.getElementById('modalImagePreviewBox').classList.add('hidden');
+        <div class="bg-indigo-50/80 border border-indigo-200 rounded-lg px-3 py-1.5">
+          <div class="text-[11px] font-medium text-indigo-700 flex items-center justify-between">
+            <span>กำไร/ส่วนต่างสุทธิ (เงินจริง)</span>
+            <span class="text-[10px] bg-indigo-100 px-1.5 rounded">รับจริง - จ่ายจริง</span>
+          </div>
+          <div id="kpiNet" class="text-sm sm:text-base font-bold text-indigo-900 tabular-nums mt-0.5">0.00</div>
+        </div>
 
-  renderModalCustomColumns({});
-  document.getElementById('entryModal').classList.remove('hidden');
-}
+        <div class="bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5">
+          <div class="text-[11px] font-medium text-slate-700 flex items-center justify-between">
+            <span>โอนระหว่างบัญชี / ค้างจ่าย</span>
+            <span class="text-[10px] bg-slate-200 px-1.5 rounded">ไม่นับซ้ำภาษี</span>
+          </div>
+          <div id="kpiTransferUnpaid" class="text-sm sm:text-base font-bold text-slate-800 tabular-nums mt-0.5">0.00</div>
+        </div>
 
-function openEditModal(idx, missingFields = [], isDuplicate = false) {
-  const r = records[idx];
-  document.getElementById('modalTitle').textContent = `✏️ แก้ไขรายการ REF-${String(idx + 1).padStart(3, '0')}`;
-  document.getElementById('editIndex').value = idx;
-
-  const alertBox = document.getElementById('modalMissingAlert');
-  if (missingFields.length > 0 || isDuplicate) {
-    alertBox.classList.remove('hidden');
-    let msg = '';
-    if (missingFields.length > 0) msg += `ช่องที่ขาดข้อมูล: ${missingFields.join(', ')} `;
-    if (isDuplicate) msg += `| ⚠️ รายการนี้มีวันที่ ยอดเงิน และคู่ค้าตรงกับรายการที่มีอยู่แล้ว`;
-    document.getElementById('modalMissingText').textContent = msg;
-  } else {
-    alertBox.classList.add('hidden');
-  }
-
-  document.getElementById('f_transDate').value = r.transactionDate || '';
-  document.getElementById('f_recDate').value = r.recordedDate || '';
-  document.getElementById('f_type').value = r.type || 'รายจ่าย';
-  document.getElementById('f_category').value = r.category || '';
-  document.getElementById('f_vendor').value = r.vendorCustomer || '';
-  document.getElementById('f_amount').value = r.amount || '';
-  document.getElementById('f_desc').value = r.description || '';
-  document.getElementById('f_evidence').value = r.evidenceStatus || 'ไม่มีบิล';
-  document.getElementById('f_verified').value = r.verified || 'รอตรวจ';
-  document.getElementById('f_extra').value = r.extraInfo || '';
-  document.getElementById('f_rawInput').value = r.rawInput || '';
-
-  currentModalImageBase64 = r.imageData || '';
-  if (currentModalImageBase64) {
-    document.getElementById('modalImagePreview').src = currentModalImageBase64;
-    document.getElementById('modalImagePreviewBox').classList.remove('hidden');
-  } else {
-    document.getElementById('modalImagePreviewBox').classList.add('hidden');
-  }
-
-  renderModalCustomColumns(r.customData || {});
-  document.getElementById('entryModal').classList.remove('hidden');
-}
-
-function renderModalCustomColumns(customData) {
-  const container = document.getElementById('modalCustomColumnsContainer');
-  container.innerHTML = customColumns.map(col => `
-    <div>
-      <label class="font-bold block mb-1 text-purple-800">คอลัมน์เสริม: ${col}</label>
-      <input type="text" data-custom-col="${col}" value="${customData[col] || ''}" class="w-full border border-purple-300 rounded-lg p-2">
+        <div class="col-span-2 sm:col-span-1 bg-amber-50/90 border border-amber-200 rounded-lg px-3 py-1.5">
+          <div class="text-[11px] font-medium text-amber-800 flex items-center justify-between">
+            <span>คลังสินค้า &amp; ส่วนต่างนับสต็อก</span>
+            <span id="kpiStockCountBadge" class="text-[10px] bg-amber-200/80 px-1.5 rounded font-semibold">0 รายการนับ</span>
+          </div>
+          <div id="kpiStockVariance" class="text-sm sm:text-base font-bold text-amber-950 tabular-nums mt-0.5">สต็อกสุทธิ: 0.00 | ส่วนต่าง: 0</div>
+        </div>
+      </div>
     </div>
-  `).join('');
-}
+  </header>
 
-function saveEntryFromModal(skipMissing) {
-  const idx = Number(document.getElementById('editIndex').value);
-  const customData = {};
-  document.querySelectorAll('[data-custom-col]').forEach(inp => {
-    customData[inp.getAttribute('data-custom-col')] = inp.value;
-  });
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-3 flex flex-col gap-3">
 
-  const recObj = {
-    rawInput: document.getElementById('f_rawInput').value || (currentModalImageBase64 ? 'Slip_Attached' : 'Manual_Entry'),
-    imageData: currentModalImageBase64,
-    recordedDate: document.getElementById('f_recDate').value || new Date().toISOString().split('T')[0],
-    recordedBy: idx >= 0 ? records[idx].recordedBy : activeUser,
-    transactionDate: document.getElementById('f_transDate').value,
-    type: document.getElementById('f_type').value,
-    category: document.getElementById('f_category').value || 'ทั่วไป',
-    vendorCustomer: document.getElementById('f_vendor').value,
-    description: document.getElementById('f_desc').value,
-    amount: Number(document.getElementById('f_amount').value) || 0,
-    evidenceStatus: document.getElementById('f_evidence').value,
-    verified: skipMissing ? 'ตามเอกสารเพิ่ม' : document.getElementById('f_verified').value,
-    extraInfo: document.getElementById('f_extra').value,
-    skippedMissing: skipMissing,
-    customData
-  };
+    <!-- Filter & Search Bar + Active Column Guide Banner -->
+    <section class="bg-white border border-slate-200 rounded-xl p-3 shadow-xs flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- View Filter Tabs -->
+        <div id="filterTabs" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="มุมมองการกรองข้อมูล">
+          <button data-filter="all" type="button" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition cursor-pointer">
+            ทั้งหมด (<span id="countAll">0</span>)
+          </button>
+          <button data-filter="money" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            บัญชีเงิน (รับ/จ่ายจริง) (<span id="countMoney">0</span>)
+          </button>
+          <button data-filter="stock_move" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            เคลื่อนไหวสต็อก (<span id="countStockMove">0</span>)
+          </button>
+          <button data-filter="stock_count" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            นับคลังสินค้า (Stock Count) (<span id="countStockCount">0</span>)
+          </button>
+          <button data-filter="transfer_unpaid" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            โอนบัญชี / รับของยังไม่จ่าย (<span id="countTransferUnpaid">0</span>)
+          </button>
+        </div>
 
-  calculateTaxColumns(recObj);
+        <!-- Search Input -->
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div class="relative flex-1 sm:w-72">
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="ค้นหาเลขที่บิล, EVO, Lego, Shopee, 220..."
+              class="w-full pl-3 pr-8 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none bg-slate-50 focus:bg-white"
+            />
+            <button
+              id="btnClearSearch"
+              type="button"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs px-1 cursor-pointer"
+              title="ล้างคำค้นหา"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
 
-  if (idx >= 0) {
-    records[idx] = recObj;
-  } else {
-    records.push(recObj);
-  }
+      <!-- Live Column Inspector / Helper Bar -->
+      <div id="columnInspectorBar" class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-1.5 text-xs text-indigo-950">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">คู่มือคอลัมน์</span>
+          <span id="activeColumnDescription">
+            แตะหรือชี้คอลัมน์ด้านล่างเพื่อดูความหมาย • <b>ดับเบิลคลิก</b> เซลล์ใดก็ได้เพื่อแก้ไขเฉพาะเซลล์นั้น (Enter = บันทึก, Esc = ยกเลิก)
+          </span>
+        </div>
+        <span class="text-[11px] text-indigo-700/90 hidden sm:inline">
+          แถวหัวตารางและคำอธิบายคอลัมน์จะตรึงเลื่อนตามเมื่อเลื่อนดูข้อมูลด้านล่าง
+        </span>
+      </div>
+    </section>
 
-  saveState();
-  closeModal('entryModal');
-  renderAll();
+    <!-- Main Ledger & Stock Count Table -->
+    <section class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+      <div id="tableScrollContainer" class="table-scroll-container">
+        <table id="ledgerTable" class="w-full border-collapse text-left text-xs sm:text-sm">
+          <!-- Sticky Dual-Row Header: Row 1 = Column Name, Row 2 = Column Meaning/Guide -->
+          <thead class="sticky-ledger-head">
+            <tr class="col-title-row">
+              <th class="py-2.5 px-2.5 w-11 text-center font-semibold border-r border-slate-800">#</th>
+              <th data-col-key="transaction_date" class="py-2.5 px-2.5 min-w-[118px] font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800">
+                วันที่
+              </th>
+              <th data-col-key="type" class="py-2.5 px-2.5 min-w-[105px] font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800">
+                ประเภท
+              </th>
+              <th data-col-key="category" class="py-2.5 px-2.5 min-w-[165px] font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800">
+                หมวดหมู่
+              </th>
+              <th data-col-key="vendor_customer" class="py-2.5 px-2.5 min-w-[130px] font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800">
+                ผู้ติดต่อ/ลูกค้า
+              </th>
+              <th data-col-key="description" class="py-2.5 px-3 min-w-[230px] font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800">
+                รายละเอียดรายการ
+              </th>
+              <th data-col-key="amount" class="py-2.5 px-2.5 min-w-[125px] text-right font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800">
+                จำนวนเงิน (บาท)
+              </th>
+              <th data-col-key="evidence_status" class="py-2.5 px-2.5 min-w-[140px] font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800">
+                สถานะหลักฐาน
+              </th>
+              <th data-col-key="flow_tag" class="py-2.5 px-2.5 min-w-[155px] font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800">
+                ผลกระทบเงิน/สต็อก
+              </th>
+              <th data-col-key="system_qty" class="py-2.5 px-2.5 min-w-[110px] text-right font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800 bg-slate-900">
+                ยอดตามระบบ
+              </th>
+              <th data-col-key="counted_qty" class="py-2.5 px-2.5 min-w-[110px] text-right font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800 bg-slate-900">
+                นับจริงได้
+              </th>
+              <th data-col-key="variance_qty" class="py-2.5 px-2.5 min-w-[115px] text-right font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800 bg-slate-900">
+                ส่วนต่างนับ
+              </th>
+              <th data-col-key="doc_ref" class="py-2.5 px-2.5 min-w-[175px] font-semibold border-r border-slate-800 cursor-pointer hover:bg-slate-800">
+                เลขที่บิล/อ้างอิง
+              </th>
+              <th class="py-2.5 px-2 w-14 text-center font-semibold">จัดการ</th>
+            </tr>
 
-  if (pendingAIQueue.length > 0) {
-    processNextAIItem();
-  }
-}
+            <!-- Row 2: Persistent Column Guide / Meaning Strip -->
+            <tr class="col-guide-row text-[11px]">
+              <th class="py-1.5 px-2 text-center border-r border-indigo-200">ลำดับ</th>
+              <th data-col-key="transaction_date" class="py-1.5 px-2.5 border-r border-indigo-200 cursor-pointer">
+                วันเกิดรายการ (YYYY-MM-DD)
+              </th>
+              <th data-col-key="type" class="py-1.5 px-2.5 border-r border-indigo-200 cursor-pointer">
+                รายรับ / รายจ่าย / นับสต็อก
+              </th>
+              <th data-col-key="category" class="py-1.5 px-2.5 border-r border-indigo-200 cursor-pointer">
+                แยกขาย/ต้นทุน/รับสต็อก/นับคลัง
+              </th>
+              <th data-col-key="vendor_customer" class="py-1.5 px-2.5 border-r border-indigo-200 cursor-pointer">
+                ร้านค้าต้นทุน/แพลตฟอร์ม/ลูกค้า
+              </th>
+              <th data-col-key="description" class="py-1.5 px-3 border-r border-indigo-200 cursor-pointer">
+                รายละเอียดสินค้า งวด หรือจุดนับ
+              </th>
+              <th data-col-key="amount" class="py-1.5 px-2.5 text-right border-r border-indigo-200 cursor-pointer">
+                ยอดเงินหรือมูลค่าอ้างอิง
+              </th>
+              <th data-col-key="evidence_status" class="py-1.5 px-2.5 border-r border-indigo-200 cursor-pointer">
+                ใบเสร็จ / ใบสำคัญจ่าย+สลิป / ไม่มีบิล
+              </th>
+              <th data-col-key="flow_tag" class="py-1.5 px-2.5 border-r border-indigo-200 cursor-pointer">
+                เงินเข้า/เงินออก/สต็อกเข้า/นับคลัง
+              </th>
+              <th data-col-key="system_qty" class="py-1.5 px-2.5 text-right border-r border-indigo-200 cursor-pointer bg-indigo-100/70">
+                จำนวน/ยอดตั้งต้นระบบ
+              </th>
+              <th data-col-key="counted_qty" class="py-1.5 px-2.5 text-right border-r border-indigo-200 cursor-pointer bg-indigo-100/70">
+                จำนวนที่นับได้จริงในคลัง
+              </th>
+              <th data-col-key="variance_qty" class="py-1.5 px-2.5 text-right border-r border-indigo-200 cursor-pointer bg-indigo-100/70">
+                นับจริง - ตามระบบ (+/-)
+              </th>
+              <th data-col-key="doc_ref" class="py-1.5 px-2.5 border-r border-indigo-200 cursor-pointer">
+                เลขที่บิล (เช่น MA-SH...) / หมายเหตุ
+              </th>
+              <th class="py-1.5 px-2 text-center">ลบ</th>
+            </tr>
+          </thead>
 
-function deleteRecord(idx) {
-  if (confirm(`ยืนยันการลบรายการ REF-${String(idx + 1).padStart(3, '0')} หรือไม่?`)) {
-    records.splice(idx, 1);
-    saveState();
-    renderAll();
-  }
-}
+          <tbody id="ledgerBody" class="divide-y divide-slate-200">
+            <!-- Rows rendered dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
 
-function sortRecordsByDate() {
-  records.sort((a, b) => (a.transactionDate || '9999-12-31').localeCompare(b.transactionDate || '9999-12-31'));
-  saveState();
-  renderAll();
-  showToast('📅 เรียงลำดับตามวันที่เกิดรายการ และอัปเดตรหัสอ้างอิง REF ใหม่แล้ว');
-}
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-12 px-4 text-center">
+        <p class="text-slate-600 font-medium">ไม่พบรายการที่ตรงกับตัวกรองหรือคำค้นหา</p>
+        <p class="text-xs text-slate-400 mt-1">ลองเปลี่ยนมุมมองตัวกรอง ล้างคำค้นหา หรือกด "+ เพิ่มแถวใหม่"</p>
+      </div>
+    </section>
 
-function addCustomColumnPrompt() {
-  const colName = prompt('ระบุชื่อคอลัมน์เสริมที่ต้องการเพิ่มในชุดที่ 1 (เช่น เลขที่บัญชี, สาขา, สถานะส่งเคลม):');
-  if (colName && colName.trim()) {
-    const clean = colName.trim();
-    if (!customColumns.includes(clean)) {
-      customColumns.push(clean);
-      saveState();
-      renderAll();
-      showToast(`เพิ่มคอลัมน์ "${clean}" เรียบร้อยแล้ว`);
-    }
-  }
-}
+    <!-- JSON Export Drawer / Panel -->
+    <section id="jsonPanel" class="hidden bg-slate-900 text-slate-100 rounded-xl p-4 shadow-md border border-slate-700">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            JSON Output
+          </span>
+          <span class="text-xs text-slate-300">ข้อมูลพร้อมนำไปประมวลผลแยกบัญชีเงิน / เคลื่อนไหวสต็อก / นับคลังสินค้า</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="btnCopyJson"
+            type="button"
+            class="px-3 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer"
+          >
+            คัดลอก JSON
+          </button>
+          <button
+            id="btnDownloadJson"
+            type="button"
+            class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+          >
+            ดาวน์โหลด .json
+          </button>
+          <button
+            id="btnCloseJson"
+            type="button"
+            class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+          >
+            ปิด
+          </button>
+        </div>
+      </div>
+      <pre id="jsonOutputArea" class="text-xs font-mono bg-slate-950 text-emerald-300 p-3 rounded-lg overflow-x-auto max-h-72 leading-relaxed border border-slate-800"></pre>
+    </section>
+  </main>
 
-function closeModal(id) {
-  document.getElementById(id).classList.add('hidden');
-}
+  <!-- Toast / Status Notification Banner (replaces alert/confirm) -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
+    <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">บันทึกเรียบร้อย</span>
+  </div>
 
-function switchTab(tabNum) {
-  if (tabNum === 1) {
-    document.getElementById('viewTab1').classList.remove('hidden');
-    document.getElementById('viewTab2').classList.add('hidden');
-    document.getElementById('tabBtn1').classList.add('tab-active');
-    document.getElementById('tabBtn2').classList.remove('tab-active');
-  } else {
-    document.getElementById('viewTab1').classList.add('hidden');
-    document.getElementById('viewTab2').classList.remove('hidden');
-    document.getElementById('tabBtn2').classList.add('tab-active');
-    document.getElementById('tabBtn1').classList.remove('tab-active');
-  }
-}
+  <script>
+    /**
+     * =========================================================================
+     * Architectural Overview & State Management
+     * =========================================================================
+     * Context: Thai Individual Taxpayer deducting actual expenses without VAT
+     * (Director-General's Notification No. 161), combining:
+     *   1. Actual Money In/Out (cash/transfer revenue & deductible/actual expenses)
+     *   2. Stock Movements (receiving goods into stock, stock adjustments)
+     *   3. Stock Counting / Physical Inventory Count (system_qty vs counted_qty -> variance_qty)
+     *   4. Non-tax-duplicating entries (internal transfers / unpaid stock receipts)
+     *
+     * Key UX Requirements:
+     *   - Sticky table header + sticky column meaning strip while scrolling vertically
+     *   - Double-click (dblclick) on any cell to edit only that specific cell
+     *   - Instant recalculation of KPIs, stock balances, and stock count variances
+     */
 
-// ==================== IMAGE COMPRESSION & VIEWER ====================
-function handleSlipImageUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
+    const STORAGE_KEY = 'th_acct_stock_ledger_v1';
 
-  document.getElementById('f_rawInput').value = file.name;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      // Compress image for tablet & Excel storage efficiency
-      const canvas = document.createElement('canvas');
-      const maxDim = 900;
-      let w = img.width, h = img.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+    // Detailed explanations for each column shown in the inspector bar & header guide
+    const COLUMN_GUIDES = {
+      transaction_date: 'วันที่เกิดรายการ (รูปแบบ YYYY-MM-DD) — ใช้อ้างอิงลำดับเวลาทางบัญชี การรับ/จ่ายจริง และวันที่นับคลังสินค้า',
+      type: 'ประเภทหลัก (รายรับ / รายจ่าย / นับสต็อก) — ปรับให้สอดคล้องกับรายการเงิน รายจ่าย หรือการตรวจนับคลังสินค้า',
+      category: 'หมวดหมู่รายการ — เช่น ขายสินค้า, ต้นทุนสินค้า, รับสินค้าเข้าสต็อก (ยังไม่จ่าย), นับคลังสินค้า, โอนระหว่างบัญชี',
+      vendor_customer: 'ผู้ติดต่อ / ลูกค้า / แหล่งที่มา — เช่น Shopee, MA-SH, ลูกค้า (EVO), ลูกค้า (220) หรือจุด/โซนคลังสินค้า',
+      description: 'รายละเอียดรายการ — ระบุสินค้า งวดการชำระ หมายเหตุย้อนหลัง หรือจุดตรวจนับสต็อกให้ชัดเจน',
+      amount: 'จำนวนเงิน (บาท) — ยอดเงินรับ/จ่าย หรือมูลค่าบิล/สต็อกอ้างอิง (กรณีหักค่าใช้จ่ายจริง ไม่มี VAT)',
+      evidence_status: 'สถานะหลักฐาน — ใบเสร็จ, ใบสำคัญจ่าย+สลิป, หรือ ไม่มีบิล (ใช้ประกอบการหักค่าใช้จ่ายตามจริง)',
+      flow_tag: 'ผลกระทบการเงินและสต็อก (money_effect | stock_effect) — ตัวคัดแยกบัญชีเงิน เคลื่อนไหวสต็อก และนับคลัง',
+      system_qty: 'ยอดตามระบบ (หน่วย/รายการ) — จำนวนหรือยอดคงคลังตามบันทึกก่อนนับจริง',
+      counted_qty: 'นับจริงได้ (หน่วย/รายการ) — จำนวนที่ตรวจนับได้จริงจากการนับคลังสินค้า (Stock Count)',
+      variance_qty: 'ส่วนต่างนับสต็อก (นับจริง - ตามระบบ) — คำนวณอัตโนมัติ (+) นับเกิน / (-) นับขาด / (0) ตรงตามระบบ',
+      doc_ref: 'เลขที่บิล / เลขที่เอกสารอ้างอิง / หมายเหตุเพิ่มเติม — เช่น MA-SH2612000116, เลขบัญชีโอน, งวด 1/2'
+    };
+
+    const TYPE_OPTIONS = ['รายรับ', 'รายจ่าย', 'นับสต็อก'];
+
+    const CATEGORY_OPTIONS = [
+      'ขายสินค้า',
+      'ต้นทุนสินค้า',
+      'รับสินค้าเข้าสต็อก (ยังไม่จ่าย)',
+      'นับคลังสินค้า',
+      'โอนระหว่างบัญชี',
+      'ค่าขนส่ง',
+      'ค่าโฆษณา',
+      'อื่นๆ'
+    ];
+
+    const EVIDENCE_OPTIONS = [
+      'มีใบเสร็จ',
+      'ใบสำคัญจ่าย+สลิป',
+      'ไม่มีบิล'
+    ];
+
+    const FLOW_TAG_OPTIONS = [
+      'เงินเข้า | ไม่กระทบสต็อก',
+      'เงินออก | ไม่กระทบสต็อก',
+      'ไม่กระทบเงิน | สต็อกเข้า',
+      'ไม่กระทบเงิน | สต็อกออก',
+      'โอนระหว่างบัญชี | ไม่กระทบสต็อก',
+      'นับคลังสินค้า | ตรวจนับสต็อก'
+    ];
+
+    // Initial dataset derived from the handwritten Thai ledger image + stock count examples
+    const INITIAL_DATA = [
+      {
+        id: 'row-1',
+        transaction_date: '2026-10-25',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'Shopee',
+        description: 'Shopee โอนเข้า บัญชี วัชศักดิ์',
+        amount: 100000.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'โอนเข้าบัญชี วัชศักดิ์ (100,000 บาท)',
+        missing_fields: ['evidence_status']
+      },
+      {
+        id: 'row-2',
+        transaction_date: '2026-10-28',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'ลูกค้า (EVO)',
+        description: 'EVO (ครีม) เงินโอน',
+        amount: 3800.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'ช่องเงินโอน',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-3',
+        transaction_date: '2026-10-29',
+        type: 'รายจ่าย',
+        category: 'ต้นทุนสินค้า',
+        vendor_customer: 'MA-SH',
+        description: 'จ่ายเงินของบิล วันที่ 2026-10-20',
+        amount: 105450.00,
+        evidence_status: 'ใบสำคัญจ่าย+สลิป',
+        flow_tag: 'เงินออก | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'MA-SH2610000789 | บัญชี 238-8-92229-9 โอนจ่าย',
+        missing_fields: []
+      },
+      {
+        id: 'row-4',
+        transaction_date: '2026-11-11',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'ลูกค้า (EVO)',
+        description: 'EVO (ครีม) เงินโอน',
+        amount: 3800.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'ช่องเงินโอน',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-5',
+        transaction_date: '2026-11-11',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'ลูกค้า (EVO)',
+        description: 'EVO (ส้ม) เงินโอน',
+        amount: 3900.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'ช่องเงินโอน',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-6',
+        transaction_date: '2026-11-14',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'ลูกค้า (EVO)',
+        description: 'EVO (เงิน) เงินโอน',
+        amount: 3600.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'ช่องเงินโอน',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-7',
+        transaction_date: '2026-11-17',
+        type: 'รายจ่าย',
+        category: 'รับสินค้าเข้าสต็อก (ยังไม่จ่าย)',
+        vendor_customer: 'MA-SH',
+        description: 'รับของเข้า วันที่ 2026-11-17 (เช็คคลัง/รับของ)',
+        amount: 85500.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'ไม่กระทบเงิน | สต็อกเข้า',
+        system_qty: 1,
+        counted_qty: 1,
+        doc_ref: 'MA-SH2611000618 | รับของเข้า ยังไม่นับจ่ายซ้ำ',
+        missing_fields: ['evidence_status']
+      },
+      {
+        id: 'row-8',
+        transaction_date: '2026-11-18',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'Shopee',
+        description: 'บันทึกโอนเงิน Shopee เข้าบัญชี วัชศักดิ์ (บันทึกย้อนหลัง 16 พย. 69)',
+        amount: 156331.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'บันทึกย้อนหลัง 16 พ.ย. 69',
+        missing_fields: ['evidence_status']
+      },
+      {
+        id: 'row-9',
+        transaction_date: '2026-11-18',
+        type: 'รายจ่าย',
+        category: 'ต้นทุนสินค้า',
+        vendor_customer: 'MA-SH',
+        description: 'จ่ายบิล วันที่ 2026-11-17 ใช้บัญชี 238-8-92229-9 วัชศักดิ์ โอนจ่าย',
+        amount: 85500.00,
+        evidence_status: 'ใบสำคัญจ่าย+สลิป',
+        flow_tag: 'เงินออก | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'MA-SH2611000618 | โอนจ่ายจริง',
+        missing_fields: []
+      },
+      {
+        id: 'row-10',
+        transaction_date: '2026-11-23',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'ลูกค้า (EVO)',
+        description: 'EVO (เงิน) เงินโอน',
+        amount: 3900.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'ช่องเงินโอน',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-11',
+        transaction_date: '2026-11-27',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'ลูกค้า (220)',
+        description: '220 (สีแดง) เงินโอน',
+        amount: 4900.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'ช่องเงินโอน',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-12',
+        transaction_date: '2026-12-03',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'Shopee',
+        description: 'โอน Shopee เข้า วัชศักดิ์ วันที่ 3/12/69',
+        amount: 50000.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: '50,000 บาท เข้าบัญชี วัชศักดิ์',
+        missing_fields: ['evidence_status']
+      },
+      {
+        id: 'row-13',
+        transaction_date: '2026-12-03',
+        type: 'รายจ่าย',
+        category: 'รับสินค้าเข้าสต็อก (ยังไม่จ่าย)',
+        vendor_customer: 'MA-SH',
+        description: 'รับของเข้า วันที่ 2026-12-03 (สมุดระบุ 51,300 / ต้นทุนสินค้า 57,000)',
+        amount: 57000.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'ไม่กระทบเงิน | สต็อกเข้า',
+        system_qty: 1,
+        counted_qty: 1,
+        doc_ref: 'MA-SH2612000116 | บิลยอดรวม 57,000 (สมุด 51,300)',
+        missing_fields: ['amount', 'evidence_status']
+      },
+      {
+        id: 'row-14',
+        transaction_date: '2026-12-04',
+        type: 'รายจ่าย',
+        category: 'ต้นทุนสินค้า',
+        vendor_customer: 'ไม่ระบุ',
+        description: 'Lego EVO (หมายเหตุ Lego 5,1300 ลงวันที่ 2026-12-01)',
+        amount: 50000.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินออก | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'Lego 5,1300 (2026-12-01)',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-15',
+        transaction_date: '2026-12-05',
+        type: 'รายจ่าย',
+        category: 'ต้นทุนสินค้า',
+        vendor_customer: 'ไม่ระบุ',
+        description: 'Lego EVO (หมายเหตุ Lego 5,1300 ลงวันที่ 2026-12-01)',
+        amount: 1300.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินออก | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'Lego 5,1300 (2026-12-01)',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-16',
+        transaction_date: '2026-12-05',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'ลูกค้า (220)',
+        description: '220 (บัว) เงินโอน',
+        amount: 4900.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'ช่องเงินโอน',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-17',
+        transaction_date: '2026-12-05',
+        type: 'รายจ่าย',
+        category: 'ต้นทุนสินค้า',
+        vendor_customer: 'MA-SH',
+        description: 'โอนค่าสินค้า งวด 1/2 วันที่ 2026-12-03',
+        amount: 7000.00,
+        evidence_status: 'ใบสำคัญจ่าย+สลิป',
+        flow_tag: 'เงินออก | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'MA-SH2612000116 | งวด 1/2 (บิลยอดรวม 57,000)',
+        missing_fields: []
+      },
+      {
+        id: 'row-18',
+        transaction_date: '2026-12-07',
+        type: 'รายจ่าย',
+        category: 'ต้นทุนสินค้า',
+        vendor_customer: 'MA-SH',
+        description: 'โอนค่าสินค้า งวด 2/2 วันที่ 2026-12-03',
+        amount: 50000.00,
+        evidence_status: 'ใบสำคัญจ่าย+สลิป',
+        flow_tag: 'เงินออก | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'MA-SH2612000116 | งวด 2/2 (บิลยอดรวม 57,000)',
+        missing_fields: []
+      },
+      {
+        id: 'row-19',
+        transaction_date: '2026-12-07',
+        type: 'รายรับ',
+        category: 'ขายสินค้า',
+        vendor_customer: 'ลูกค้า (EVO)',
+        description: 'EVO (เงิน) เงินโอน',
+        amount: 3900.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'เงินเข้า | ไม่กระทบสต็อก',
+        system_qty: 0,
+        counted_qty: 0,
+        doc_ref: 'ช่องเงินโอน',
+        missing_fields: ['vendor_customer', 'evidence_status']
+      },
+      {
+        id: 'row-20',
+        transaction_date: '2026-12-14',
+        type: 'รายจ่าย',
+        category: 'รับสินค้าเข้าสต็อก (ยังไม่จ่าย)',
+        vendor_customer: 'MA-SH',
+        description: 'รับของเข้า วันที่ 2026-12-14',
+        amount: 107050.00,
+        evidence_status: 'ไม่มีบิล',
+        flow_tag: 'ไม่กระทบเงิน | สต็อกเข้า',
+        system_qty: 1,
+        counted_qty: 1,
+        doc_ref: 'MA-SH261200417 | รับของเข้า',
+        missing_fields: ['evidence_status']
+      },
+      {
+        id: 'row-21',
+        transaction_date: '2026-12-15',
+        type: 'นับสต็อก',
+        category: 'นับคลังสินค้า',
+        vendor_customer: 'คลังหลัก / โซน EVO & Lego',
+        description: 'นับคลังสินค้าประจำรอบ (ดับเบิลคลิก "นับจริงได้" เพื่อกรอกยอดนับ)',
+        amount: 0.00,
+        evidence_status: 'มีใบเสร็จ',
+        flow_tag: 'นับคลังสินค้า | ตรวจนับสต็อก',
+        system_qty: 25,
+        counted_qty: 24,
+        doc_ref: 'STOCK-COUNT-2026-12-15',
+        missing_fields: []
       }
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      currentModalImageBase64 = canvas.toDataURL('image/jpeg', 0.72);
-      document.getElementById('modalImagePreview').src = currentModalImageBase64;
-      document.getElementById('modalImagePreviewBox').classList.remove('hidden');
+    ];
+
+    // Application state
+    let state = {
+      rows: [],
+      activeFilter: 'all',
+      searchQuery: '',
+      editingCell: null // { rowId, colKey }
     };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
 
-function removeCurrentModalImage() {
-  currentModalImageBase64 = '';
-  document.getElementById('modalImagePreviewBox').classList.add('hidden');
-}
+    // Utility: Format currency in Thai Baht style
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('th-TH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
 
-function viewSlipImage(idx) {
-  const r = records[idx];
-  if (!r || !r.imageData) return;
-  const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-  document.getElementById('viewerCaption').textContent = `หลักฐานอ้างอิง ${refCode} | ${r.vendorCustomer} (${Number(r.amount).toLocaleString()} บาท)`;
-  document.getElementById('viewerImg').src = r.imageData;
-  document.getElementById('imageViewerModal').classList.remove('hidden');
-}
+    // Utility: Format integer/quantity
+    function formatQty(num) {
+      const n = Number(num) || 0;
+      return Number.isInteger(n) ? n.toLocaleString('th-TH') : n.toLocaleString('th-TH', { maximumFractionDigits: 2 });
+    }
 
-// ==================== EXCEL IMPORT & EXPORT (WITH AI SCHEMA SHEET) ====================
-function exportToExcel() {
-  const wb = XLSX.utils.book_new();
+    // Show toast message safely
+    let toastTimer = null;
+    function showToast(message, tone = 'success') {
+      const banner = document.getElementById('toastBanner');
+      const dot = document.getElementById('toastDot');
+      const msg = document.getElementById('toastMessage');
+      msg.textContent = message;
+      dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+        tone === 'warn' ? 'bg-amber-400' : tone === 'error' ? 'bg-rose-400' : 'bg-emerald-400'
+      );
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2600);
+    }
 
-  // Sheet 1: 14-Column Backend + Ref + Custom Columns
-  const sheet1Data = records.map((r, idx) => {
-    const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const baseRow = {
-      'Ref_ID (รหัสอ้างอิงPDF)': refCode,
-      'A_Raw_Input (ไฟล์หลักฐาน)': r.rawInput,
-      'B_Recorded_Date (วันที่ลงบัญชี)': r.recordedDate,
-      'C_Recorded_By (ผู้นำเข้าข้อมูล)': r.recordedBy,
-      'D_Transaction_Date (วันที่เกิดรายการ)': r.transactionDate,
-      'E_Type (ประเภท)': r.type,
-      'F_Category (หมวดหมู่)': r.category,
-      'G_Vendor_Customer (คู่ค้า)': r.vendorCustomer,
-      'H_Description (รายละเอียด)': r.description,
-      'I_Amount (ยอดเงินสุทธิ)': Number(r.amount) || 0,
-      'J_Evidence_Status (ความสมบูรณ์ของบิล)': r.evidenceStatus,
-      'K_Tax_Deductible (หักค่าใช้จ่ายได้)': Number(r.taxDeductible) || 0,
-      'L_Non_Deductible (บวกกลับ/ไม่มีบิล)': Number(r.nonDeductible) || 0,
-      'M_Verified (ตรวจทานแล้ว)': r.verified,
-      'N_Extra_Info (ข้อมูลเสริม/ส่วนเกิน)': r.extraInfo
-    };
-    customColumns.forEach(c => {
-      baseRow[`Extra_${c}`] = (r.customData && r.customData[c]) || '';
-    });
-    return baseRow;
-  });
-  const ws1 = XLSX.utils.json_to_sheet(sheet1Data);
-  XLSX.utils.book_append_sheet(wb, ws1, '1_บัญชีหลังบ้าน_14คอลัมน์');
+    // Load from localStorage with safe fallback
+    function loadInitialState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.rows = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Unable to read saved ledger from localStorage:', err);
+      }
+      state.rows = JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
 
-  // Sheet 2: 6-Column Revenue Department Cash Receipt & Payment Report
-  let sumIn = 0, sumOut = 0;
-  const sheet2Data = records.map((r, idx) => {
-    const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const inc = r.type === 'รายรับ' ? Number(r.amount) : 0;
-    const exp = r.type === 'รายจ่าย' ? Number(r.taxDeductible) : 0;
-    sumIn += inc;
-    sumOut += exp;
-    return {
-      '1_วัน_เดือน_ปี': r.transactionDate,
-      '2_รายการ': `${r.vendorCustomer || ''} - ${r.description || ''}`,
-      '3_รายรับ_บาท': inc,
-      '4_รายจ่าย_บาท': exp,
-      '5_หมายเหตุ_อ้างอิง': `[${refCode}] ${r.evidenceStatus} ${r.extraInfo ? '(' + r.extraInfo + ')' : ''}`,
-      '6_สรุปยอดสะสม': inc - exp
-    };
-  });
-  sheet2Data.push({
-    '1_วัน_เดือน_ปี': 'รวมทั้งหมด',
-    '2_รายการ': 'สรุปยอดรวมสำหรับยื่นแบบ ภ.ง.ด.90 / 94',
-    '3_รายรับ_บาท': sumIn,
-    '4_รายจ่าย_บาท': sumOut,
-    '5_หมายเหตุ_อ้างอิง': 'เฉพาะรายจ่ายที่มีหลักฐานพิสูจน์ผู้รับเงินได้',
-    '6_สรุปยอดสะสม': sumIn - sumOut
-  });
-  const ws2 = XLSX.utils.json_to_sheet(sheet2Data);
-  XLSX.utils.book_append_sheet(wb, ws2, '2_รายงานสรรพากร_6คอลัมน์');
+    // Save to localStorage safely
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.rows));
+      } catch (err) {
+        console.warn('Unable to persist ledger to localStorage:', err);
+      }
+    }
 
-  // Sheet 3: AI Schema Guide (So any AI reading this Excel later understands every column)
-  const guideData = [
-    { 'คอลัมน์/ชีต': 'คำอธิบายระบบสำหรับ AI', 'รายละเอียดและเกณฑ์ทางภาษี': 'ไฟล์นี้จัดทำขึ้นสำหรับธุรกิจบุคคลธรรมดาที่เลือกหักค่าใช้จ่ายตามจริง (ไม่มี VAT) ตามประกาศอธิบดีกรมสรรพากร (ฉบับที่ 161)' },
-    { 'คอลัมน์/ชีต': 'Ref_ID', 'รายละเอียดและเกณฑ์ทางภาษี': 'รหัสอ้างอิงรายการ (เช่น REF-001) ซึ่งตรงกับเลขหน้า/รหัสอ้างอิงในไฟล์ PDF รวมหลักฐานสลิป' },
-    { 'คอลัมน์/ชีต': 'A_Raw_Input', 'รายละเอียดและเกณฑ์ทางภาษี': 'ชื่อไฟล์รูปสลิป/บิลต้นฉบับ หรือข้อความดิบ' },
-    { 'คอลัมน์/ชีต': 'B_Recorded_Date', 'รายละเอียดและเกณฑ์ทางภาษี': 'วันที่บันทึกบัญชี (กฎหมายกำหนดให้ลงรายงานเงินสดรับ-จ่าย ภายใน 3 วันทำการนับจาก D_Transaction_Date)' },
-    { 'คอลัมน์/ชีต': 'C_Recorded_By', 'รายละเอียดและเกณฑ์ทางภาษี': 'ชื่อผู้คีย์หรือผู้นำเข้าข้อมูลเข้าสู่ระบบ' },
-    { 'คอลัมน์/ชีต': 'D_Transaction_Date', 'รายละเอียดและเกณฑ์ทางภาษี': 'วันที่เกิดรายการรับเงินหรือจ่ายเงินจริง (ใช้ยึดเป็นเกณฑ์รอบปีภาษี)' },
-    { 'คอลัมน์/ชีต': 'E_Type', 'รายละเอียดและเกณฑ์ทางภาษี': 'แยกประเภท รายรับ หรือ รายจ่าย' },
-    { 'คอลัมน์/ชีต': 'K_Tax_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่มีหลักฐานพิสูจน์ผู้รับเงินถูกต้องตามเกณฑ์สรรพากร (นำมาหักค่าใช้จ่ายในชีต 2 ได้)' },
-    { 'คอลัมน์/ชีต': 'L_Non_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่ไม่มีบิล/หลักฐานไม่ครบ (เงินจ่ายจริงแต่ห้ามนำมาหักภาษีในชีต 2 ต้องบวกกลับ)' },
-    { 'คอลัมน์/ชีต': 'N_Extra_Info', 'รายละเอียดและเกณฑ์ทางภาษี': 'เก็บข้อมูลส่วนเกินจาก AI เลขที่บิล ธนาคาร หรือแจ้งเตือนรายการซ้ำ' }
-  ];
-  const ws3 = XLSX.utils.json_to_sheet(guideData);
-  XLSX.utils.book_append_sheet(wb, ws3, '3_คำอธิบายโครงสร้าง_AI_Guide');
+    // Determine row classification for filtering and summary KPIs
+    function classifyRow(row) {
+      const tag = row.flow_tag || '';
+      const cat = row.category || '';
+      const type = row.type || '';
 
-  const fileName = `บัญชี_AI_สรรพากร_${new Date().toISOString().split('T')[0]}.xlsx`;
-  XLSX.writeFile(wb, fileName);
-  showToast('💾 ดาวน์โหลดไฟล์ Excel เรียบร้อยแล้ว!');
-}
+      const isStockCount = type === 'นับสต็อก' || cat === 'นับคลังสินค้า' || tag.startsWith('นับคลังสินค้า');
+      const isTransfer = cat === 'โอนระหว่างบัญชี' || tag.startsWith('โอนระหว่างบัญชี');
+      const isUnpaidStockReceipt = cat.includes('ยังไม่จ่าย') || (tag.includes('ไม่กระทบเงิน') && tag.includes('สต็อกเข้า'));
+      const isStockMove = tag.includes('สต็อกเข้า') || tag.includes('สต็อกออก') || isStockCount;
+      const isActualMoneyIn = !isTransfer && tag.startsWith('เงินเข้า');
+      const isActualMoneyOut = !isTransfer && !isUnpaidStockReceipt && tag.startsWith('เงินออก');
 
-function importFromExcel(event) {
-  const file = event.target.files[0];
-  if (!file) return;
+      return {
+        isStockCount,
+        isTransfer,
+        isUnpaidStockReceipt,
+        isStockMove,
+        isActualMoneyIn,
+        isActualMoneyOut
+      };
+    }
 
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const wb = XLSX.read(data, { type: 'array' });
-      const firstSheetName = wb.SheetNames[0];
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[firstSheetName]);
+    // Filter rows by active tab and search query
+    function getFilteredRows() {
+      const q = (state.searchQuery || '').trim().toLowerCase();
 
-      if (rows.length === 0) {
-        alert('ไม่พบข้อมูลในไฟล์ Excel');
+      return state.rows.filter((row) => {
+        const cls = classifyRow(row);
+        let matchesFilter = true;
+
+        switch (state.activeFilter) {
+          case 'money':
+            matchesFilter = cls.isActualMoneyIn || cls.isActualMoneyOut;
+            break;
+          case 'stock_move':
+            matchesFilter = cls.isStockMove;
+            break;
+          case 'stock_count':
+            matchesFilter = cls.isStockCount;
+            break;
+          case 'transfer_unpaid':
+            matchesFilter = cls.isTransfer || cls.isUnpaidStockReceipt;
+            break;
+          case 'all':
+          default:
+            matchesFilter = true;
+        }
+
+        if (!matchesFilter) return false;
+        if (!q) return true;
+
+        const haystack = [
+          row.transaction_date,
+          row.type,
+          row.category,
+          row.vendor_customer,
+          row.description,
+          String(row.amount),
+          row.evidence_status,
+          row.flow_tag,
+          String(row.system_qty),
+          String(row.counted_qty),
+          row.doc_ref
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return haystack.includes(q);
+      });
+    }
+
+    // Recalculate and render top KPI cards and filter counts
+    function updateSummaryKPIs() {
+      let incomeReal = 0;
+      let expenseReal = 0;
+      let transferUnpaidSum = 0;
+      let netStockMovement = 0;
+      let totalVariance = 0;
+      let stockCountRows = 0;
+
+      let cAll = state.rows.length;
+      let cMoney = 0;
+      let cStockMove = 0;
+      let cStockCount = 0;
+      let cTransferUnpaid = 0;
+
+      state.rows.forEach((row) => {
+        const cls = classifyRow(row);
+        const amt = Number(row.amount) || 0;
+        const sysQty = Number(row.system_qty) || 0;
+        const cntQty = Number(row.counted_qty) || 0;
+        const variance = cntQty - sysQty;
+
+        if (cls.isActualMoneyIn || cls.isActualMoneyOut) cMoney++;
+        if (cls.isStockMove) cStockMove++;
+        if (cls.isStockCount) cStockCount++;
+        if (cls.isTransfer || cls.isUnpaidStockReceipt) cTransferUnpaid++;
+
+        if (cls.isActualMoneyIn) {
+          incomeReal += amt;
+        }
+        if (cls.isActualMoneyOut) {
+          expenseReal += amt;
+        }
+        if (cls.isTransfer || cls.isUnpaidStockReceipt) {
+          transferUnpaidSum += amt;
+        }
+        if (row.flow_tag && row.flow_tag.includes('สต็อกเข้า')) {
+          netStockMovement += sysQty;
+        } else if (row.flow_tag && row.flow_tag.includes('สต็อกออก')) {
+          netStockMovement -= sysQty;
+        }
+        if (cls.isStockCount) {
+          stockCountRows++;
+          totalVariance += variance;
+        }
+      });
+
+      const netProfit = incomeReal - expenseReal;
+
+      document.getElementById('kpiIncome').textContent = `${formatMoney(incomeReal)} บาท`;
+      document.getElementById('kpiExpense').textContent = `${formatMoney(expenseReal)} บาท`;
+
+      const netEl = document.getElementById('kpiNet');
+      netEl.textContent = `${netProfit >= 0 ? '+' : ''}${formatMoney(netProfit)} บาท`;
+      netEl.className = `text-sm sm:text-base font-bold tabular-nums mt-0.5 ${
+        netProfit >= 0 ? 'text-indigo-900' : 'text-rose-700'
+      }`;
+
+      document.getElementById('kpiTransferUnpaid').textContent = `${formatMoney(transferUnpaidSum)} บาท`;
+
+      const varSign = totalVariance > 0 ? `+${formatQty(totalVariance)}` : formatQty(totalVariance);
+      document.getElementById('kpiStockVariance').textContent =
+        `เข้าสต็อก: ${formatQty(netStockMovement)} | ส่วนต่างนับ: ${varSign}`;
+      document.getElementById('kpiStockCountBadge').textContent = `${stockCountRows} รายการนับ`;
+
+      document.getElementById('countAll').textContent = cAll;
+      document.getElementById('countMoney').textContent = cMoney;
+      document.getElementById('countStockMove').textContent = cStockMove;
+      document.getElementById('countStockCount').textContent = cStockCount;
+      document.getElementById('countTransferUnpaid').textContent = cTransferUnpaid;
+    }
+
+    // Render badge for transaction type
+    function renderTypeBadge(type) {
+      if (type === 'รายรับ') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">รายรับ</span>`;
+      }
+      if (type === 'รายจ่าย') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">รายจ่าย</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">นับสต็อก</span>`;
+    }
+
+    // Render variance pill with clear +/- sign
+    function renderVarianceCell(row) {
+      const cls = classifyRow(row);
+      const sysQty = Number(row.system_qty) || 0;
+      const cntQty = Number(row.counted_qty) || 0;
+      const diff = cntQty - sysQty;
+
+      if (!cls.isStockCount && sysQty === 0 && cntQty === 0) {
+        return `<span class="text-slate-400 text-xs">-</span>`;
+      }
+
+      if (diff === 0) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 tabular-nums">0 (ตรง)</span>`;
+      }
+      if (diff > 0) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800 tabular-nums">+${formatQty(diff)} (เกิน)</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-800 tabular-nums">${formatQty(diff)} (ขาด)</span>`;
+    }
+
+    // Render the entire table body
+    function renderTable() {
+      const tbody = document.getElementById('ledgerBody');
+      const emptyState = document.getElementById('emptyState');
+      const filtered = getFilteredRows();
+
+      updateSummaryKPIs();
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
         return;
       }
 
-      const importedRecords = rows.map(row => {
-        const customData = {};
-        Object.keys(row).forEach(k => {
-          if (k.startsWith('Extra_')) {
-            const colName = k.replace('Extra_', '');
-            if (!customColumns.includes(colName)) customColumns.push(colName);
-            customData[colName] = row[k];
-          }
-        });
+      emptyState.classList.add('hidden');
 
-        const rec = {
-          rawInput: row['A_Raw_Input (ไฟล์หลักฐาน)'] || '',
-          imageData: '', // Excel standard cells don't carry base64 images cleanly
-          recordedDate: row['B_Recorded_Date (วันที่ลงบัญชี)'] || '',
-          recordedBy: row['C_Recorded_By (ผู้นำเข้าข้อมูล)'] || activeUser,
-          transactionDate: row['D_Transaction_Date (วันที่เกิดรายการ)'] || '',
-          type: row['E_Type (ประเภท)'] || 'รายจ่าย',
-          category: row['F_Category (หมวดหมู่)'] || '',
-          vendorCustomer: row['G_Vendor_Customer (คู่ค้า)'] || '',
-          description: row['H_Description (รายละเอียด)'] || '',
-          amount: Number(row['I_Amount (ยอดเงินสุทธิ)']) || 0,
-          evidenceStatus: row['J_Evidence_Status (ความสมบูรณ์ของบิล)'] || 'ไม่มีบิล',
-          verified: row['M_Verified (ตรวจทานแล้ว)'] || 'รอตรวจ',
-          extraInfo: row['N_Extra_Info (ข้อมูลเสริม/ส่วนเกิน)'] || '',
-          customData
-        };
-        calculateTaxColumns(rec);
-        return rec;
-      });
+      tbody.innerHTML = filtered
+        .map((row, idx) => {
+          const cls = classifyRow(row);
+          const rowTint = cls.isStockCount
+            ? 'bg-amber-50/40'
+            : cls.isTransfer || cls.isUnpaidStockReceipt
+            ? 'bg-slate-50/80'
+            : 'bg-white';
 
-      if (confirm(`พบข้อมูล ${importedRecords.length} รายการใน Excel ต้องการนำมาแทนที่ข้อมูลเดิม (กด ตกลง) หรือ ต่อท้ายข้อมูลเดิม (กด ยกเลิก)?`)) {
-        records = importedRecords;
-      } else {
-        records = records.concat(importedRecords);
+          const isEditing = (colKey) =>
+            state.editingCell &&
+            state.editingCell.rowId === row.id &&
+            state.editingCell.colKey === colKey;
+
+          return `
+            <tr data-row-id="${row.id}" class="${rowTint} hover:bg-blue-50/30 transition-colors">
+              <td class="py-2 px-2 text-center text-xs text-slate-400 font-mono border-r border-slate-100">${idx + 1}</td>
+
+              <td data-row-id="${row.id}" data-col="transaction_date" class="editable-cell py-2 px-2.5 font-mono text-xs sm:text-sm text-slate-800 border-r border-slate-100 ${isEditing('transaction_date') ? 'p-1' : ''}">
+                ${row.transaction_date || ''}
+              </td>
+
+              <td data-row-id="${row.id}" data-col="type" class="editable-cell py-2 px-2.5 border-r border-slate-100 ${isEditing('type') ? 'p-1' : ''}">
+                ${renderTypeBadge(row.type)}
+              </td>
+
+              <td data-row-id="${row.id}" data-col="category" class="editable-cell py-2 px-2.5 text-xs sm:text-sm font-medium text-slate-800 border-r border-slate-100 ${isEditing('category') ? 'p-1' : ''}">
+                ${row.category || ''}
+              </td>
+
+              <td data-row-id="${row.id}" data-col="vendor_customer" class="editable-cell py-2 px-2.5 text-xs sm:text-sm text-slate-700 border-r border-slate-100 ${isEditing('vendor_customer') ? 'p-1' : ''}">
+                ${row.vendor_customer || ''}
+              </td>
+
+              <td data-row-id="${row.id}" data-col="description" class="editable-cell py-2 px-3 text-xs sm:text-sm text-slate-900 border-r border-slate-100 ${isEditing('description') ? 'p-1' : ''}">
+                ${row.description || ''}
+              </td>
+
+              <td data-row-id="${row.id}" data-col="amount" class="editable-cell py-2 px-2.5 text-right font-semibold tabular-nums border-r border-slate-100 ${
+                row.type === 'รายรับ' ? 'text-emerald-700' : row.type === 'รายจ่าย' ? 'text-rose-700' : 'text-slate-700'
+              } ${isEditing('amount') ? 'p-1' : ''}">
+                ${formatMoney(row.amount)}
+              </td>
+
+              <td data-row-id="${row.id}" data-col="evidence_status" class="editable-cell py-2 px-2.5 text-xs border-r border-slate-100 ${isEditing('evidence_status') ? 'p-1' : ''}">
+                <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                  ${row.evidence_status || ''}
+                </span>
+              </td>
+
+              <td data-row-id="${row.id}" data-col="flow_tag" class="editable-cell py-2 px-2.5 text-xs border-r border-slate-100 ${isEditing('flow_tag') ? 'p-1' : ''}">
+                <span class="inline-block px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 font-medium">
+                  ${row.flow_tag || ''}
+                </span>
+              </td>
+
+              <td data-row-id="${row.id}" data-col="system_qty" class="editable-cell py-2 px-2.5 text-right tabular-nums text-slate-700 bg-amber-50/30 border-r border-slate-100 ${isEditing('system_qty') ? 'p-1' : ''}">
+                ${formatQty(row.system_qty)}
+              </td>
+
+              <td data-row-id="${row.id}" data-col="counted_qty" class="editable-cell py-2 px-2.5 text-right tabular-nums font-semibold text-slate-900 bg-amber-50/50 border-r border-slate-100 ${isEditing('counted_qty') ? 'p-1' : ''}">
+                ${formatQty(row.counted_qty)}
+              </td>
+
+              <td data-col="variance_qty" class="py-2 px-2.5 text-right bg-amber-50/30 border-r border-slate-100">
+                ${renderVarianceCell(row)}
+              </td>
+
+              <td data-row-id="${row.id}" data-col="doc_ref" class="editable-cell py-2 px-2.5 text-xs text-slate-600 border-r border-slate-100 ${isEditing('doc_ref') ? 'p-1' : ''}">
+                ${row.doc_ref || ''}
+              </td>
+
+              <td class="py-2 px-2 text-center">
+                <button
+                  type="button"
+                  data-delete-id="${row.id}"
+                  class="delete-row-btn inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  title="ลบแถวนี้"
+                >
+                  ✕
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      attachCellEvents();
+    }
+
+    // Start editing a specific cell on double click
+    function startCellEdit(cellEl, rowId, colKey) {
+      const row = state.rows.find((r) => r.id === rowId);
+      if (!row) return;
+
+      // Commit any currently active cell first
+      if (state.editingCell) {
+        if (state.editingCell.rowId === rowId && state.editingCell.colKey === colKey) {
+          return;
+        }
       }
 
-      saveState();
-      renderAll();
-      showToast(`📂 โหลดข้อมูลจาก Excel สำเร็จ (${importedRecords.length} รายการ)`);
-    } catch (err) {
-      alert('เกิดข้อผิดพลาดในการอ่านไฟล์ Excel: ' + err.message);
+      state.editingCell = { rowId, colKey };
+      const currentVal = row[colKey];
+
+      let editorHtml = '';
+      if (colKey === 'type') {
+        editorHtml = `<select class="cell-editor-input" data-editor="true">${TYPE_OPTIONS.map(
+          (opt) => `<option value="${opt}" ${currentVal === opt ? 'selected' : ''}>${opt}</option>`
+        ).join('')}</select>`;
+      } else if (colKey === 'category') {
+        const hasCustom = currentVal && !CATEGORY_OPTIONS.includes(currentVal);
+        editorHtml = `<select class="cell-editor-input" data-editor="true">
+          ${hasCustom ? `<option value="${currentVal}" selected>${currentVal}</option>` : ''}
+          ${CATEGORY_OPTIONS.map((opt) => `<option value="${opt}" ${currentVal === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+        </select>`;
+      } else if (colKey === 'evidence_status') {
+        editorHtml = `<select class="cell-editor-input" data-editor="true">${EVIDENCE_OPTIONS.map(
+          (opt) => `<option value="${opt}" ${currentVal === opt ? 'selected' : ''}>${opt}</option>`
+        ).join('')}</select>`;
+      } else if (colKey === 'flow_tag') {
+        const hasCustom = currentVal && !FLOW_TAG_OPTIONS.includes(currentVal);
+        editorHtml = `<select class="cell-editor-input" data-editor="true">
+          ${hasCustom ? `<option value="${currentVal}" selected>${currentVal}</option>` : ''}
+          ${FLOW_TAG_OPTIONS.map((opt) => `<option value="${opt}" ${currentVal === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+        </select>`;
+      } else if (colKey === 'transaction_date') {
+        editorHtml = `<input type="date" class="cell-editor-input" data-editor="true" value="${currentVal || '2026-12-16'}" />`;
+      } else if (colKey === 'amount' || colKey === 'system_qty' || colKey === 'counted_qty') {
+        editorHtml = `<input type="number" step="any" class="cell-editor-input text-right tabular-nums" data-editor="true" value="${Number(currentVal) || 0}" />`;
+      } else {
+        const escaped = String(currentVal || '').replace(/"/g, '&quot;');
+        editorHtml = `<input type="text" class="cell-editor-input" data-editor="true" value="${escaped}" />`;
+      }
+
+      cellEl.innerHTML = editorHtml;
+      const input = cellEl.querySelector('[data-editor="true"]');
+      if (!input) return;
+
+      input.focus();
+      if (input.tagName === 'INPUT' && input.type === 'text') {
+        input.select();
+      }
+
+      let committed = false;
+
+      const commitEdit = () => {
+        if (committed) return;
+        committed = true;
+
+        let newValue = input.value;
+        if (colKey === 'amount') {
+          const parsedNum = parseFloat(String(newValue).replace(/,/g, ''));
+          newValue = Number.isNaN(parsedNum) ? 0 : Math.round(parsedNum * 100) / 100;
+        } else if (colKey === 'system_qty' || colKey === 'counted_qty') {
+          const parsedQty = parseFloat(String(newValue).replace(/,/g, ''));
+          newValue = Number.isNaN(parsedQty) ? 0 : parsedQty;
+        } else {
+          newValue = String(newValue).trim();
+        }
+
+        row[colKey] = newValue;
+
+        // If user switches type to "นับสต็อก", smoothly align category/flow_tag if still default
+        if (colKey === 'type' && newValue === 'นับสต็อก') {
+          if (row.category === 'ขายสินค้า' || row.category === 'ต้นทุนสินค้า') {
+            row.category = 'นับคลังสินค้า';
+          }
+          if (row.flow_tag === 'เงินเข้า | ไม่กระทบสต็อก' || row.flow_tag === 'เงินออก | ไม่กระทบสต็อก') {
+            row.flow_tag = 'นับคลังสินค้า | ตรวจนับสต็อก';
+          }
+        }
+
+        state.editingCell = null;
+        persistState();
+        renderTable();
+        showToast('บันทึกการแก้ไขเซลล์และอัปเดตยอดรวมแล้ว');
+      };
+
+      const cancelEdit = () => {
+        if (committed) return;
+        committed = true;
+        state.editingCell = null;
+        renderTable();
+        showToast('ยกเลิกการแก้ไขเซลล์', 'warn');
+      };
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitEdit();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          cancelEdit();
+        }
+      });
+
+      input.addEventListener('blur', () => {
+        commitEdit();
+      });
     }
-  };
-  reader.readAsArrayBuffer(file);
-  event.target.value = '';
-}
 
-// ==================== EXPORT PDF EVIDENCE WITH DYNAMIC REF NUMBERS ====================
-function exportEvidencePDF() {
-  const itemsWithImages = records
-    .map((r, idx) => ({ ...r, dynamicRef: `REF-${String(idx + 1).padStart(3, '0')}` }))
-    .filter(r => r.imageData);
+    // Bind double-click on editable cells and click on delete buttons
+    function attachCellEvents() {
+      document.querySelectorAll('td.editable-cell').forEach((td) => {
+        td.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          const rowId = td.getAttribute('data-row-id');
+          const colKey = td.getAttribute('data-col');
+          updateColumnInspector(colKey);
+          startCellEdit(td, rowId, colKey);
+        });
 
-  if (itemsWithImages.length === 0) {
-    alert('ยังไม่มีรายการที่แนบรูปภาพสลิป/ใบเสร็จไว้ในระบบ');
-    return;
-  }
+        td.addEventListener('click', () => {
+          const colKey = td.getAttribute('data-col');
+          if (colKey) updateColumnInspector(colKey);
+        });
+      });
 
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
-  itemsWithImages.forEach((item, pageIdx) => {
-    if (pageIdx > 0) doc.addPage();
-
-    // Header Box (English/Numeric safe metadata so PDF fonts render cleanly)
-    doc.setFillColor(30, 41, 59);
-    doc.rect(10, 10, 190, 24, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(16);
-    doc.text(`EVIDENCE REF: ${item.dynamicRef}`, 15, 20);
-
-    doc.setFontSize(10);
-    doc.text(`Trans Date: ${item.transactionDate || 'N/A'} | Amount: ${Number(item.amount).toFixed(2)} THB | Type: ${item.type === 'รายรับ' ? 'INCOME' : 'EXPENSE'}`, 15, 28);
-
-    // Slip Image
-    try {
-      doc.addImage(item.imageData, 'JPEG', 15, 40, 180, 230, undefined, 'FAST');
-    } catch (e) {
-      doc.setTextColor(200, 0, 0);
-      doc.text('Error rendering image for ' + item.dynamicRef, 15, 50);
+      document.querySelectorAll('.delete-row-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const rowId = btn.getAttribute('data-delete-id');
+          state.rows = state.rows.filter((r) => r.id !== rowId);
+          persistState();
+          renderTable();
+          showToast('ลบรายการเรียบร้อยแล้ว', 'warn');
+        });
+      });
     }
-  });
 
-  doc.save(`หลักฐานสลิป_อ้างอิง_${new Date().toISOString().split('T')[0]}.pdf`);
-  showToast(`📄 ส่งออก PDF หลักฐาน ${itemsWithImages.length} หน้า (เรียงรหัสอ้างอิงล่าสุด) เรียบร้อย!`);
-}
-</script>
+    // Update the column guide / inspector message
+    function updateColumnInspector(colKey) {
+      const descEl = document.getElementById('activeColumnDescription');
+      if (colKey && COLUMN_GUIDES[colKey]) {
+        descEl.innerHTML = `<strong>${colKey}:</strong> ${COLUMN_GUIDES[colKey]}`;
+      }
+    }
+
+    // Add a new transaction / stock movement row
+    function addNewRow(preset = 'transaction') {
+      const newId = 'row-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const isStockCountPreset = preset === 'stock_count';
+
+      const newRow = isStockCountPreset
+        ? {
+            id: newId,
+            transaction_date: '2026-12-16',
+            type: 'นับสต็อก',
+            category: 'นับคลังสินค้า',
+            vendor_customer: 'คลังสินค้า / โซนตรวจนับ',
+            description: 'นับคลังสินค้า (ดับเบิลคลิกเพื่อแก้ไขรายละเอียด/ยอดนับจริง)',
+            amount: 0.00,
+            evidence_status: 'มีใบเสร็จ',
+            flow_tag: 'นับคลังสินค้า | ตรวจนับสต็อก',
+            system_qty: 10,
+            counted_qty: 10,
+            doc_ref: 'STOCK-COUNT-NEW',
+            missing_fields: []
+          }
+        : {
+            id: newId,
+            transaction_date: '2026-12-16',
+            type: 'รายจ่าย',
+            category: 'ต้นทุนสินค้า',
+            vendor_customer: '',
+            description: 'รายการใหม่ (ดับเบิลคลิกที่แต่ละเซลล์เพื่อแก้ไข)',
+            amount: 0.00,
+            evidence_status: 'ใบสำคัญจ่าย+สลิป',
+            flow_tag: 'เงินออก | ไม่กระทบสต็อก',
+            system_qty: 0,
+            counted_qty: 0,
+            doc_ref: '',
+            missing_fields: []
+          };
+
+      state.rows.unshift(newRow);
+      persistState();
+      renderTable();
+      showToast(isStockCountPreset ? 'เพิ่มแถวนับคลังสินค้าใหม่แล้ว' : 'เพิ่มแถวรายการใหม่ด้านบนสุดแล้ว');
+    }
+
+    // Build structured JSON payload compatible with the user's schema + stock count fields
+    function buildExportPayload() {
+      return state.rows.map((row) => {
+        const sysQty = Number(row.system_qty) || 0;
+        const cntQty = Number(row.counted_qty) || 0;
+        return {
+          transaction_date: row.transaction_date,
+          type: row.type,
+          category: row.category,
+          vendor_customer: row.vendor_customer,
+          description: row.description,
+          amount: Number(row.amount) || 0,
+          evidence_status: row.evidence_status,
+          extra_info: `${row.flow_tag} | ${row.doc_ref || ''}`.trim(),
+          missing_fields: row.missing_fields || [],
+          extra_columns: {
+            flow_tag: row.flow_tag,
+            doc_ref: row.doc_ref,
+            system_qty: sysQty,
+            counted_qty: cntQty,
+            variance_qty: cntQty - sysQty
+          }
+        };
+      });
+    }
+
+    // Initialize UI event listeners
+    function initEvents() {
+      // Filter tabs
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            b.className =
+              'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer';
+          });
+          btn.className =
+            'filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition cursor-pointer';
+          state.activeFilter = btn.getAttribute('data-filter');
+          renderTable();
+        });
+      });
+
+      // Search input
+      const searchInput = document.getElementById('searchInput');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+        renderTable();
+      });
+
+      btnClearSearch.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        btnClearSearch.classList.add('hidden');
+        renderTable();
+      });
+
+      // Header column guide clicks
+      document.querySelectorAll('thead th[data-col-key]').forEach((th) => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-col-key');
+          updateColumnInspector(key);
+        });
+      });
+
+      // Top action buttons
+      document.getElementById('btnAddRow').addEventListener('click', () => addNewRow('transaction'));
+      document.getElementById('btnAddStockCount').addEventListener('click', () => addNewRow('stock_count'));
+
+      document.getElementById('btnResetData').addEventListener('click', () => {
+        state.rows = JSON.parse(JSON.stringify(INITIAL_DATA));
+        state.editingCell = null;
+        persistState();
+        renderTable();
+        showToast('รีเซ็ตข้อมูลกลับเป็นชุดเริ่มต้นเรียบร้อยแล้ว');
+      });
+
+      // JSON panel actions
+      const jsonPanel = document.getElementById('jsonPanel');
+      const jsonOutputArea = document.getElementById('jsonOutputArea');
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const payload = buildExportPayload();
+        jsonOutputArea.textContent = JSON.stringify(payload, null, 2);
+        jsonPanel.classList.remove('hidden');
+        jsonPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('สร้างรหัส JSON พร้อมใช้งานแล้ว');
+      });
+
+      document.getElementById('btnCloseJson').addEventListener('click', () => {
+        jsonPanel.classList.add('hidden');
+      });
+
+      document.getElementById('btnCopyJson').addEventListener('click', () => {
+        const text = jsonOutputArea.textContent || '';
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = text;
+        tempTextarea.setAttribute('readonly', '');
+        tempTextarea.style.position = 'absolute';
+        tempTextarea.style.left = '-9999px';
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('คัดลอก JSON ไปยังคลิปบอร์ดแล้ว');
+        } catch (err) {
+          showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเลือกข้อความจากกล่อง JSON', 'error');
+        }
+        document.body.removeChild(tempTextarea);
+      });
+
+      document.getElementById('btnDownloadJson').addEventListener('click', () => {
+        try {
+          const blob = new Blob([jsonOutputArea.textContent || '[]'], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'accounting_stock_ledger_2026.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('ดาวน์โหลดไฟล์ JSON สำเร็จแล้ว');
+        } catch (err) {
+          showToast('เกิดข้อผิดพลาดในการดาวน์โหลดไฟล์', 'error');
+        }
+      });
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadInitialState();
+      initEvents();
+      renderTable();
+    });
+  </script>
 </body>
 </html>
+```
