@@ -63,18 +63,59 @@
   .row-type-expense {
     background-color: rgba(244, 63, 94, 0.10);
   }
+  .row-type-stock-in {
+    background-color: rgba(14, 165, 233, 0.12);
+  }
+  .row-type-stock-count {
+    background-color: rgba(245, 158, 11, 0.13);
+  }
   .row-type-other {
     background-color: rgba(100, 116, 139, 0.12);
   }
-  /* Tap Row 20% Tint & Tapped Cell Border */
+  /* Themed Tap Row 20% Tint & Tapped Cell Border */
   tr.row-selected > td {
-    box-shadow: inset 0 0 0 9999px rgba(59, 130, 246, 0.20);
+    box-shadow: inset 0 0 0 9999px rgba(100, 116, 139, 0.20);
   }
   td.cell-selected {
-    outline: 2.5px solid #2563eb;
+    outline: 2.5px solid #475569;
     outline-offset: -2px;
     position: relative;
     z-index: 5;
+  }
+  tr.row-type-income.row-selected > td {
+    box-shadow: inset 0 0 0 9999px rgba(16, 185, 129, 0.22);
+  }
+  tr.row-type-income td.cell-selected {
+    outline: 2.5px solid #059669;
+    outline-offset: -2px;
+  }
+  tr.row-type-expense.row-selected > td {
+    box-shadow: inset 0 0 0 9999px rgba(244, 63, 94, 0.22);
+  }
+  tr.row-type-expense td.cell-selected {
+    outline: 2.5px solid #e11d48;
+    outline-offset: -2px;
+  }
+  tr.row-type-stock-in.row-selected > td {
+    box-shadow: inset 0 0 0 9999px rgba(14, 165, 233, 0.22);
+  }
+  tr.row-type-stock-in td.cell-selected {
+    outline: 2.5px solid #0284c7;
+    outline-offset: -2px;
+  }
+  tr.row-type-stock-count.row-selected > td {
+    box-shadow: inset 0 0 0 9999px rgba(245, 158, 11, 0.24);
+  }
+  tr.row-type-stock-count td.cell-selected {
+    outline: 2.5px solid #d97706;
+    outline-offset: -2px;
+  }
+  tr.row-type-other.row-selected > td {
+    box-shadow: inset 0 0 0 9999px rgba(100, 116, 139, 0.22);
+  }
+  tr.row-type-other td.cell-selected {
+    outline: 2.5px solid #475569;
+    outline-offset: -2px;
   }
   /* Multi-Select Cells Highlight */
   td.cell-multi-selected {
@@ -161,10 +202,10 @@
       <button id="redoBtn" onclick="redoAction()" disabled title="ทำซ้ำ (Redo)" class="btn-touch bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-3 py-2 rounded-xl shadow text-sm">
         ↪️ Redo
       </button>
-      <button onclick="manualSaveAll()" title="บันทึกข้อมูลที่กรอกไว้ลงเครื่องทันที" class="btn-touch bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 text-sm">
-        <span>💾 เซฟทันที</span>
+      <button onclick="manualSaveAll()" title="บันทึกข้อมูลที่กรอกไว้ลง Local Storage ของเบราว์เซอร์ทันที" class="btn-touch bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 text-sm">
+        <span>💾 เซฟ Local ทันที</span>
       </button>
-      <span id="lastSavedBadge" class="text-[11px] text-emerald-300 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">พร้อมใช้งาน</span>
+      <span id="lastSavedBadge" class="text-[11px] text-emerald-300 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">Local พร้อมใช้งาน</span>
       <button onclick="copyAuditPrompt()" class="btn-touch bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 text-sm">
         <span>🕵️ ก๊อปให้ AI ตรวจบัญชีทั้งหมด</span>
       </button>
@@ -255,7 +296,7 @@
   </section>
 
   <!-- SECTION 3: SUMMARY CARDS & TABS -->
-  <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
     <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
       <div class="text-xs text-slate-500 font-semibold">รายรับรวมทั้งหมด</div>
       <div id="sumIncome" class="text-xl font-bold text-emerald-600 mt-0.5">0.00 ฿</div>
@@ -272,6 +313,11 @@
       <div class="text-xs text-slate-500 font-semibold">กำไรสุทธิทางภาษี (รับ - K)</div>
       <div id="sumNetTaxProfit" class="text-xl font-bold text-slate-800 mt-0.5">0.00 ฿</div>
     </div>
+    <div class="bg-sky-50/70 p-3.5 rounded-xl border border-sky-200 shadow-sm col-span-2 md:col-span-1">
+      <div class="text-xs text-sky-800 font-semibold">📦 ต้นทุนสินค้า (เข้า - นับล่าสุด)</div>
+      <div id="sumStockCOGS" class="text-xl font-bold text-sky-700 mt-0.5">0.00 ฿</div>
+      <div id="sumStockDetail" class="text-[11px] text-slate-600 mt-1">ยังไม่มีรายการตรวจนับสต๊อก</div>
+    </div>
   </section>
 <!-- [/BLOCK:MAIN_ALERTS_AND_SUMMARY] -->
 
@@ -281,7 +327,7 @@
     <div class="flex flex-wrap items-center justify-between border-b border-slate-200 bg-slate-50 px-2">
       <div class="flex">
         <button id="tabBtn1" onclick="switchTab(1)" class="btn-touch px-4 py-3 text-sm tab-active transition">
-          🗂️ ชุดที่ 1: บัญชีหลังบ้าน + AI (14 คอลัมน์)
+          🗂️ ชุดที่ 1: บัญชีหลังบ้าน + AI
         </button>
         <button id="tabBtn2" onclick="switchTab(2)" class="btn-touch px-4 py-3 text-sm text-slate-600 hover:bg-slate-100 transition">
           🏛️ ชุดที่ 2: รายงานเงินสดรับ-จ่าย สรรพากร (6 คอลัมน์)
@@ -317,7 +363,7 @@
       <span>💡 <strong>เคล็ดลับ:</strong> แตะเซลล์เพื่อเน้นแถว/เปิดอ่านข้อความเต็ม | ดับเบิลคลิกที่เซลล์เพื่อแก้ไข | ดับเบิลแท็บชื่อคอลัมน์เพื่อเพิ่ม/ลดรายการ</span>
     </div>
 
-    <!-- TAB 1: 14-COLUMN BACKEND TABLE -->
+    <!-- TAB 1: BACKEND TABLE -->
     <div id="viewTab1" class="overflow-auto max-h-[75vh] relative">
       <table class="w-full text-left border-collapse text-sm sticky-table">
         <thead>
@@ -336,7 +382,6 @@
             <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right bg-blue-900 cursor-pointer">K: หักภาษีได้</th>
             <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right bg-rose-900 cursor-pointer">L: บวกกลับ/ไม่มีบิล</th>
             <th ondblclick="openHeaderManagerModal('verified')" title="ดับเบิลแท็บเพื่อเพิ่ม/ลดสถานะตรวจทาน" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">M: ตรวจทาน</th>
-            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">N: ข้อมูลเสริม (Extra)</th>
             <th id="customColsHeaderContainer" class="hidden"></th>
             <th class="p-2.5 whitespace-nowrap text-center">จัดการ</th>
           </tr>
@@ -451,17 +496,16 @@
         </select>
       </div>
 
-      <div class="md:col-span-2">
-        <label class="font-bold block mb-1">N: ข้อมูลเสริม / ข้อมูลส่วนเกิน (Extra Info)</label>
-        <input type="text" id="f_extra" placeholder="เลขที่บิล, ชื่อบัญชีธนาคาร, ต้นทุนแฝง, มูลค่าเคลม" class="w-full border rounded-lg p-2.5 bg-white">
-      </div>
-
-      <!-- Slip Image Upload -->
+      <!-- Slip Image Upload & Camera Capture -->
       <div class="md:col-span-2 bg-white/80 p-3 rounded-xl border border-dashed border-slate-300">
-        <label class="font-bold block mb-1">A: แนบรูปภาพสลิป / ใบเสร็จ (ระบบจะบีบอัดอัตโนมัติเพื่อประหยัดพื้นที่)</label>
-        <div class="flex flex-wrap items-center gap-3">
+        <label class="font-bold block mb-1.5">A: แนบ / ถ่ายรูปภาพเอกสารสลิป / ใบเสร็จ (บีบอัดอัตโนมัติ)</label>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="btn-touch bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5 shadow">
+            <span>📷 ถ่ายรูปเอกสาร</span>
+            <input type="file" id="f_cameraInput" accept="image/*" capture="environment" onchange="handleSlipImageUpload(event)" class="hidden">
+          </label>
           <input type="file" id="f_imageInput" accept="image/*" onchange="handleSlipImageUpload(event)" class="text-xs">
-          <input type="text" id="f_rawInput" placeholder="ชื่อไฟล์หรือข้อความดิบอ้างอิง" class="flex-1 border rounded p-1.5 text-xs bg-white">
+          <input type="text" id="f_rawInput" placeholder="ชื่อไฟล์หรือข้อความดิบอ้างอิง" class="flex-1 border rounded p-1.5 text-xs bg-white min-w-[140px]">
         </div>
         <div id="modalImagePreviewBox" class="mt-2 hidden flex items-center gap-3">
           <img id="modalImagePreview" src="" class="h-16 w-16 object-cover rounded border">
@@ -476,13 +520,13 @@
     <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-300/70">
       <button type="button" onclick="closeModal('entryModal')" class="btn-touch px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold">ยกเลิก</button>
       <button type="button" onclick="saveEntryDraft()" class="btn-touch px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow">
-        💾 เซฟร่างค้างไว้
+        💾 เซฟร่าง (Local)
       </button>
       <button type="button" onclick="saveEntryFromModal(true)" class="btn-touch px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold">
         ⏭️ ข้ามส่วนที่ขาด (แจ้งเตือนทีหลัง)
       </button>
       <button type="button" onclick="saveEntryFromModal(false)" class="btn-touch px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow">
-        💾 บันทึกรายการ
+        💾 บันทึกรายการ (Local)
       </button>
     </div>
   </div>
@@ -601,7 +645,7 @@ const STORAGE_KEY_CUSTOM_COLS = 'ai_tax_acc_custom_cols_v1';
 const STORAGE_KEY_TAXONOMY = 'ai_tax_acc_taxonomy_v1';
 
 const DEFAULT_TAXONOMY = {
-  types: ['รายจ่าย', 'รายรับ', '-'],
+  types: ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-'],
   categories: ['ขายสินค้า', 'ต้นทุนสินค้า', 'ค่าขนส่ง', 'ค่าโฆษณา', 'ค่าน้ำไฟ', 'บันทึกประจำวัน', 'อื่นๆ'],
   evidenceOptions: ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'],
   verifiedOptions: ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม', 'ไม่ต้องมีเอกสาร'],
@@ -624,8 +668,18 @@ let taxonomy = {
   categories: Array.isArray(storedTax.categories) && storedTax.categories.length ? storedTax.categories : [...DEFAULT_TAXONOMY.categories],
   evidenceOptions: Array.isArray(storedTax.evidenceOptions) && storedTax.evidenceOptions.length ? storedTax.evidenceOptions : [...DEFAULT_TAXONOMY.evidenceOptions],
   verifiedOptions: Array.isArray(storedTax.verifiedOptions) && storedTax.verifiedOptions.length ? storedTax.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
-  vendors: Array.isArray(storedTax.vendors) ? storedTax.vendors : []
+  vendors: Array.isArray(storedTax.vendors) ? storedTax.vendors : [],
+  stockTypesMigrated: Boolean(storedTax.stockTypesMigrated)
 };
+
+if (!taxonomy.stockTypesMigrated) {
+  ['รับสินค้าเข้า', 'ตรวจนับสต๊อก'].forEach(reqType => {
+    if (!taxonomy.types.includes(reqType)) {
+      taxonomy.types.push(reqType);
+    }
+  });
+  taxonomy.stockTypesMigrated = true;
+}
 
 let pendingAIQueue = [];
 let currentModalImageBase64 = '';
@@ -658,7 +712,8 @@ function restoreSnapshot(snapStr) {
       categories: Array.isArray(parsed.taxonomy.categories) && parsed.taxonomy.categories.length ? parsed.taxonomy.categories : [...DEFAULT_TAXONOMY.categories],
       evidenceOptions: Array.isArray(parsed.taxonomy.evidenceOptions) && parsed.taxonomy.evidenceOptions.length ? parsed.taxonomy.evidenceOptions : [...DEFAULT_TAXONOMY.evidenceOptions],
       verifiedOptions: Array.isArray(parsed.taxonomy.verifiedOptions) && parsed.taxonomy.verifiedOptions.length ? parsed.taxonomy.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
-      vendors: Array.isArray(parsed.taxonomy.vendors) ? parsed.taxonomy.vendors : []
+      vendors: Array.isArray(parsed.taxonomy.vendors) ? parsed.taxonomy.vendors : [],
+      stockTypesMigrated: true
     };
   }
 }
@@ -768,6 +823,65 @@ function getKnownVendors() {
   return Array.from(set);
 }
 
+function calculateStockCOGS() {
+  const stockCounts = [];
+  records.forEach((r, idx) => {
+    if (r.type === 'ตรวจนับสต๊อก') {
+      stockCounts.push({ idx, date: r.transactionDate || '', amount: Number(r.amount) || 0 });
+    }
+  });
+
+  if (stockCounts.length === 0) {
+    let totalStockIn = 0;
+    records.forEach(r => {
+      if (r.type === 'รับสินค้าเข้า') totalStockIn += Number(r.amount) || 0;
+    });
+    return {
+      hasCount: false,
+      totalStockIn,
+      totalStockInUpToCount: totalStockIn,
+      latestCountAmount: 0,
+      latestCountDate: '',
+      cogs: 0,
+      stockInAfterCount: 0
+    };
+  }
+
+  stockCounts.sort((a, b) => {
+    const cmp = (a.date || '').localeCompare(b.date || '');
+    return cmp !== 0 ? cmp : a.idx - b.idx;
+  });
+  const latest = stockCounts[stockCounts.length - 1];
+  const cutoffDate = latest.date;
+
+  let totalStockInUpToCount = 0;
+  let stockInAfterCount = 0;
+  records.forEach((r, idx) => {
+    if (r.type === 'รับสินค้าเข้า') {
+      const amt = Number(r.amount) || 0;
+      const rDate = r.transactionDate || '';
+      const isBeforeOrOnCutoff = (cutoffDate && rDate)
+        ? (rDate <= cutoffDate)
+        : (idx <= latest.idx);
+      if (isBeforeOrOnCutoff) {
+        totalStockInUpToCount += amt;
+      } else {
+        stockInAfterCount += amt;
+      }
+    }
+  });
+
+  return {
+    hasCount: true,
+    totalStockIn: totalStockInUpToCount + stockInAfterCount,
+    totalStockInUpToCount,
+    latestCountAmount: latest.amount,
+    latestCountDate: cutoffDate,
+    cogs: totalStockInUpToCount - latest.amount,
+    stockInAfterCount
+  };
+}
+
 function updateLastSavedBadge() {
   const badge = document.getElementById('lastSavedBadge');
   if (!badge) return;
@@ -775,7 +889,7 @@ function updateLastSavedBadge() {
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
   const ss = String(now.getSeconds()).padStart(2, '0');
-  badge.textContent = `บันทึกล่าสุด ${hh}:${mm}:${ss}`;
+  badge.textContent = `เซฟ Local ${hh}:${mm}:${ss}`;
 }
 
 function saveState() {
@@ -796,7 +910,7 @@ function manualSaveAll() {
   syncTaxonomyFromAllRecords();
   if (typeof syncAIPrompt === 'function') syncAIPrompt();
   saveState();
-  showToast('✅ บันทึกข้อมูลล่าสุดลงเครื่องเรียบร้อยแล้ว');
+  showToast('✅ บันทึกลง Local Storage เรียบร้อยแล้ว');
 }
 
 function deleteAllRecords() {
@@ -938,16 +1052,19 @@ function clearInput(elementId) {
 }
 
 function buildAIPromptText() {
-  const typesList = (taxonomy.types || ['รายจ่าย', 'รายรับ', '-']).map(t =>
-    t === '-' ? '- (ใช้ - กรณีบันทึกประจำวันเฉยๆ ไม่มีรายรับรายจ่าย)' : t
-  ).join(' หรือ ');
+  const typesList = (taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-']).map(t => {
+    if (t === '-') return '- (ใช้ - กรณีบันทึกประจำวันเฉยๆ ไม่มีรายรับรายจ่าย)';
+    if (t === 'รับสินค้าเข้า') return 'รับสินค้าเข้า (ซื้อ/รับสต๊อกสินค้าเข้าเพื่อคำนวณต้นทุน)';
+    if (t === 'ตรวจนับสต๊อก') return 'ตรวจนับสต๊อก (ยอดมูลค่าสต๊อกคงเหลือ ณ วันตรวจนับ)';
+    return t;
+  }).join(' หรือ ');
   const categoriesList = (taxonomy.categories || ['ขายสินค้า', 'ต้นทุนสินค้า', 'ค่าขนส่ง', 'ค่าโฆษณา', 'ค่าน้ำไฟ', 'บันทึกประจำวัน', 'อื่นๆ']).join('/');
   const vendorsList = typeof getKnownVendors === 'function' ? getKnownVendors().slice(0, 30) : [];
   const vendorHint = vendorsList.length > 0 ? ` คู่ค้าที่มีในระบบแล้ว (${vendorsList.join(', ')})` : '';
 
   return `ทำหน้าที่เป็นผู้เชี่ยวชาญบัญชีและภาษีไทย (บุคคลธรรมดาหักค่าใช้จ่ายตามจริง ไม่มี VAT ตามประกาศอธิบดีฯ ฉบับที่ 161) วิเคราะห์ข้อมูล/รูปสลิปนี้ แล้วตอบกลับเป็นรหัส JSON เท่านั้น (ห้ามอธิบายนอก JSON)
 สำคัญมาก: ให้เลือกใช้ประเภทและหมวดหมู่ที่มีอยู่แล้วด้านล่างนี้เป็นลำดับแรกก่อนคิดคำใหม่ เพื่อป้องกันคำคล้ายกันหรือซ้ำซ้อน:${vendorHint}
-[{"transaction_date":"YYYY-MM-DD","type":"${typesList}","category":"เลือกจากที่มีอยู่ก่อน: ${categoriesList}","vendor_customer":"ชื่อร้านค้าหรือลูกค้า","description":"สรุปรายการสั้นๆ","amount":0.00,"evidence_status":"มีใบเสร็จ หรือ ใบสำคัญจ่าย+สลิป หรือ ไม่มีบิล","extra_info":"ข้อมูลส่วนเกินเช่น เลขที่บิล/ธนาคาร/รหัสอ้างอิง","missing_fields":["ระบุชื่อฟิลด์ที่มองไม่เห็นหรือไม่แน่ใจเช่น transaction_date, vendor_customer, amount, evidence_status"],"extra_columns":{}}]`;
+[{"transaction_date":"YYYY-MM-DD","type":"${typesList}","category":"เลือกจากที่มีอยู่ก่อน: ${categoriesList}","vendor_customer":"ชื่อร้านค้าหรือลูกค้า","description":"สรุปรายการสั้นๆ","amount":0.00,"evidence_status":"มีใบเสร็จ หรือ ใบสำคัญจ่าย+สลิป หรือ ไม่มีบิล","missing_fields":["ระบุชื่อฟิลด์ที่มองไม่เห็นหรือไม่แน่ใจเช่น transaction_date, vendor_customer, amount, evidence_status"],"extra_columns":{}}]`;
 }
 
 function syncAIPrompt() {
@@ -977,8 +1094,7 @@ async function copyAuditPrompt() {
     evidence_status: r.evidenceStatus,
     tax_deductible: r.taxDeductible,
     non_deductible: r.nonDeductible,
-    verified: r.verified,
-    extra_info: r.extraInfo
+    verified: r.verified
   }));
 
   const auditPrompt = `กรุณาตรวจสอบการลงบัญชีชุดนี้ให้หน่อยว่ามีอะไรแปลกๆ ผิดปกติ รายการซ้ำซ้อน ลงบัญชีล่าช้าเกิน 3 วันทำการตามประกาศอธิบดีกรมสรรพากร ฉบับที่ 161 หรือมีความเสี่ยงทางภาษี (บุคคลธรรมดาหักค่าใช้จ่ายตามจริง ไม่มี VAT) ตรงไหนบ้าง โดยระบุรหัสอ้างอิง (ref) ของรายการที่มีปัญหาให้ชัดเจนเพื่อจะได้เลื่อนขึ้นไปแก้ไขได้ง่าย:\n\n${JSON.stringify(cleanData, null, 2)}`;
@@ -1033,7 +1149,9 @@ function processNextAIItem() {
   const resolvedType = rawType || 'รายจ่าย';
   const isIncome = resolvedType === 'รายรับ';
   const isExpense = resolvedType === 'รายจ่าย';
-  const isMemoOrOther = !isIncome && !isExpense;
+  const isStockIn = resolvedType === 'รับสินค้าเข้า';
+  const isStockCount = resolvedType === 'ตรวจนับสต๊อก';
+  const isMemoOrOther = !isIncome && !isExpense && !isStockIn && !isStockCount;
 
   // Check duplicates (same date + amount + vendor)
   const isDuplicate = records.some(r =>
@@ -1042,20 +1160,17 @@ function processNextAIItem() {
     (r.vendorCustomer || '').trim() === (item.vendor_customer || '').trim()
   );
 
-  let extraNotes = item.extra_info || '';
-  if (isDuplicate) {
-    extraNotes = `[⚠️ ตรวจพบข้อมูลซ้ำกับรายการก่อนหน้า] ` + extraNotes;
-  }
+  let descText = (item.description || '').toString().trim();
 
   // Handle extra_columns suggested by AI
   if (item.extra_columns && typeof item.extra_columns === 'object') {
     const keys = Object.keys(item.extra_columns);
     for (const k of keys) {
       if (!customColumns.includes(k)) {
-        if (confirm(`🤖 AI พบข้อมูลเพิ่มเติม "${k}" (${item.extra_columns[k]})\nคุณต้องการสร้างคอลัมน์ "${k}" เพิ่มในตารางหรือไม่? (หากกดยกเลิก ระบบจะเก็บไว้ในช่อง Extra_Info แทน)`)) {
+        if (confirm(`🤖 AI พบข้อมูลเพิ่มเติม "${k}" (${item.extra_columns[k]})\nคุณต้องการสร้างคอลัมน์ "${k}" เพิ่มในตารางหรือไม่? (หากกดยกเลิก ระบบจะต่อท้ายในรายละเอียดแทน)`)) {
           customColumns.push(k);
         } else {
-          extraNotes += ` | ${k}: ${item.extra_columns[k]}`;
+          descText = descText ? `${descText} (${k}: ${item.extra_columns[k]})` : `${k}: ${item.extra_columns[k]}`;
         }
       }
     }
@@ -1064,16 +1179,18 @@ function processNextAIItem() {
   // Detect missing fields
   const missing = Array.isArray(item.missing_fields) ? [...item.missing_fields] : [];
   if (!item.transaction_date && !missing.includes('transaction_date')) missing.push('transaction_date');
-  if (!isMemoOrOther) {
+  if (isIncome || isExpense || isStockIn) {
     if (!item.vendor_customer && !missing.includes('vendor_customer')) missing.push('vendor_customer');
+    if ((item.amount === undefined || item.amount === null || item.amount === '') && !missing.includes('amount')) missing.push('amount');
+  } else if (isStockCount) {
     if ((item.amount === undefined || item.amount === null || item.amount === '') && !missing.includes('amount')) missing.push('amount');
   }
 
-  // Default verified status: income starts at 'ไม่ต้องมีเอกสาร'
+  // Default verified status: income & stock count start at 'ไม่ต้องมีเอกสาร'
   let defaultVerified = 'รอตรวจ';
   if (item.verified && String(item.verified).trim()) {
     defaultVerified = String(item.verified).trim();
-  } else if (isIncome) {
+  } else if (isIncome || isStockCount) {
     defaultVerified = 'ไม่ต้องมีเอกสาร';
   } else if (missing.length > 0 || isDuplicate) {
     defaultVerified = 'ตามเอกสารเพิ่ม';
@@ -1086,13 +1203,13 @@ function processNextAIItem() {
     recordedBy: activeUser,
     transactionDate: item.transaction_date || '',
     type: resolvedType,
-    category: item.category || (isMemoOrOther ? 'บันทึกประจำวัน' : 'ทั่วไป'),
+    category: item.category || (isStockIn || isStockCount ? 'ต้นทุนสินค้า' : (isMemoOrOther ? 'บันทึกประจำวัน' : 'ทั่วไป')),
     vendorCustomer: item.vendor_customer || '',
-    description: item.description || '',
+    description: descText,
     amount: Number(item.amount) || 0,
     evidenceStatus: item.evidence_status || 'ไม่มีบิล',
     verified: defaultVerified,
-    extraInfo: extraNotes.trim(),
+    isDuplicate,
     skippedMissing: false,
     customData: item.extra_columns || {}
   };
@@ -1149,7 +1266,25 @@ function evaluateRecordWarnings(rec, index) {
   const refCode = `REF-${String(index + 1).padStart(3, '0')}`;
   const isIncomeOrExpense = rec.type === 'รายรับ' || rec.type === 'รายจ่าย';
 
-  if (!isIncomeOrExpense) {
+  if (rec.type === 'ตรวจนับสต๊อก') {
+    if (!rec.transactionDate || !rec.description) {
+      warnings.push({
+        level: 'warning',
+        ref: refCode,
+        index,
+        text: `[${refCode}] รายการตรวจนับสต๊อกยังไม่ครบถ้วน (ขาดวันที่ / รายละเอียด) — กดเพื่อเติมข้อมูล`
+      });
+    }
+  } else if (rec.type === 'รับสินค้าเข้า') {
+    if (!rec.transactionDate || !rec.description) {
+      warnings.push({
+        level: 'warning',
+        ref: refCode,
+        index,
+        text: `[${refCode}] รายการรับสินค้าเข้ายังไม่ครบถ้วน (ขาดวันที่ / รายละเอียด) — กดเพื่อเติมข้อมูล`
+      });
+    }
+  } else if (!isIncomeOrExpense) {
     // Daily memo / other type row: only check date & description, skip vendor/3-day/receipt tax penalties
     if (!rec.transactionDate || !rec.description) {
       warnings.push({
@@ -1192,8 +1327,8 @@ function evaluateRecordWarnings(rec, index) {
     }
   }
 
-  // 4. Duplicate warning in extraInfo
-  if ((rec.extraInfo || '').includes('ตรวจพบข้อมูลซ้ำ')) {
+  // 4. Duplicate warning
+  if (rec.isDuplicate) {
     warnings.push({
       level: 'warning',
       ref: refCode,
@@ -1221,6 +1356,22 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function getRowThemeMeta(typeVal) {
+  if (typeVal === 'รายรับ') {
+    return { rowClass: 'row-type-income', badgeClass: 'bg-emerald-100 text-emerald-800', isIncome: true, isExpense: false, isStockIn: false, isStockCount: false, isOther: false };
+  }
+  if (typeVal === 'รายจ่าย') {
+    return { rowClass: 'row-type-expense', badgeClass: 'bg-rose-100 text-rose-800', isIncome: false, isExpense: true, isStockIn: false, isStockCount: false, isOther: false };
+  }
+  if (typeVal === 'รับสินค้าเข้า') {
+    return { rowClass: 'row-type-stock-in', badgeClass: 'bg-sky-100 text-sky-800', isIncome: false, isExpense: false, isStockIn: true, isStockCount: false, isOther: false };
+  }
+  if (typeVal === 'ตรวจนับสต๊อก') {
+    return { rowClass: 'row-type-stock-count', badgeClass: 'bg-amber-100 text-amber-800', isIncome: false, isExpense: false, isStockIn: false, isStockCount: true, isOther: false };
+  }
+  return { rowClass: 'row-type-other', badgeClass: 'bg-slate-200 text-slate-700', isIncome: false, isExpense: false, isStockIn: false, isStockCount: false, isOther: true };
 }
 
 function removeInlineSuggestPopover() {
@@ -1343,7 +1494,7 @@ function handleCellTap(td, idx, colKey, cIdx = -1, colLabel = '', fullTextOverri
     return;
   }
 
-  // Normal single-tap highlight (20% row tint + cell border without rebuilding DOM)
+  // Normal single-tap highlight (20% themed row tint + themed cell border without rebuilding DOM)
   selectedRowIdx = idx;
   selectedCellKey = colKey + (cIdx >= 0 ? ':' + cIdx : '');
 
@@ -1406,7 +1557,7 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
 
   if (field === 'type') {
     input = document.createElement('select');
-    const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', '-'])];
+    const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-'])];
     if (rec.type && !typeList.includes(rec.type)) typeList.push(rec.type);
     typeList.forEach(t => {
       const opt = document.createElement('option');
@@ -1536,13 +1687,13 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
         changed = true;
       }
     } else {
-      const cleanVal = (field === 'category' || field === 'vendorCustomer' || field === 'description' || field === 'extraInfo')
+      const cleanVal = (field === 'category' || field === 'vendorCustomer' || field === 'description')
         ? val.trim()
         : val;
       if (cleanVal !== (rec[field] ?? '')) {
         pushHistory();
         rec[field] = cleanVal;
-        if (field === 'type' && cleanVal === 'รายรับ' && (!rec.verified || rec.verified === 'รอตรวจ')) {
+        if (field === 'type' && (cleanVal === 'รายรับ' || cleanVal === 'ตรวจนับสต๊อก') && (!rec.verified || rec.verified === 'รอตรวจ')) {
           rec.verified = 'ไม่ต้องมีเอกสาร';
         }
         changed = true;
@@ -1554,7 +1705,7 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
       registerTaxonomyFromRecord(rec);
       if (typeof syncAIPrompt === 'function') syncAIPrompt();
       saveState();
-      showToast('💾 บันทึกการแก้ไขแล้ว');
+      showToast('💾 บันทึกการแก้ไขลง Local แล้ว');
     }
     renderAll();
   };
@@ -1610,7 +1761,7 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
           if (newT && newT !== rec.type) {
             pushHistory();
             rec.type = newT;
-            if (newT === 'รายรับ' && (!rec.verified || rec.verified === 'รอตรวจ')) {
+            if ((newT === 'รายรับ' || newT === 'ตรวจนับสต๊อก') && (!rec.verified || rec.verified === 'รอตรวจ')) {
               rec.verified = 'ไม่ต้องมีเอกสาร';
             }
             calculateTaxColumns(rec);
@@ -1648,74 +1799,81 @@ function renderTable1() {
   }
 
   if (records.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${16 + customColumns.length}" class="p-8 text-center text-slate-400">ยังไม่มีรายการบัญชี กด "ก๊อปคำสั่งไปถาม AI" หรือ "เพิ่มรายการเอง" ด้านบนได้เลย</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${15 + customColumns.length}" class="p-8 text-center text-slate-400">ยังไม่มีรายการบัญชี กด "ก๊อปคำสั่งไปถาม AI" หรือ "เพิ่มรายการเอง" ด้านบนได้เลย</td></tr>`;
     return;
   }
 
   tbody.innerHTML = records.map((r, idx) => {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const isIncome = r.type === 'รายรับ';
-    const isExpense = r.type === 'รายจ่าย';
-    const isOther = !isIncome && !isExpense;
-    const delayDays = isOther ? 0 : getBusinessDaysDiff(r.transactionDate, r.recordedDate);
-    const isLate = !isOther && delayDays > 3;
-    const isNoBill = isExpense && r.evidenceStatus === 'ไม่มีบิล';
-    const isMissing = isOther
-      ? (!r.transactionDate || !r.description)
-      : (!r.transactionDate || !r.vendorCustomer || !r.description);
+    const theme = getRowThemeMeta(r.type);
+    const isCashFlow = theme.isIncome || theme.isExpense;
+    const delayDays = isCashFlow ? getBusinessDaysDiff(r.transactionDate, r.recordedDate) : 0;
+    const isLate = isCashFlow && delayDays > 3;
+    const isNoBill = theme.isExpense && r.evidenceStatus === 'ไม่มีบิล';
+    const isMissing = isCashFlow
+      ? (!r.transactionDate || !r.vendorCustomer || !r.description)
+      : (!r.transactionDate || !r.description);
 
-    const typeRowClass = isIncome ? 'row-type-income' : (isExpense ? 'row-type-expense' : 'row-type-other');
     const warnBorderClass = isLate || isNoBill ? 'border-l-4 border-l-red-500' : (isMissing ? 'border-l-4 border-l-amber-500' : '');
     const rowSelectedClass = !multiSelectMode && selectedRowIdx === idx ? 'row-selected' : '';
-
-    const typeBadgeClass = isIncome
-      ? 'bg-emerald-100 text-emerald-800'
-      : (isOther ? 'bg-slate-200 text-slate-700' : 'bg-rose-100 text-rose-800');
 
     const verifiedBadgeClass = r.verified === 'ครบถ้วน'
       ? 'bg-emerald-100 text-emerald-800'
       : (r.verified === 'ไม่ต้องมีเอกสาร' ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800');
+
+    const noDocNeeded = r.verified === 'ไม่ต้องมีเอกสาร';
+    const showTaxCols = theme.isIncome || theme.isExpense;
+    const showEvidenceCol = theme.isIncome || theme.isExpense || theme.isStockIn;
 
     const customCells = customColumns.map((c, cIdx) => {
       const val = (r.customData && r.customData[c]) || '-';
       return `<td data-col="customData" data-cidx="${cIdx}" class="p-2 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'customData', cIdx)}" title="${escapeHtml(val)} (แตะเพื่ออ่าน / ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'customData', ${cIdx}, '${escapeHtml(c)}')" ondblclick="startInlineEdit(this, ${idx}, 'customData', ${cIdx})">${escapeHtml(val)}</td>`;
     }).join('');
 
+    const colACellHtml = noDocNeeded
+      ? `<td class="p-2 border-r text-center text-slate-400 font-bold whitespace-nowrap ${getCellStateClasses(idx, 'rawInput')}" title="ไม่ต้องมีเอกสาร" onclick="handleCellTap(this, ${idx}, 'rawInput', -1, 'A: หลักฐาน/ไฟล์รูป')">-</td>`
+      : `<td class="p-2 border-r whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'rawInput')}" title="กดปุ่มถ่ายรูป หรือดับเบิลคลิกเพื่อแก้ไขข้อความอ้างอิง" onclick="if(!event.target.closest('button') && !event.target.closest('label')) handleCellTap(this, ${idx}, 'rawInput', -1, 'A: หลักฐาน/ไฟล์อ้างอิง')" ondblclick="if(!event.target.closest('button') && !event.target.closest('label')) startInlineEdit(this, ${idx}, 'rawInput')">
+          <div class="flex items-center gap-1.5">
+            ${r.imageData
+              ? `<button onclick="viewSlipImage(${idx})" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1">🖼️ ดูสลิป (${refCode})</button>`
+              : `<span class="text-xs text-slate-500 max-w-[110px] truncate">${escapeHtml(r.rawInput) || 'ไม่มีรูป'}</span>`
+            }
+            <label onclick="event.stopPropagation()" title="ถ่ายรูปเอกสาร" class="bg-sky-100 hover:bg-sky-200 text-sky-800 px-2 py-1 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1">
+              <span>📷</span>${r.imageData ? '' : '<span>ถ่ายรูป</span>'}
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleQuickRowPhoto(event, ${idx})">
+            </label>
+          </div>
+        </td>`;
+
     return `
-      <tr data-row="${idx}" class="${typeRowClass} ${warnBorderClass} ${rowSelectedClass} transition">
+      <tr data-row="${idx}" class="${theme.rowClass} ${warnBorderClass} ${rowSelectedClass} transition">
         <td class="p-2 border-r font-mono font-bold text-xs text-slate-700 whitespace-nowrap ${getCellStateClasses(idx, 'refCode')}" onclick="handleCellTap(this, ${idx}, 'refCode', -1, 'รหัสอ้างอิง')">${refCode}</td>
-        <td class="p-2 border-r whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'rawInput')}" title="ดับเบิลคลิกเพื่อแก้ไขข้อความอ้างอิง" onclick="if(!event.target.closest('button')) handleCellTap(this, ${idx}, 'rawInput', -1, 'A: หลักฐาน/ไฟล์อ้างอิง')" ondblclick="if(!event.target.closest('button')) startInlineEdit(this, ${idx}, 'rawInput')">
-          ${r.imageData
-            ? `<button onclick="viewSlipImage(${idx})" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1">🖼️ ดูสลิป (${refCode})</button>`
-            : `<span class="text-xs text-slate-500">${escapeHtml(r.rawInput) || 'ไม่มีรูป'}</span>`
-          }
-        </td>
+        ${colACellHtml}
         <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${isLate ? 'text-red-700 font-bold' : ''} ${getCellStateClasses(idx, 'recordedDate')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'recordedDate', -1, 'B: วันที่ลงบัญชี')" ondblclick="startInlineEdit(this, ${idx}, 'recordedDate')">
           ${escapeHtml(r.recordedDate) || '-'} ${isLate ? `(ช้า ${delayDays} วัน!)` : ''}
         </td>
         <td class="p-2 border-r text-xs whitespace-nowrap font-semibold text-slate-600 editable-cell ${getCellStateClasses(idx, 'recordedBy')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'recordedBy', -1, 'C: ผู้นำเข้า')" ondblclick="startInlineEdit(this, ${idx}, 'recordedBy')">${escapeHtml(r.recordedBy) || '-'}</td>
         <td class="p-2 border-r text-xs whitespace-nowrap font-bold editable-cell ${getCellStateClasses(idx, 'transactionDate')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'transactionDate', -1, 'D: วันที่เกิดรายการ')" ondblclick="startInlineEdit(this, ${idx}, 'transactionDate')">${escapeHtml(r.transactionDate) || '<span class="text-red-500">ขาดวันที่!</span>'}</td>
         <td class="p-2 border-r whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'type')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'type', -1, 'E: ประเภท')" ondblclick="startInlineEdit(this, ${idx}, 'type')">
-          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${typeBadgeClass}">
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${theme.badgeClass}">
             ${escapeHtml(r.type)}
           </span>
         </td>
         <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'category')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'category', -1, 'F: หมวดหมู่')" ondblclick="startInlineEdit(this, ${idx}, 'category')">${escapeHtml(r.category) || '-'}</td>
-        <td class="p-2 border-r text-xs font-semibold max-w-[180px] truncate editable-cell ${getCellStateClasses(idx, 'vendorCustomer')}" title="${escapeHtml(r.vendorCustomer)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'vendorCustomer', -1, 'G: คู่ค้า/ลูกค้า')" ondblclick="startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isOther ? '<span class="text-slate-400">-</span>' : '<span class="text-red-500">ขาดคู่ค้า!</span>')}</td>
+        <td class="p-2 border-r text-xs font-semibold max-w-[180px] truncate editable-cell ${getCellStateClasses(idx, 'vendorCustomer')}" title="${escapeHtml(r.vendorCustomer)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'vendorCustomer', -1, 'G: คู่ค้า/ลูกค้า')" ondblclick="startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (!isCashFlow ? '<span class="text-slate-400">-</span>' : '<span class="text-red-500">ขาดคู่ค้า!</span>')}</td>
         <td class="p-2 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'description')}" title="${escapeHtml(r.description)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'description', -1, 'H: รายละเอียด')" ondblclick="startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</td>
-        <td class="p-2 border-r text-right font-bold whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'amount', -1, 'I: ยอดเงินสุทธิ')" ondblclick="startInlineEdit(this, ${idx}, 'amount')">${isOther && Number(r.amount) === 0 ? '<span class="text-slate-400">-</span>' : Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-right font-bold whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'amount', -1, 'I: ยอดเงินสุทธิ')" ondblclick="startInlineEdit(this, ${idx}, 'amount')">${theme.isOther && Number(r.amount) === 0 ? '<span class="text-slate-400">-</span>' : Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
         <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'evidenceStatus')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'evidenceStatus', -1, 'J: สถานะบิล')" ondblclick="startInlineEdit(this, ${idx}, 'evidenceStatus')">
-          ${isOther
+          ${!showEvidenceCol
             ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-200 text-slate-600">-</span>'
             : `<span class="px-2 py-0.5 rounded text-xs font-semibold ${isNoBill ? 'bg-red-200 text-red-900' : 'bg-slate-200 text-slate-800'}">${escapeHtml(r.evidenceStatus)}</span>`
           }
         </td>
-        <td class="p-2 border-r text-right font-bold text-blue-700 whitespace-nowrap ${getCellStateClasses(idx, 'taxDeductible')}" onclick="handleCellTap(this, ${idx}, 'taxDeductible', -1, 'K: หักภาษีได้')" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${isOther ? '<span class="text-slate-400">-</span>' : Number(r.taxDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-right font-bold text-rose-700 whitespace-nowrap ${getCellStateClasses(idx, 'nonDeductible')}" onclick="handleCellTap(this, ${idx}, 'nonDeductible', -1, 'L: บวกกลับ/ไม่มีบิล')" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${isOther ? '<span class="text-slate-400">-</span>' : Number(r.nonDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-right font-bold text-blue-700 whitespace-nowrap ${getCellStateClasses(idx, 'taxDeductible')}" onclick="handleCellTap(this, ${idx}, 'taxDeductible', -1, 'K: หักภาษีได้')" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${!showTaxCols ? '<span class="text-slate-400">-</span>' : Number(r.taxDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-right font-bold text-rose-700 whitespace-nowrap ${getCellStateClasses(idx, 'nonDeductible')}" onclick="handleCellTap(this, ${idx}, 'nonDeductible', -1, 'L: บวกกลับ/ไม่มีบิล')" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${!showTaxCols ? '<span class="text-slate-400">-</span>' : Number(r.nonDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
         <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'verified')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'verified', -1, 'M: ตรวจทาน')" ondblclick="startInlineEdit(this, ${idx}, 'verified')">
           <span class="px-2 py-0.5 rounded text-xs font-semibold ${verifiedBadgeClass}">${escapeHtml(r.verified)}</span>
         </td>
-        <td class="p-2 border-r text-xs text-slate-600 max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'extraInfo')}" title="${escapeHtml(r.extraInfo)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'extraInfo', -1, 'N: ข้อมูลเสริม (Extra)')" ondblclick="startInlineEdit(this, ${idx}, 'extraInfo')">${escapeHtml(r.extraInfo) || '-'}</td>
         ${customCells}
         <td class="p-2 text-center whitespace-nowrap space-x-1">
           <button onclick="openEditModal(${idx})" class="bg-slate-200 hover:bg-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold">✏️ แก้ไข</button>
@@ -1742,36 +1900,34 @@ function renderTable2() {
 
   tbody.innerHTML = records.map((r, idx) => {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const isIncome = r.type === 'รายรับ';
-    const isExpense = r.type === 'รายจ่าย';
-    const isOther = !isIncome && !isExpense;
-    const inc = isIncome ? Number(r.amount) : 0;
-    const exp = isExpense ? Number(r.taxDeductible) : 0; // Only deductible expenses per Revenue Dept rules
+    const theme = getRowThemeMeta(r.type);
+    const isNonCash = !theme.isIncome && !theme.isExpense;
+    const inc = theme.isIncome ? Number(r.amount) : 0;
+    const exp = theme.isExpense ? Number(r.taxDeductible) : 0; // Only deductible expenses per Revenue Dept rules
     totalIn += inc;
     totalOut += exp;
     runningBalance += (inc - exp);
 
-    const isUnclaimedExpense = isExpense && exp === 0 && r.amount > 0;
+    const isUnclaimedExpense = theme.isExpense && exp === 0 && r.amount > 0;
     const otherTag = r.type === '-' ? 'บันทึกประจำวัน' : r.type;
-    const noteText = isOther
-      ? `[${refCode}] [${otherTag}]${r.extraInfo ? ' | ' + r.extraInfo : ''}`
-      : `[${refCode}] ${r.evidenceStatus}${r.extraInfo ? ' | ' + r.extraInfo : ''}`;
+    const noteText = isNonCash
+      ? `[${refCode}] [${otherTag}]`
+      : `[${refCode}] ${r.evidenceStatus}`;
 
-    const typeRowClass = isIncome ? 'row-type-income' : (isExpense ? 'row-type-expense' : 'row-type-other');
     const rowSelectedClass = !multiSelectMode && selectedRowIdx === idx ? 'row-selected' : '';
 
     return `
-      <tr data-row="${idx}" class="${typeRowClass} ${rowSelectedClass} transition">
+      <tr data-row="${idx}" class="${theme.rowClass} ${rowSelectedClass} transition">
         <td class="p-2.5 border-r text-xs font-semibold whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'transactionDate')}" title="ดับเบิลคลิกเพื่อแก้ไขวันที่" onclick="handleCellTap(this, ${idx}, 'transactionDate', -1, '1. วัน เดือน ปี')" ondblclick="startInlineEdit(this, ${idx}, 'transactionDate')">${escapeHtml(r.transactionDate) || 'ไม่ระบุวันที่'}</td>
         <td class="p-2.5 border-r text-xs ${getCellStateClasses(idx, 'description')}" onclick="handleCellTap(this, ${idx}, 'description', -1, '2. รายการ')" ondblclick="if(event.target === this) startInlineEdit(this.querySelector('[data-desc-span]'), ${idx}, 'description')">
-          <span class="editable-cell font-bold px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขคู่ค้า" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isOther ? '-' : 'ไม่ระบุคู่ค้า')}</span> — <span data-desc-span="1" class="editable-cell px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขรายละเอียด" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</span>
-          ${isOther ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px] font-semibold">[${escapeHtml(otherTag)}]</span>` : ''}
+          <span class="editable-cell font-bold px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขคู่ค้า" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isNonCash ? '-' : 'ไม่ระบุคู่ค้า')}</span> — <span data-desc-span="1" class="editable-cell px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขรายละเอียด" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</span>
+          ${isNonCash ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[11px] font-semibold ${theme.badgeClass}">[${escapeHtml(otherTag)}]${theme.isStockIn || theme.isStockCount ? ' ' + Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿' : ''}</span>` : ''}
           ${isUnclaimedExpense ? '<span class="ml-1 text-red-500 font-bold">(ไม่มีบิล: ไม่นำมาหักรายจ่ายทางภาษี)</span>' : ''}
         </td>
         <td class="p-2.5 border-r text-right font-bold text-emerald-700 editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายรับ" onclick="handleCellTap(this, ${idx}, 'amount', -1, '3. รายรับ')" ondblclick="startInlineEdit(this, ${idx}, 'tab2_income')">${inc > 0 ? inc.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
         <td class="p-2.5 border-r text-right font-bold text-blue-700 editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายจ่าย" onclick="handleCellTap(this, ${idx}, 'amount', -1, '4. รายจ่าย')" ondblclick="startInlineEdit(this, ${idx}, 'tab2_expense')">${exp > 0 ? exp.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
-        <td class="p-2.5 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'extraInfo')}" title="${escapeHtml(noteText)} (ดับเบิลคลิกเพื่อแก้ไขหมายเหตุ)" onclick="handleCellTap(this, ${idx}, 'extraInfo', -1, '5. หมายเหตุ')" ondblclick="startInlineEdit(this, ${idx}, 'extraInfo')">${escapeHtml(noteText)}</td>
-        <td class="p-2.5 text-right text-xs font-mono font-bold ${getCellStateClasses(idx, 'runningBalance')}" onclick="handleCellTap(this, ${idx}, 'runningBalance', -1, '6. สรุปสะสม')">${isOther ? '<span class="text-slate-400">-</span>' : runningBalance.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2.5 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'evidenceStatus')}" title="${escapeHtml(noteText)} (ดับเบิลคลิกเพื่อแก้ไขสถานะบิล)" onclick="handleCellTap(this, ${idx}, 'evidenceStatus', -1, '5. หมายเหตุ')" ondblclick="startInlineEdit(this, ${idx}, 'evidenceStatus')">${escapeHtml(noteText)}</td>
+        <td class="p-2.5 text-right text-xs font-mono font-bold ${getCellStateClasses(idx, 'runningBalance')}" onclick="handleCellTap(this, ${idx}, 'runningBalance', -1, '6. สรุปสะสม')">${isNonCash ? '<span class="text-slate-400">-</span>' : runningBalance.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
       </tr>
     `;
   }).join('');
@@ -1801,6 +1957,24 @@ function renderAlertsAndSummary() {
   document.getElementById('sumDeductible').textContent = sumK.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿';
   document.getElementById('sumNonDeductible').textContent = sumL.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿';
   document.getElementById('sumNetTaxProfit').textContent = (sumIn - sumK).toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿';
+
+  const stockCogsEl = document.getElementById('sumStockCOGS');
+  const stockDetailEl = document.getElementById('sumStockDetail');
+  if (stockCogsEl && stockDetailEl && typeof calculateStockCOGS === 'function') {
+    const st = calculateStockCOGS();
+    if (st.hasCount) {
+      stockCogsEl.textContent = st.cogs.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿';
+      const afterTxt = st.stockInAfterCount > 0
+        ? ` | เข้าหลังนับ: +${st.stockInAfterCount.toLocaleString('th-TH', {minimumFractionDigits: 2})}`
+        : '';
+      stockDetailEl.textContent = `เข้าถึงวันนับ (${st.latestCountDate || '-'}): ${st.totalStockInUpToCount.toLocaleString('th-TH', {minimumFractionDigits: 2})} - นับล่าสุด: ${st.latestCountAmount.toLocaleString('th-TH', {minimumFractionDigits: 2})}${afterTxt}`;
+    } else {
+      stockCogsEl.textContent = '0.00 ฿';
+      stockDetailEl.textContent = st.totalStockIn > 0
+        ? `รับสินค้าเข้าสะสม: ${st.totalStockIn.toLocaleString('th-TH', {minimumFractionDigits: 2})} ฿ (รอตรวจนับล่าสุด)`
+        : 'ยังไม่มีรายการตรวจนับสต๊อก';
+    }
+  }
 
   const panel = document.getElementById('legalAlertPanel');
   const list = document.getElementById('legalAlertList');
@@ -1856,7 +2030,7 @@ function modalEsc(str) {
 // ==================== MODAL SELECTS, THEME & COMBOBOXES ====================
 function populateModalSelectOptions(selectedType, selectedEv, selectedVer) {
   const typeSel = document.getElementById('f_type');
-  const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', '-'])];
+  const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-'])];
   if (selectedType && !typeList.includes(selectedType)) typeList.push(selectedType);
   typeSel.innerHTML = typeList.map(t => {
     const label = t === '-' ? '- (ไม่เติม / บันทึกประจำวันสำหรับสืบย้อนหลัง)' : t;
@@ -1899,6 +2073,12 @@ function applyModalTheme(typeVal) {
   } else if (typeVal === 'รายจ่าย') {
     card.className = 'bg-rose-50 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-rose-500 transition-colors duration-200 mx-9 sm:mx-14';
     header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-rose-800 bg-rose-700 text-white transition-colors duration-200';
+  } else if (typeVal === 'รับสินค้าเข้า') {
+    card.className = 'bg-sky-50 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-sky-500 transition-colors duration-200 mx-9 sm:mx-14';
+    header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-sky-800 bg-sky-700 text-white transition-colors duration-200';
+  } else if (typeVal === 'ตรวจนับสต๊อก') {
+    card.className = 'bg-amber-50 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-amber-500 transition-colors duration-200 mx-9 sm:mx-14';
+    header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-amber-700 bg-amber-600 text-white transition-colors duration-200';
   } else {
     card.className = 'bg-slate-100 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-slate-500 transition-colors duration-200 mx-9 sm:mx-14';
     header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-slate-800 bg-slate-700 text-white transition-colors duration-200';
@@ -1920,9 +2100,9 @@ function onModalTypeChange() {
 
   const verSel = document.getElementById('f_verified');
   const isNew = Number(document.getElementById('editIndex').value) < 0;
-  if (resolved === 'รายรับ' && (verSel.value === 'รอตรวจ' || isNew)) {
+  if ((resolved === 'รายรับ' || resolved === 'ตรวจนับสต๊อก') && (verSel.value === 'รอตรวจ' || isNew)) {
     verSel.value = 'ไม่ต้องมีเอกสาร';
-  } else if (resolved === 'รายจ่าย' && isNew && verSel.value === 'ไม่ต้องมีเอกสาร') {
+  } else if ((resolved === 'รายจ่าย' || resolved === 'รับสินค้าเข้า') && isNew && verSel.value === 'ไม่ต้องมีเอกสาร') {
     verSel.value = 'รอตรวจ';
   }
 }
@@ -2032,7 +2212,6 @@ function openManualEntryModal() {
   document.getElementById('f_vendor').value = '';
   document.getElementById('f_amount').value = '';
   document.getElementById('f_desc').value = '';
-  document.getElementById('f_extra').value = '';
   document.getElementById('f_rawInput').value = '';
   currentModalImageBase64 = '';
   document.getElementById('modalImagePreviewBox').classList.add('hidden');
@@ -2060,7 +2239,7 @@ function openEditModal(idx, missingFields = [], isDuplicate = false) {
     alertBox.classList.add('hidden');
   }
 
-  const defaultVer = r.verified || (r.type === 'รายรับ' ? 'ไม่ต้องมีเอกสาร' : 'รอตรวจ');
+  const defaultVer = r.verified || ((r.type === 'รายรับ' || r.type === 'ตรวจนับสต๊อก') ? 'ไม่ต้องมีเอกสาร' : 'รอตรวจ');
   populateModalSelectOptions(r.type || 'รายจ่าย', r.evidenceStatus || 'ไม่มีบิล', defaultVer);
 
   document.getElementById('f_transDate').value = r.transactionDate || '';
@@ -2069,7 +2248,6 @@ function openEditModal(idx, missingFields = [], isDuplicate = false) {
   document.getElementById('f_vendor').value = r.vendorCustomer || '';
   document.getElementById('f_amount').value = r.amount || '';
   document.getElementById('f_desc').value = r.description || '';
-  document.getElementById('f_extra').value = r.extraInfo || '';
   document.getElementById('f_rawInput').value = r.rawInput || '';
 
   currentModalImageBase64 = r.imageData || '';
@@ -2103,7 +2281,9 @@ function buildRecordFromModalForm(skipMissing, existingIdx) {
   });
 
   const resolvedType = getResolvedModalType();
-  const defaultCat = resolvedType === '-' ? 'บันทึกประจำวัน' : 'ทั่วไป';
+  const defaultCat = (resolvedType === 'รับสินค้าเข้า' || resolvedType === 'ตรวจนับสต๊อก')
+    ? 'ต้นทุนสินค้า'
+    : (resolvedType === '-' ? 'บันทึกประจำวัน' : 'ทั่วไป');
 
   const recObj = {
     rawInput: document.getElementById('f_rawInput').value || (currentModalImageBase64 ? 'Slip_Attached' : 'Manual_Entry'),
@@ -2118,7 +2298,7 @@ function buildRecordFromModalForm(skipMissing, existingIdx) {
     amount: Number(document.getElementById('f_amount').value) || 0,
     evidenceStatus: document.getElementById('f_evidence').value,
     verified: skipMissing ? 'ตามเอกสารเพิ่ม' : document.getElementById('f_verified').value,
-    extraInfo: document.getElementById('f_extra').value.trim(),
+    isDuplicate: existingIdx >= 0 ? Boolean(records[existingIdx].isDuplicate) : false,
     skippedMissing: skipMissing,
     customData
   };
@@ -2164,7 +2344,7 @@ function saveEntryDraft() {
   saveState();
   renderAll();
   updateModalNavControls(targetIdx);
-  showToast('💾 บันทึกร่างรายการนี้ไว้เรียบร้อยแล้ว (แก้ไขต่อได้)');
+  showToast('💾 บันทึกร่างลง Local เรียบร้อยแล้ว (แก้ไขต่อได้)');
 }
 
 function saveEntryFromModal(skipMissing) {
@@ -2187,7 +2367,7 @@ function saveEntryFromModal(skipMissing) {
   if (pendingAIQueue.length > 0) {
     processNextAIItem();
   } else {
-    showToast('💾 บันทึกรายการเรียบร้อยแล้ว');
+    showToast('💾 บันทึกรายการลง Local เรียบร้อยแล้ว');
   }
 }
 
@@ -2414,8 +2594,7 @@ function openMultiEditModal() {
     description: 'H: รายละเอียด',
     amount: 'I: ยอดเงินสุทธิ',
     evidenceStatus: 'J: สถานะบิล',
-    verified: 'M: ตรวจทาน',
-    extraInfo: 'N: ข้อมูลเสริม'
+    verified: 'M: ตรวจทาน'
   };
   const displayCol = multiSelectCol === 'customData'
     ? `คอลัมน์เสริม: ${customColumns[multiSelectCustomIdx] || ''}`
@@ -2438,7 +2617,7 @@ function openMultiEditModal() {
   }
 
   if (multiSelectCol === 'type') {
-    const opts = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', '-'])];
+    const opts = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-'])];
     wrap.innerHTML = `
       <select id="multiEditField" onchange="document.getElementById('multiEditCustomType').classList.toggle('hidden', this.value !== '__NEW__')" class="w-full border rounded-xl p-2.5 bg-slate-50 font-semibold">
         ${opts.map(t => `<option value="${modalEsc(t)}" ${t === initialVal ? 'selected' : ''}>${modalEsc(t === '-' ? '- (บันทึกประจำวัน)' : t)}</option>`).join('')}
@@ -2498,7 +2677,7 @@ function applyMultiEdit() {
       rec.amount = Number(newVal) || 0;
     } else {
       rec[multiSelectCol] = newVal;
-      if (multiSelectCol === 'type' && newVal === 'รายรับ' && (!rec.verified || rec.verified === 'รอตรวจ')) {
+      if (multiSelectCol === 'type' && (newVal === 'รายรับ' || newVal === 'ตรวจนับสต๊อก') && (!rec.verified || rec.verified === 'รอตรวจ')) {
         rec.verified = 'ไม่ต้องมีเอกสาร';
       }
     }
@@ -2520,12 +2699,8 @@ function applyMultiEdit() {
   showToast(`✅ แก้ไขพร้อมกัน ${count} เซลล์เรียบร้อยแล้ว`);
 }
 
-// ==================== IMAGE COMPRESSION & VIEWER ====================
-function handleSlipImageUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  document.getElementById('f_rawInput').value = file.name;
+// ==================== IMAGE COMPRESSION, CAMERA & VIEWER ====================
+function compressImageFile(file, onDone) {
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
@@ -2542,13 +2717,39 @@ function handleSlipImageUpload(event) {
       canvas.height = h;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, w, h);
-      currentModalImageBase64 = canvas.toDataURL('image/jpeg', 0.72);
-      document.getElementById('modalImagePreview').src = currentModalImageBase64;
-      document.getElementById('modalImagePreviewBox').classList.remove('hidden');
+      onDone(canvas.toDataURL('image/jpeg', 0.72));
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
+}
+
+function handleSlipImageUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  document.getElementById('f_rawInput').value = file.name;
+  compressImageFile(file, (base64) => {
+    currentModalImageBase64 = base64;
+    document.getElementById('modalImagePreview').src = currentModalImageBase64;
+    document.getElementById('modalImagePreviewBox').classList.remove('hidden');
+  });
+  event.target.value = '';
+}
+
+function handleQuickRowPhoto(event, rowIdx) {
+  const file = event.target.files[0];
+  if (!file || !records[rowIdx]) return;
+
+  compressImageFile(file, (base64) => {
+    pushHistory();
+    records[rowIdx].imageData = base64;
+    records[rowIdx].rawInput = file.name || `Photo_${new Date().toISOString().split('T')[0]}.jpg`;
+    saveState();
+    renderAll();
+    showToast('📷 บันทึกรูปถ่ายเอกสารลง Local เรียบร้อยแล้ว');
+  });
+  event.target.value = '';
 }
 
 function removeCurrentModalImage() {
@@ -2560,7 +2761,7 @@ function viewSlipImage(idx) {
   const r = records[idx];
   if (!r || !r.imageData) return;
   const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-  document.getElementById('viewerCaption').textContent = `หลักฐานอ้างอิง ${refCode} | ${r.vendorCustomer} (${Number(r.amount).toLocaleString()} บาท)`;
+  document.getElementById('viewerCaption').textContent = `หลักฐานอ้างอิง ${refCode} | ${r.vendorCustomer || '-'} (${Number(r.amount).toLocaleString()} บาท)`;
   document.getElementById('viewerImg').src = r.imageData;
   document.getElementById('imageViewerModal').classList.remove('hidden');
 }
@@ -2573,12 +2774,12 @@ function viewSlipImage(idx) {
 function exportToExcel() {
   const wb = XLSX.utils.book_new();
 
-  // Sheet 1: 14-Column Backend + Ref + Custom Columns
+  // Sheet 1: Backend Table + Ref + Custom Columns
   const sheet1Data = records.map((r, idx) => {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
     const baseRow = {
       'Ref_ID (รหัสอ้างอิงPDF)': refCode,
-      'A_Raw_Input (ไฟล์หลักฐาน)': r.rawInput,
+      'A_Raw_Input (ไฟล์หลักฐาน)': r.verified === 'ไม่ต้องมีเอกสาร' ? '-' : r.rawInput,
       'B_Recorded_Date (วันที่ลงบัญชี)': r.recordedDate,
       'C_Recorded_By (ผู้นำเข้าข้อมูล)': r.recordedBy,
       'D_Transaction_Date (วันที่เกิดรายการ)': r.transactionDate,
@@ -2590,8 +2791,7 @@ function exportToExcel() {
       'J_Evidence_Status (ความสมบูรณ์ของบิล)': r.evidenceStatus,
       'K_Tax_Deductible (หักค่าใช้จ่ายได้)': Number(r.taxDeductible) || 0,
       'L_Non_Deductible (บวกกลับ/ไม่มีบิล)': Number(r.nonDeductible) || 0,
-      'M_Verified (ตรวจทานแล้ว)': r.verified,
-      'N_Extra_Info (ข้อมูลเสริม/ส่วนเกิน)': r.extraInfo
+      'M_Verified (ตรวจทานแล้ว)': r.verified
     };
     customColumns.forEach(c => {
       baseRow[`Extra_${c}`] = (r.customData && r.customData[c]) || '';
@@ -2599,26 +2799,24 @@ function exportToExcel() {
     return baseRow;
   });
   const ws1 = XLSX.utils.json_to_sheet(sheet1Data);
-  XLSX.utils.book_append_sheet(wb, ws1, '1_บัญชีหลังบ้าน_14คอลัมน์');
+  XLSX.utils.book_append_sheet(wb, ws1, '1_บัญชีหลังบ้าน');
 
   // Sheet 2: 6-Column Revenue Department Cash Receipt & Payment Report
   let sumIn = 0, sumOut = 0;
   const sheet2Data = records.map((r, idx) => {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const isMemo = r.type !== 'รายรับ' && r.type !== 'รายจ่าย';
+    const isNonCash = r.type !== 'รายรับ' && r.type !== 'รายจ่าย';
     const inc = r.type === 'รายรับ' ? Number(r.amount) : 0;
     const exp = r.type === 'รายจ่าย' ? Number(r.taxDeductible) : 0;
     sumIn += inc;
     sumOut += exp;
-    const memoTag = r.type === '-' ? 'บันทึกประจำวัน' : r.type;
+    const tag = r.type === '-' ? 'บันทึกประจำวัน' : r.type;
     return {
       '1_วัน_เดือน_ปี': r.transactionDate,
       '2_รายการ': `${r.vendorCustomer || ''} - ${r.description || ''}`,
       '3_รายรับ_บาท': inc,
       '4_รายจ่าย_บาท': exp,
-      '5_หมายเหตุ_อ้างอิง': isMemo
-        ? `[${refCode}] [${memoTag}] ${r.extraInfo ? '(' + r.extraInfo + ')' : ''}`.trim()
-        : `[${refCode}] ${r.evidenceStatus} ${r.extraInfo ? '(' + r.extraInfo + ')' : ''}`,
+      '5_หมายเหตุ_อ้างอิง': isNonCash ? `[${refCode}] [${tag}]` : `[${refCode}] ${r.evidenceStatus}`,
       '6_สรุปยอดสะสม': inc - exp
     };
   });
@@ -2637,15 +2835,14 @@ function exportToExcel() {
   const guideData = [
     { 'คอลัมน์/ชีต': 'คำอธิบายระบบสำหรับ AI', 'รายละเอียดและเกณฑ์ทางภาษี': 'ไฟล์นี้จัดทำขึ้นสำหรับธุรกิจบุคคลธรรมดาที่เลือกหักค่าใช้จ่ายตามจริง (ไม่มี VAT) ตามประกาศอธิบดีกรมสรรพากร (ฉบับที่ 161)' },
     { 'คอลัมน์/ชีต': 'Ref_ID', 'รายละเอียดและเกณฑ์ทางภาษี': 'รหัสอ้างอิงรายการ (เช่น REF-001) ซึ่งตรงกับเลขหน้า/รหัสอ้างอิงในไฟล์ PDF รวมหลักฐานสลิป' },
-    { 'คอลัมน์/ชีต': 'A_Raw_Input', 'รายละเอียดและเกณฑ์ทางภาษี': 'ชื่อไฟล์รูปสลิป/บิลต้นฉบับ หรือข้อความดิบ' },
+    { 'คอลัมน์/ชีต': 'A_Raw_Input', 'รายละเอียดและเกณฑ์ทางภาษี': 'ชื่อไฟล์รูปสลิป/บิลต้นฉบับ หรือข้อความดิบ (หาก M_Verified เป็น ไม่ต้องมีเอกสาร จะแสดงเป็น -)' },
     { 'คอลัมน์/ชีต': 'B_Recorded_Date', 'รายละเอียดและเกณฑ์ทางภาษี': 'วันที่บันทึกบัญชี (กฎหมายกำหนดให้ลงรายงานเงินสดรับ-จ่าย ภายใน 3 วันทำการนับจาก D_Transaction_Date)' },
     { 'คอลัมน์/ชีต': 'C_Recorded_By', 'รายละเอียดและเกณฑ์ทางภาษี': 'ชื่อผู้คีย์หรือผู้นำเข้าข้อมูลเข้าสู่ระบบ' },
     { 'คอลัมน์/ชีต': 'D_Transaction_Date', 'รายละเอียดและเกณฑ์ทางภาษี': 'วันที่เกิดรายการรับเงินหรือจ่ายเงินจริง (ใช้ยึดเป็นเกณฑ์รอบปีภาษี)' },
-    { 'คอลัมน์/ชีต': 'E_Type', 'รายละเอียดและเกณฑ์ทางภาษี': 'แยกประเภท รายรับ, รายจ่าย, - (บันทึกประจำวันทั่วไป) หรือประเภทอื่นๆ ที่กำหนดเอง' },
+    { 'คอลัมน์/ชีต': 'E_Type', 'รายละเอียดและเกณฑ์ทางภาษี': 'แยกประเภท รายรับ, รายจ่าย, รับสินค้าเข้า, ตรวจนับสต๊อก, - (บันทึกประจำวันทั่วไป) หรือประเภทอื่นๆ ที่กำหนดเอง' },
     { 'คอลัมน์/ชีต': 'K_Tax_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่มีหลักฐานพิสูจน์ผู้รับเงินถูกต้องตามเกณฑ์สรรพากร (นำมาหักค่าใช้จ่ายในชีต 2 ได้)' },
     { 'คอลัมน์/ชีต': 'L_Non_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่ไม่มีบิล/หลักฐานไม่ครบ (เงินจ่ายจริงแต่ห้ามนำมาหักภาษีในชีต 2 ต้องบวกกลับ)' },
-    { 'คอลัมน์/ชีต': 'M_Verified', 'รายละเอียดและเกณฑ์ทางภาษี': 'สถานะตรวจทาน (รอตรวจ, ครบถ้วน, ตามเอกสารเพิ่ม, ไม่ต้องมีเอกสาร)' },
-    { 'คอลัมน์/ชีต': 'N_Extra_Info', 'รายละเอียดและเกณฑ์ทางภาษี': 'เก็บข้อมูลส่วนเกินจาก AI เลขที่บิล ธนาคาร หรือแจ้งเตือนรายการซ้ำ' }
+    { 'คอลัมน์/ชีต': 'M_Verified', 'รายละเอียดและเกณฑ์ทางภาษี': 'สถานะตรวจทาน (รอตรวจ, ครบถ้วน, ตามเอกสารเพิ่ม, ไม่ต้องมีเอกสาร)' }
   ];
   const ws3 = XLSX.utils.json_to_sheet(guideData);
   XLSX.utils.book_append_sheet(wb, ws3, '3_คำอธิบายโครงสร้าง_AI_Guide');
@@ -2692,10 +2889,11 @@ function importFromExcel(event) {
         const rawVerified = row['M_Verified (ตรวจทานแล้ว)'];
         const parsedVerified = rawVerified !== undefined && rawVerified !== null && String(rawVerified).trim() !== ''
           ? String(rawVerified).trim()
-          : (parsedType === 'รายรับ' ? 'ไม่ต้องมีเอกสาร' : 'รอตรวจ');
+          : ((parsedType === 'รายรับ' || parsedType === 'ตรวจนับสต๊อก') ? 'ไม่ต้องมีเอกสาร' : 'รอตรวจ');
 
+        const rawInputVal = row['A_Raw_Input (ไฟล์หลักฐาน)'] || '';
         const rec = {
-          rawInput: row['A_Raw_Input (ไฟล์หลักฐาน)'] || '',
+          rawInput: rawInputVal === '-' ? '' : rawInputVal,
           imageData: '', // Excel standard cells don't carry base64 images cleanly
           recordedDate: row['B_Recorded_Date (วันที่ลงบัญชี)'] || '',
           recordedBy: row['C_Recorded_By (ผู้นำเข้าข้อมูล)'] || activeUser,
@@ -2707,7 +2905,6 @@ function importFromExcel(event) {
           amount: Number(row['I_Amount (ยอดเงินสุทธิ)']) || 0,
           evidenceStatus: row['J_Evidence_Status (ความสมบูรณ์ของบิล)'] || 'ไม่มีบิล',
           verified: parsedVerified,
-          extraInfo: row['N_Extra_Info (ข้อมูลเสริม/ส่วนเกิน)'] || '',
           customData
         };
         calculateTaxColumns(rec);
@@ -2758,7 +2955,15 @@ function exportEvidencePDF() {
     doc.text(`EVIDENCE REF: ${item.dynamicRef}`, 15, 20);
 
     doc.setFontSize(10);
-    const pdfType = item.type === 'รายรับ' ? 'INCOME' : (item.type === 'รายจ่าย' ? 'EXPENSE' : (item.type === '-' ? 'MEMO' : 'OTHER'));
+    const pdfType = item.type === 'รายรับ'
+      ? 'INCOME'
+      : (item.type === 'รายจ่าย'
+        ? 'EXPENSE'
+        : (item.type === 'รับสินค้าเข้า'
+          ? 'STOCK_IN'
+          : (item.type === 'ตรวจนับสต๊อก'
+            ? 'STOCK_COUNT'
+            : (item.type === '-' ? 'MEMO' : 'OTHER'))));
     doc.text(`Trans Date: ${item.transactionDate || 'N/A'} | Amount: ${Number(item.amount).toFixed(2)} THB | Type: ${pdfType}`, 15, 28);
 
     // Slip Image
