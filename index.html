@@ -88,7 +88,17 @@
     </div>
 
     <!-- Top Quick Action Buttons -->
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="undoBtn" onclick="undoAction()" disabled title="ย้อนกลับ (Undo)" class="btn-touch bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-3 py-2 rounded-xl shadow text-sm">
+        ↩️ Undo
+      </button>
+      <button id="redoBtn" onclick="redoAction()" disabled title="ทำซ้ำ (Redo)" class="btn-touch bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-3 py-2 rounded-xl shadow text-sm">
+        ↪️ Redo
+      </button>
+      <button onclick="manualSaveAll()" title="บันทึกข้อมูลที่กรอกไว้ลงเครื่องทันที" class="btn-touch bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 text-sm">
+        <span>💾 เซฟทันที</span>
+      </button>
+      <span id="lastSavedBadge" class="text-[11px] text-emerald-300 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">พร้อมใช้งาน</span>
       <button onclick="copyAuditPrompt()" class="btn-touch bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 text-sm">
         <span>🕵️ ก๊อปให้ AI ตรวจบัญชีทั้งหมด</span>
       </button>
@@ -356,6 +366,7 @@
           <option value="รอตรวจ">รอตรวจ</option>
           <option value="ครบถ้วน">ครบถ้วน</option>
           <option value="ตามเอกสารเพิ่ม">ตามเอกสารเพิ่ม</option>
+          <option value="ไม่ต้องมีเอกสาร">ไม่ต้องมีเอกสาร (สำหรับรายรับ/บันทึกทั่วไป)</option>
         </select>
       </div>
 
@@ -432,20 +443,185 @@ const STORAGE_KEY_RECORDS = 'ai_tax_acc_records_v1';
 const STORAGE_KEY_USERS = 'ai_tax_acc_users_v1';
 const STORAGE_KEY_ACTIVE_USER = 'ai_tax_acc_active_user_v1';
 const STORAGE_KEY_CUSTOM_COLS = 'ai_tax_acc_custom_cols_v1';
+const STORAGE_KEY_TAXONOMY = 'ai_tax_acc_taxonomy_v1';
+
+const DEFAULT_TAXONOMY = {
+  types: ['รายจ่าย', 'รายรับ', '-'],
+  categories: ['ขายสินค้า', 'ต้นทุนสินค้า', 'ค่าขนส่ง', 'ค่าโฆษณา', 'ค่าน้ำไฟ', 'บันทึกประจำวัน', 'อื่นๆ'],
+  evidenceOptions: ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'],
+  verifiedOptions: ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม', 'ไม่ต้องมีเอกสาร'],
+  vendors: []
+};
 
 let records = JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS) || '[]');
 let users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '["เจ้าของกิจการ", "แอดมินบัญชี"]');
 let activeUser = localStorage.getItem(STORAGE_KEY_ACTIVE_USER) || users[0];
 let customColumns = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_COLS) || '[]');
 
+let storedTax = {};
+try {
+  storedTax = JSON.parse(localStorage.getItem(STORAGE_KEY_TAXONOMY) || '{}');
+} catch (e) {
+  storedTax = {};
+}
+let taxonomy = {
+  types: Array.isArray(storedTax.types) && storedTax.types.length ? storedTax.types : [...DEFAULT_TAXONOMY.types],
+  categories: Array.isArray(storedTax.categories) && storedTax.categories.length ? storedTax.categories : [...DEFAULT_TAXONOMY.categories],
+  evidenceOptions: Array.isArray(storedTax.evidenceOptions) && storedTax.evidenceOptions.length ? storedTax.evidenceOptions : [...DEFAULT_TAXONOMY.evidenceOptions],
+  verifiedOptions: Array.isArray(storedTax.verifiedOptions) && storedTax.verifiedOptions.length ? storedTax.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
+  vendors: Array.isArray(storedTax.vendors) ? storedTax.vendors : []
+};
+
 let pendingAIQueue = [];
 let currentModalImageBase64 = '';
 let currentPendingMissingFields = [];
 
+// Undo / Redo History Stacks
+let undoStack = [];
+let redoStack = [];
+const MAX_HISTORY = 50;
+
 window.onload = () => {
+  syncTaxonomyFromAllRecords();
   renderUserDropdown();
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
   renderAll();
+  updateHistoryButtons();
 };
+
+function createSnapshot() {
+  return JSON.stringify({ records, customColumns, taxonomy });
+}
+
+function restoreSnapshot(snapStr) {
+  const parsed = JSON.parse(snapStr);
+  records = Array.isArray(parsed.records) ? parsed.records : [];
+  customColumns = Array.isArray(parsed.customColumns) ? parsed.customColumns : [];
+  if (parsed.taxonomy) {
+    taxonomy = {
+      types: Array.isArray(parsed.taxonomy.types) && parsed.taxonomy.types.length ? parsed.taxonomy.types : [...DEFAULT_TAXONOMY.types],
+      categories: Array.isArray(parsed.taxonomy.categories) && parsed.taxonomy.categories.length ? parsed.taxonomy.categories : [...DEFAULT_TAXONOMY.categories],
+      evidenceOptions: Array.isArray(parsed.taxonomy.evidenceOptions) && parsed.taxonomy.evidenceOptions.length ? parsed.taxonomy.evidenceOptions : [...DEFAULT_TAXONOMY.evidenceOptions],
+      verifiedOptions: Array.isArray(parsed.taxonomy.verifiedOptions) && parsed.taxonomy.verifiedOptions.length ? parsed.taxonomy.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
+      vendors: Array.isArray(parsed.taxonomy.vendors) ? parsed.taxonomy.vendors : []
+    };
+  }
+}
+
+function pushHistory() {
+  const snap = createSnapshot();
+  if (undoStack.length === 0 || undoStack[undoStack.length - 1] !== snap) {
+    undoStack.push(snap);
+    if (undoStack.length > MAX_HISTORY) undoStack.shift();
+  }
+  redoStack = [];
+  updateHistoryButtons();
+}
+
+function updateHistoryButtons() {
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+  if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+}
+
+function undoAction() {
+  if (undoStack.length === 0) {
+    showToast('ไม่มีรายการก่อนหน้าให้ย้อนกลับ');
+    return;
+  }
+  redoStack.push(createSnapshot());
+  const prevSnap = undoStack.pop();
+  restoreSnapshot(prevSnap);
+  saveState();
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
+  renderAll();
+  updateHistoryButtons();
+  showToast('↩️ ย้อนกลับ (Undo) เรียบร้อย');
+}
+
+function redoAction() {
+  if (redoStack.length === 0) {
+    showToast('ไม่มีรายการให้ทำซ้ำ');
+    return;
+  }
+  undoStack.push(createSnapshot());
+  const nextSnap = redoStack.pop();
+  restoreSnapshot(nextSnap);
+  saveState();
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
+  renderAll();
+  updateHistoryButtons();
+  showToast('↪️ ทำซ้ำ (Redo) เรียบร้อย');
+}
+
+function registerTaxonomyFromRecord(rec) {
+  if (!rec) return false;
+  let changed = false;
+
+  const t = (rec.type || '').toString().trim();
+  if (t && !taxonomy.types.includes(t)) {
+    taxonomy.types.push(t);
+    changed = true;
+  }
+
+  const c = (rec.category || '').toString().trim();
+  if (c && c !== '-' && !taxonomy.categories.includes(c)) {
+    taxonomy.categories.push(c);
+    changed = true;
+  }
+
+  const v = (rec.vendorCustomer || '').toString().trim();
+  if (v && v !== '-' && !taxonomy.vendors.includes(v)) {
+    taxonomy.vendors.push(v);
+    changed = true;
+  }
+
+  const ev = (rec.evidenceStatus || '').toString().trim();
+  if (ev && ev !== '-' && !taxonomy.evidenceOptions.includes(ev)) {
+    taxonomy.evidenceOptions.push(ev);
+    changed = true;
+  }
+
+  const vf = (rec.verified || '').toString().trim();
+  if (vf && !taxonomy.verifiedOptions.includes(vf)) {
+    taxonomy.verifiedOptions.push(vf);
+    changed = true;
+  }
+
+  return changed;
+}
+
+function syncTaxonomyFromAllRecords() {
+  let changed = false;
+  records.forEach(r => {
+    if (registerTaxonomyFromRecord(r)) changed = true;
+  });
+  return changed;
+}
+
+function getKnownVendors() {
+  const set = new Set();
+  (taxonomy.vendors || []).forEach(v => {
+    const clean = (v || '').trim();
+    if (clean && clean !== '-') set.add(clean);
+  });
+  records.forEach(r => {
+    const clean = (r.vendorCustomer || '').trim();
+    if (clean && clean !== '-') set.add(clean);
+  });
+  return Array.from(set);
+}
+
+function updateLastSavedBadge() {
+  const badge = document.getElementById('lastSavedBadge');
+  if (!badge) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  badge.textContent = `บันทึกล่าสุด ${hh}:${mm}:${ss}`;
+}
 
 function saveState() {
   try {
@@ -453,10 +629,35 @@ function saveState() {
     localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
     localStorage.setItem(STORAGE_KEY_ACTIVE_USER, activeUser);
     localStorage.setItem(STORAGE_KEY_CUSTOM_COLS, JSON.stringify(customColumns));
+    localStorage.setItem(STORAGE_KEY_TAXONOMY, JSON.stringify(taxonomy));
     updateStorageMeter();
+    updateLastSavedBadge();
   } catch (e) {
     alert('⚠️ หน่วยความจำเบราว์เซอร์เต็ม! กรุณากด "เซฟเป็น Excel" และ "ส่งออก PDF หลักฐาน" ทันที จากนั้นลบรายการเก่าหรือรูปภาพออก');
   }
+}
+
+function manualSaveAll() {
+  syncTaxonomyFromAllRecords();
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
+  saveState();
+  showToast('✅ บันทึกข้อมูลล่าสุดลงเครื่องเรียบร้อยแล้ว');
+}
+
+function deleteAllRecords() {
+  if (records.length === 0) {
+    showToast('ยังไม่มีรายการให้ลบ');
+    return;
+  }
+  if (!confirm(`⚠️ ยืนยันรอบที่ 1/3: คุณต้องการลบรายการบัญชีทั้งหมด ${records.length} รายการใช่หรือไม่?`)) return;
+  if (!confirm('🚨 ยืนยันรอบที่ 2/3: ข้อมูลและรูปภาพสลิปที่ยังไม่ได้ส่งออกเป็น Excel หรือ PDF จะถูกล้างออกจากตารางทั้งหมด! แน่ใจหรือไม่?')) return;
+  if (!confirm('⛔ ยืนยันรอบสุดท้าย (3/3): กด "ตกลง" เพื่อลบรายการทั้งหมดทันที')) return;
+
+  pushHistory();
+  records = [];
+  saveState();
+  renderAll();
+  showToast('🗑️ ลบรายการทั้งหมดแล้ว (สามารถกด Undo เพื่อกู้คืนได้)');
 }
 
 function showToast(msg) {
@@ -470,7 +671,8 @@ function showToast(msg) {
 function updateStorageMeter() {
   const totalBytes = new Blob([
     localStorage.getItem(STORAGE_KEY_RECORDS) || '',
-    localStorage.getItem(STORAGE_KEY_USERS) || ''
+    localStorage.getItem(STORAGE_KEY_USERS) || '',
+    localStorage.getItem(STORAGE_KEY_TAXONOMY) || ''
   ]).size;
   const maxBytes = 4.5 * 1024 * 1024; // ~4.5MB safe localStorage limit
   const pct = Math.min(100, Math.round((totalBytes / maxBytes) * 100));
@@ -552,7 +754,7 @@ function deleteUser(idx) {
   renderUserList();
 }
 
-// ==================== CLIPBOARD HELPERS ====================
+// ==================== CLIPBOARD & DYNAMIC AI PROMPT ====================
 async function copyText(elementId, successMsg) {
   const el = document.getElementById(elementId);
   try {
@@ -580,10 +782,29 @@ function clearInput(elementId) {
   showToast('ล้างข้อความเรียบร้อย');
 }
 
+function buildAIPromptText() {
+  const typesList = (taxonomy.types || ['รายจ่าย', 'รายรับ', '-']).map(t =>
+    t === '-' ? '- (ใช้ - กรณีบันทึกประจำวันเฉยๆ ไม่มีรายรับรายจ่าย)' : t
+  ).join(' หรือ ');
+  const categoriesList = (taxonomy.categories || ['ขายสินค้า', 'ต้นทุนสินค้า', 'ค่าขนส่ง', 'ค่าโฆษณา', 'ค่าน้ำไฟ', 'บันทึกประจำวัน', 'อื่นๆ']).join('/');
+  const vendorsList = typeof getKnownVendors === 'function' ? getKnownVendors().slice(0, 30) : [];
+  const vendorHint = vendorsList.length > 0 ? ` คู่ค้าที่มีในระบบแล้ว (${vendorsList.join(', ')})` : '';
+
+  return `ทำหน้าที่เป็นผู้เชี่ยวชาญบัญชีและภาษีไทย (บุคคลธรรมดาหักค่าใช้จ่ายตามจริง ไม่มี VAT ตามประกาศอธิบดีฯ ฉบับที่ 161) วิเคราะห์ข้อมูล/รูปสลิปนี้ แล้วตอบกลับเป็นรหัส JSON เท่านั้น (ห้ามอธิบายนอก JSON)
+สำคัญมาก: ให้เลือกใช้ประเภทและหมวดหมู่ที่มีอยู่แล้วด้านล่างนี้เป็นลำดับแรกก่อนคิดคำใหม่ เพื่อป้องกันคำคล้ายกันหรือซ้ำซ้อน:${vendorHint}
+[{"transaction_date":"YYYY-MM-DD","type":"${typesList}","category":"เลือกจากที่มีอยู่ก่อน: ${categoriesList}","vendor_customer":"ชื่อร้านค้าหรือลูกค้า","description":"สรุปรายการสั้นๆ","amount":0.00,"evidence_status":"มีใบเสร็จ หรือ ใบสำคัญจ่าย+สลิป หรือ ไม่มีบิล","extra_info":"ข้อมูลส่วนเกินเช่น เลขที่บิล/ธนาคาร/รหัสอ้างอิง","missing_fields":["ระบุชื่อฟิลด์ที่มองไม่เห็นหรือไม่แน่ใจเช่น transaction_date, vendor_customer, amount, evidence_status"],"extra_columns":{}}]`;
+}
+
+function syncAIPrompt() {
+  const el = document.getElementById('aiPromptTemplate');
+  if (el) {
+    el.value = buildAIPromptText();
+  }
+}
+
 function resetPromptTemplate() {
-  document.getElementById('aiPromptTemplate').value = `ทำหน้าที่เป็นผู้เชี่ยวชาญบัญชีและภาษีไทย (บุคคลธรรมดาหักค่าใช้จ่ายตามจริง ไม่มี VAT ตามประกาศอธิบดีฯ ฉบับที่ 161) วิเคราะห์ข้อมูล/รูปสลิปนี้ แล้วตอบกลับเป็นรหัส JSON เท่านั้น (ห้ามอธิบายนอก JSON) ตามโครงสร้างนี้:
-[{"transaction_date":"YYYY-MM-DD","type":"รายรับ หรือ รายจ่าย หรือ - (ใช้ - กรณีบันทึกประจำวันเฉยๆ ไม่มีรายรับรายจ่าย)","category":"หมวดหมู่เช่น ขายสินค้า/ต้นทุนสินค้า/ค่าขนส่ง/ค่าโฆษณา/ค่าน้ำไฟ/บันทึกประจำวัน/อื่นๆ","vendor_customer":"ชื่อร้านค้าหรือลูกค้า","description":"สรุปรายการสั้นๆ","amount":0.00,"evidence_status":"มีใบเสร็จ หรือ ใบสำคัญจ่าย+สลิป หรือ ไม่มีบิล","extra_info":"ข้อมูลส่วนเกินเช่น เลขที่บิล/ธนาคาร/รหัสอ้างอิง","missing_fields":["ระบุชื่อฟิลด์ที่มองไม่เห็นหรือไม่แน่ใจเช่น transaction_date, vendor_customer, amount, evidence_status"],"extra_columns":{}}]`;
-  showToast('รีเซ็ตคำสั่ง AI เป็นค่าเริ่มต้นแล้ว');
+  syncAIPrompt();
+  showToast('อัปเดต/รีเซ็ตคำสั่ง AI ให้ตรงกับหมวดหมู่และประเภทล่าสุดแล้ว');
 }
 
 // ==================== AI AUDIT PROMPT GENERATOR ====================
@@ -601,6 +822,7 @@ async function copyAuditPrompt() {
     evidence_status: r.evidenceStatus,
     tax_deductible: r.taxDeductible,
     non_deductible: r.nonDeductible,
+    verified: r.verified,
     extra_info: r.extraInfo
   }));
 
@@ -633,6 +855,7 @@ function processAIJson() {
     let parsed = JSON.parse(jsonMatch[0]);
     if (!Array.isArray(parsed)) parsed = [parsed];
 
+    pushHistory();
     pendingAIQueue = parsed;
     document.getElementById('aiResponseInput').value = '';
     processNextAIItem();
@@ -643,6 +866,7 @@ function processAIJson() {
 
 function processNextAIItem() {
   if (pendingAIQueue.length === 0) {
+    if (typeof syncAIPrompt === 'function') syncAIPrompt();
     renderAll();
     showToast('✅ นำเข้าข้อมูลจาก AI เรียบร้อยแล้ว');
     return;
@@ -651,7 +875,10 @@ function processNextAIItem() {
   const item = pendingAIQueue.shift();
   const todayStr = new Date().toISOString().split('T')[0];
   const rawType = (item.type || '').toString().trim();
-  const resolvedType = rawType === 'รายรับ' ? 'รายรับ' : (rawType === '-' ? '-' : 'รายจ่าย');
+  const resolvedType = rawType || 'รายจ่าย';
+  const isIncome = resolvedType === 'รายรับ';
+  const isExpense = resolvedType === 'รายจ่าย';
+  const isMemoOrOther = !isIncome && !isExpense;
 
   // Check duplicates (same date + amount + vendor)
   const isDuplicate = records.some(r =>
@@ -682,9 +909,19 @@ function processNextAIItem() {
   // Detect missing fields
   const missing = Array.isArray(item.missing_fields) ? [...item.missing_fields] : [];
   if (!item.transaction_date && !missing.includes('transaction_date')) missing.push('transaction_date');
-  if (resolvedType !== '-') {
+  if (!isMemoOrOther) {
     if (!item.vendor_customer && !missing.includes('vendor_customer')) missing.push('vendor_customer');
     if ((item.amount === undefined || item.amount === null || item.amount === '') && !missing.includes('amount')) missing.push('amount');
+  }
+
+  // Default verified status: income starts at 'ไม่ต้องมีเอกสาร'
+  let defaultVerified = 'รอตรวจ';
+  if (item.verified && String(item.verified).trim()) {
+    defaultVerified = String(item.verified).trim();
+  } else if (isIncome) {
+    defaultVerified = 'ไม่ต้องมีเอกสาร';
+  } else if (missing.length > 0 || isDuplicate) {
+    defaultVerified = 'ตามเอกสารเพิ่ม';
   }
 
   const newRecord = {
@@ -694,12 +931,12 @@ function processNextAIItem() {
     recordedBy: activeUser,
     transactionDate: item.transaction_date || '',
     type: resolvedType,
-    category: item.category || (resolvedType === '-' ? 'บันทึกประจำวัน' : 'ทั่วไป'),
+    category: item.category || (isMemoOrOther ? 'บันทึกประจำวัน' : 'ทั่วไป'),
     vendorCustomer: item.vendor_customer || '',
     description: item.description || '',
     amount: Number(item.amount) || 0,
-    evidenceStatus: item.evidence_status || (resolvedType === '-' ? 'ไม่มีบิล' : 'ไม่มีบิล'),
-    verified: missing.length > 0 || isDuplicate ? 'ตามเอกสารเพิ่ม' : 'รอตรวจ',
+    evidenceStatus: item.evidence_status || 'ไม่มีบิล',
+    verified: defaultVerified,
     extraInfo: extraNotes.trim(),
     skippedMissing: false,
     customData: item.extra_columns || {}
@@ -707,6 +944,8 @@ function processNextAIItem() {
 
   calculateTaxColumns(newRecord);
   records.push(newRecord);
+  registerTaxonomyFromRecord(newRecord);
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
   saveState();
 
   // If missing fields or duplicate, prompt user immediately via Modal
@@ -720,7 +959,7 @@ function processNextAIItem() {
 // ==================== TAX & LEGAL COMPLIANCE LOGIC ====================
 function calculateTaxColumns(rec) {
   const amt = Number(rec.amount) || 0;
-  if (rec.type === 'รายรับ' || rec.type === '-') {
+  if (rec.type !== 'รายจ่าย') {
     rec.taxDeductible = 0;
     rec.nonDeductible = 0;
   } else {
@@ -753,15 +992,16 @@ function getBusinessDaysDiff(startDateStr, endDateStr) {
 function evaluateRecordWarnings(rec, index) {
   const warnings = [];
   const refCode = `REF-${String(index + 1).padStart(3, '0')}`;
+  const isIncomeOrExpense = rec.type === 'รายรับ' || rec.type === 'รายจ่าย';
 
-  if (rec.type === '-') {
-    // Daily memo row: only check date & description, skip vendor/3-day/receipt tax penalties
+  if (!isIncomeOrExpense) {
+    // Daily memo / other type row: only check date & description, skip vendor/3-day/receipt tax penalties
     if (!rec.transactionDate || !rec.description) {
       warnings.push({
         level: 'warning',
         ref: refCode,
         index,
-        text: `[${refCode}] บันทึกประจำวันยังไม่ครบถ้วน (ขาดวันที่เกิดรายการ / รายละเอียด) — กดเพื่อเติมข้อมูล`
+        text: `[${refCode}] บันทึกประจำวัน/อื่นๆ ยังไม่ครบถ้วน (ขาดวันที่เกิดรายการ / รายละเอียด) — กดเพื่อเติมข้อมูล`
       });
     }
   } else {
@@ -1418,18 +1658,19 @@ function exportToExcel() {
   let sumIn = 0, sumOut = 0;
   const sheet2Data = records.map((r, idx) => {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const isMemo = r.type === '-';
+    const isMemo = r.type !== 'รายรับ' && r.type !== 'รายจ่าย';
     const inc = r.type === 'รายรับ' ? Number(r.amount) : 0;
     const exp = r.type === 'รายจ่าย' ? Number(r.taxDeductible) : 0;
     sumIn += inc;
     sumOut += exp;
+    const memoTag = r.type === '-' ? 'บันทึกประจำวัน' : r.type;
     return {
       '1_วัน_เดือน_ปี': r.transactionDate,
       '2_รายการ': `${r.vendorCustomer || ''} - ${r.description || ''}`,
       '3_รายรับ_บาท': inc,
       '4_รายจ่าย_บาท': exp,
       '5_หมายเหตุ_อ้างอิง': isMemo
-        ? `[${refCode}] [บันทึกประจำวัน] ${r.extraInfo ? '(' + r.extraInfo + ')' : ''}`.trim()
+        ? `[${refCode}] [${memoTag}] ${r.extraInfo ? '(' + r.extraInfo + ')' : ''}`.trim()
         : `[${refCode}] ${r.evidenceStatus} ${r.extraInfo ? '(' + r.extraInfo + ')' : ''}`,
       '6_สรุปยอดสะสม': inc - exp
     };
@@ -1453,9 +1694,10 @@ function exportToExcel() {
     { 'คอลัมน์/ชีต': 'B_Recorded_Date', 'รายละเอียดและเกณฑ์ทางภาษี': 'วันที่บันทึกบัญชี (กฎหมายกำหนดให้ลงรายงานเงินสดรับ-จ่าย ภายใน 3 วันทำการนับจาก D_Transaction_Date)' },
     { 'คอลัมน์/ชีต': 'C_Recorded_By', 'รายละเอียดและเกณฑ์ทางภาษี': 'ชื่อผู้คีย์หรือผู้นำเข้าข้อมูลเข้าสู่ระบบ' },
     { 'คอลัมน์/ชีต': 'D_Transaction_Date', 'รายละเอียดและเกณฑ์ทางภาษี': 'วันที่เกิดรายการรับเงินหรือจ่ายเงินจริง (ใช้ยึดเป็นเกณฑ์รอบปีภาษี)' },
-    { 'คอลัมน์/ชีต': 'E_Type', 'รายละเอียดและเกณฑ์ทางภาษี': 'แยกประเภท รายรับ, รายจ่าย หรือ - (บันทึกประจำวันทั่วไป)' },
+    { 'คอลัมน์/ชีต': 'E_Type', 'รายละเอียดและเกณฑ์ทางภาษี': 'แยกประเภท รายรับ, รายจ่าย, - (บันทึกประจำวันทั่วไป) หรือประเภทอื่นๆ ที่กำหนดเอง' },
     { 'คอลัมน์/ชีต': 'K_Tax_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่มีหลักฐานพิสูจน์ผู้รับเงินถูกต้องตามเกณฑ์สรรพากร (นำมาหักค่าใช้จ่ายในชีต 2 ได้)' },
     { 'คอลัมน์/ชีต': 'L_Non_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่ไม่มีบิล/หลักฐานไม่ครบ (เงินจ่ายจริงแต่ห้ามนำมาหักภาษีในชีต 2 ต้องบวกกลับ)' },
+    { 'คอลัมน์/ชีต': 'M_Verified', 'รายละเอียดและเกณฑ์ทางภาษี': 'สถานะตรวจทาน (รอตรวจ, ครบถ้วน, ตามเอกสารเพิ่ม, ไม่ต้องมีเอกสาร)' },
     { 'คอลัมน์/ชีต': 'N_Extra_Info', 'รายละเอียดและเกณฑ์ทางภาษี': 'เก็บข้อมูลส่วนเกินจาก AI เลขที่บิล ธนาคาร หรือแจ้งเตือนรายการซ้ำ' }
   ];
   const ws3 = XLSX.utils.json_to_sheet(guideData);
@@ -1483,6 +1725,8 @@ function importFromExcel(event) {
         return;
       }
 
+      pushHistory();
+
       const importedRecords = rows.map(row => {
         const customData = {};
         Object.keys(row).forEach(k => {
@@ -1496,7 +1740,12 @@ function importFromExcel(event) {
         const rawType = row['E_Type (ประเภท)'] !== undefined && row['E_Type (ประเภท)'] !== null
           ? String(row['E_Type (ประเภท)']).trim()
           : 'รายจ่าย';
-        const parsedType = rawType === 'รายรับ' ? 'รายรับ' : (rawType === '-' ? '-' : 'รายจ่าย');
+        const parsedType = rawType || 'รายจ่าย';
+
+        const rawVerified = row['M_Verified (ตรวจทานแล้ว)'];
+        const parsedVerified = rawVerified !== undefined && rawVerified !== null && String(rawVerified).trim() !== ''
+          ? String(rawVerified).trim()
+          : (parsedType === 'รายรับ' ? 'ไม่ต้องมีเอกสาร' : 'รอตรวจ');
 
         const rec = {
           rawInput: row['A_Raw_Input (ไฟล์หลักฐาน)'] || '',
@@ -1510,7 +1759,7 @@ function importFromExcel(event) {
           description: row['H_Description (รายละเอียด)'] || '',
           amount: Number(row['I_Amount (ยอดเงินสุทธิ)']) || 0,
           evidenceStatus: row['J_Evidence_Status (ความสมบูรณ์ของบิล)'] || 'ไม่มีบิล',
-          verified: row['M_Verified (ตรวจทานแล้ว)'] || 'รอตรวจ',
+          verified: parsedVerified,
           extraInfo: row['N_Extra_Info (ข้อมูลเสริม/ส่วนเกิน)'] || '',
           customData
         };
@@ -1524,6 +1773,8 @@ function importFromExcel(event) {
         records = records.concat(importedRecords);
       }
 
+      syncTaxonomyFromAllRecords();
+      if (typeof syncAIPrompt === 'function') syncAIPrompt();
       saveState();
       renderAll();
       showToast(`📂 โหลดข้อมูลจาก Excel สำเร็จ (${importedRecords.length} รายการ)`);
@@ -1560,7 +1811,8 @@ function exportEvidencePDF() {
     doc.text(`EVIDENCE REF: ${item.dynamicRef}`, 15, 20);
 
     doc.setFontSize(10);
-    doc.text(`Trans Date: ${item.transactionDate || 'N/A'} | Amount: ${Number(item.amount).toFixed(2)} THB | Type: ${item.type === 'รายรับ' ? 'INCOME' : (item.type === '-' ? 'MEMO' : 'EXPENSE')}`, 15, 28);
+    const pdfType = item.type === 'รายรับ' ? 'INCOME' : (item.type === 'รายจ่าย' ? 'EXPENSE' : (item.type === '-' ? 'MEMO' : 'OTHER'));
+    doc.text(`Trans Date: ${item.transactionDate || 'N/A'} | Amount: ${Number(item.amount).toFixed(2)} THB | Type: ${pdfType}`, 15, 28);
 
     // Slip Image
     try {
