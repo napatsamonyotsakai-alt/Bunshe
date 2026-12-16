@@ -56,6 +56,72 @@
   .editable-cell:hover {
     background-color: rgba(59, 130, 246, 0.08);
   }
+  /* Row Type Background Tints */
+  .row-type-income {
+    background-color: rgba(16, 185, 129, 0.10);
+  }
+  .row-type-expense {
+    background-color: rgba(244, 63, 94, 0.10);
+  }
+  .row-type-other {
+    background-color: rgba(100, 116, 139, 0.12);
+  }
+  /* Tap Row 20% Tint & Tapped Cell Border */
+  tr.row-selected > td {
+    box-shadow: inset 0 0 0 9999px rgba(59, 130, 246, 0.20);
+  }
+  td.cell-selected {
+    outline: 2.5px solid #2563eb;
+    outline-offset: -2px;
+    position: relative;
+    z-index: 5;
+  }
+  /* Multi-Select Cells Highlight */
+  td.cell-multi-selected {
+    box-shadow: inset 0 0 0 9999px rgba(147, 51, 234, 0.24) !important;
+    outline: 2.5px solid #7e22ce;
+    outline-offset: -2px;
+  }
+  /* Combobox Suggest Popovers */
+  .suggest-popover {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: 2px;
+    z-index: 60;
+    background: #ffffff;
+    border: 1.5px solid #94a3b8;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    max-height: 190px;
+    overflow-y: auto;
+  }
+  .inline-suggest-popover {
+    position: fixed;
+    z-index: 75;
+    background: #ffffff;
+    border: 2px solid #2563eb;
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+    max-height: 210px;
+    overflow-y: auto;
+    min-width: 200px;
+  }
+  .suggest-item {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+  }
+  .suggest-item:last-child {
+    border-bottom: none;
+  }
+  .suggest-item:hover {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+  }
 </style>
 </head>
 <body class="text-slate-800 pb-20">
@@ -226,6 +292,12 @@
         <button onclick="openManualEntryModal()" class="btn-touch bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-3.5 py-2 rounded-xl shadow">
           ➕ เพิ่มรายการเอง
         </button>
+        <button id="multiSelectBtn" onclick="toggleMultiSelectMode()" class="btn-touch bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold px-3.5 py-2 rounded-xl shadow">
+          ☑️ เลือกหลายเซลล์
+        </button>
+        <button id="multiSelectCancelBtn" onclick="cancelMultiSelectMode()" class="hidden btn-touch bg-slate-300 hover:bg-slate-400 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl">
+          ยกเลิกเลือก
+        </button>
         <button onclick="addCustomColumnPrompt()" class="btn-touch bg-purple-100 hover:bg-purple-200 text-purple-800 text-sm font-bold px-3 py-2 rounded-xl border border-purple-300">
           📐 + คอลัมน์เสริม
         </button>
@@ -235,11 +307,14 @@
         <button onclick="exportEvidencePDF()" class="btn-touch bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold px-3.5 py-2 rounded-xl shadow">
           📄 ส่งออก PDF หลักฐาน (เรียงรหัสใหม่)
         </button>
+        <button onclick="deleteAllRecords()" class="btn-touch bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-3.5 py-2 rounded-xl shadow">
+          🗑️ ลบทุกรายการ
+        </button>
       </div>
     </div>
 
     <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 text-xs text-slate-600 flex flex-wrap justify-between items-center gap-2">
-      <span>💡 <strong>เคล็ดลับ:</strong> หัวตารางจะเลื่อนตามอัตโนมัติขณะเลื่อนดูข้อมูล | ดับเบิลคลิกที่เซลล์เพื่อแก้ไขได้ทันที</span>
+      <span>💡 <strong>เคล็ดลับ:</strong> แตะเซลล์เพื่อเน้นแถว/เปิดอ่านข้อความเต็ม | ดับเบิลคลิกที่เซลล์เพื่อแก้ไข | ดับเบิลแท็บชื่อคอลัมน์เพื่อเพิ่ม/ลดรายการ</span>
     </div>
 
     <!-- TAB 1: 14-COLUMN BACKEND TABLE -->
@@ -247,21 +322,21 @@
       <table class="w-full text-left border-collapse text-sm sticky-table">
         <thead>
           <tr class="bg-slate-800 text-white text-xs uppercase">
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">รหัสอ้างอิง</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">A: หลักฐาน/ไฟล์รูป</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">B: วันที่ลงบัญชี</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">C: ผู้นำเข้า</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">D: วันที่เกิดรายการ</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">E: ประเภท</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">F: หมวดหมู่</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">G: คู่ค้า/ลูกค้า</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">H: รายละเอียด</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right">I: ยอดเงินสุทธิ</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">J: สถานะบิล</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right bg-blue-900">K: หักภาษีได้</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right bg-rose-900">L: บวกกลับ/ไม่มีบิล</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">M: ตรวจทาน</th>
-            <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">N: ข้อมูลเสริม (Extra)</th>
+            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">รหัสอ้างอิง</th>
+            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">A: หลักฐาน/ไฟล์รูป</th>
+            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">B: วันที่ลงบัญชี</th>
+            <th ondblclick="openHeaderManagerModal('recordedBy')" title="ดับเบิลแท็บเพื่อเพิ่ม/ลดรายชื่อผู้คีย์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">C: ผู้นำเข้า</th>
+            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">D: วันที่เกิดรายการ</th>
+            <th ondblclick="openHeaderManagerModal('type')" title="ดับเบิลแท็บเพื่อเพิ่ม/ลดประเภท" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">E: ประเภท</th>
+            <th ondblclick="openHeaderManagerModal('category')" title="ดับเบิลแท็บเพื่อเพิ่ม/ลดหมวดหมู่" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">F: หมวดหมู่</th>
+            <th ondblclick="openHeaderManagerModal('vendorCustomer')" title="ดับเบิลแท็บเพื่อเพิ่ม/ลดรายชื่อคู่ค้า" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">G: คู่ค้า/ลูกค้า</th>
+            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">H: รายละเอียด</th>
+            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right cursor-pointer">I: ยอดเงินสุทธิ</th>
+            <th ondblclick="openHeaderManagerModal('evidenceStatus')" title="ดับเบิลแท็บเพื่อเพิ่ม/ลดสถานะบิล" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">J: สถานะบิล</th>
+            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right bg-blue-900 cursor-pointer">K: หักภาษีได้</th>
+            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap text-right bg-rose-900 cursor-pointer">L: บวกกลับ/ไม่มีบิล</th>
+            <th ondblclick="openHeaderManagerModal('verified')" title="ดับเบิลแท็บเพื่อเพิ่ม/ลดสถานะตรวจทาน" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">M: ตรวจทาน</th>
+            <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">N: ข้อมูลเสริม (Extra)</th>
             <th id="customColsHeaderContainer" class="hidden"></th>
             <th class="p-2.5 whitespace-nowrap text-center">จัดการ</th>
           </tr>
@@ -300,10 +375,23 @@
 <!-- [BLOCK:MODALS_AND_TOAST] -->
 <!-- MODAL 1: MISSING FIELDS / AI COMPLETION / EDIT ENTRY -->
 <div id="entryModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
-  <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto">
-    <div class="flex justify-between items-center border-b pb-3">
-      <h3 id="modalTitle" class="text-lg font-bold text-slate-800">📝 บันทึก / แก้ไขรายการบัญชี</h3>
-      <button onclick="closeModal('entryModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+  <!-- Left Edge Navigation Arrow -->
+  <button id="modalPrevBtn" type="button" onclick="navigateEditModal(-1)" title="ไปรายการก่อนหน้า" class="fixed left-1 sm:left-3 top-1/2 -translate-y-1/2 z-[60] w-10 h-16 sm:w-12 sm:h-20 rounded-2xl bg-slate-900/85 hover:bg-slate-950 text-white shadow-2xl flex items-center justify-center text-xl sm:text-2xl font-bold disabled:opacity-25 disabled:cursor-not-allowed transition">
+    &#9664;
+  </button>
+
+  <!-- Right Edge Navigation Arrow -->
+  <button id="modalNextBtn" type="button" onclick="navigateEditModal(1)" title="ไปรายการถัดไป" class="fixed right-1 sm:right-3 top-1/2 -translate-y-1/2 z-[60] w-10 h-16 sm:w-12 sm:h-20 rounded-2xl bg-slate-900/85 hover:bg-slate-950 text-white shadow-2xl flex items-center justify-center text-xl sm:text-2xl font-bold disabled:opacity-25 disabled:cursor-not-allowed transition">
+    &#9654;
+  </button>
+
+  <div id="entryModalCard" class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-slate-300 transition-colors duration-200 mx-9 sm:mx-14">
+    <div id="entryModalHeader" class="flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b bg-slate-100 text-slate-800 transition-colors duration-200">
+      <div class="flex flex-wrap items-center gap-2">
+        <h3 id="modalTitle" class="text-lg font-bold">📝 บันทึก / แก้ไขรายการบัญชี</h3>
+        <span id="modalRecordCounter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/85 text-slate-800 shadow-sm"></span>
+      </div>
+      <button onclick="closeModal('entryModal')" class="hover:opacity-75 text-2xl font-bold px-1">&times;</button>
     </div>
 
     <!-- Missing Fields Alert Box inside Modal -->
@@ -318,69 +406,62 @@
       
       <div>
         <label class="font-bold block mb-1">D: วันที่เกิดรายการ (รับ/จ่ายจริง) *</label>
-        <input type="date" id="f_transDate" class="w-full border rounded-lg p-2.5 bg-slate-50">
+        <input type="date" id="f_transDate" class="w-full border rounded-lg p-2.5 bg-white">
       </div>
       <div>
         <label class="font-bold block mb-1">B: วันที่ลงบัญชี</label>
-        <input type="date" id="f_recDate" class="w-full border rounded-lg p-2.5 bg-slate-50">
+        <input type="date" id="f_recDate" class="w-full border rounded-lg p-2.5 bg-white">
       </div>
 
       <div>
         <label class="font-bold block mb-1">E: ประเภท *</label>
-        <select id="f_type" class="w-full border rounded-lg p-2.5 bg-slate-50">
-          <option value="รายจ่าย">รายจ่าย</option>
-          <option value="รายรับ">รายรับ</option>
-          <option value="-">- (ไม่เติม / บันทึกประจำวันสำหรับสืบย้อนหลัง)</option>
+        <select id="f_type" onchange="onModalTypeChange()" class="w-full border rounded-lg p-2.5 bg-white font-semibold">
         </select>
+        <input type="text" id="f_type_custom" oninput="onModalCustomTypeInput()" placeholder="พิมพ์ชื่อประเภทใหม่..." class="hidden mt-1.5 w-full border-2 border-blue-400 rounded-lg p-2 bg-white">
       </div>
-      <div>
-        <label class="font-bold block mb-1">F: หมวดหมู่</label>
-        <input type="text" id="f_category" placeholder="เช่น ขายสินค้า, ต้นทุนสินค้า, ค่าขนส่ง" class="w-full border rounded-lg p-2.5">
+      <div class="relative">
+        <label class="font-bold block mb-1">F: หมวดหมู่ (เลือกหรือพิมพ์เพิ่มใหม่)</label>
+        <input type="text" id="f_category" autocomplete="off" onfocus="openModalCategorySuggest()" oninput="openModalCategorySuggest()" placeholder="เช่น ขายสินค้า, ต้นทุนสินค้า, ค่าขนส่ง" class="w-full border rounded-lg p-2.5 bg-white">
+        <div id="modalCategorySuggest" class="suggest-popover hidden"></div>
       </div>
 
-      <div>
+      <div class="relative">
         <label class="font-bold block mb-1">G: คู่ค้า / ร้านค้า / ลูกค้า *</label>
-        <input type="text" id="f_vendor" placeholder="ชื่อร้านค้าหรือชื่อลูกค้า" class="w-full border rounded-lg p-2.5">
+        <input type="text" id="f_vendor" autocomplete="off" onfocus="openModalVendorSuggest()" oninput="openModalVendorSuggest()" placeholder="พิมพ์หรือเลือกคู่ค้าใกล้ช่องนี้" class="w-full border rounded-lg p-2.5 bg-white">
+        <div id="modalVendorSuggest" class="suggest-popover hidden"></div>
       </div>
       <div>
         <label class="font-bold block mb-1">I: ยอดเงินสุทธิ (บาท) *</label>
-        <input type="number" step="0.01" id="f_amount" placeholder="0.00" class="w-full border rounded-lg p-2.5 font-bold text-right">
+        <input type="number" step="0.01" id="f_amount" placeholder="0.00" class="w-full border rounded-lg p-2.5 font-bold text-right bg-white">
       </div>
 
       <div class="md:col-span-2">
         <label class="font-bold block mb-1">H: รายละเอียดรายการ *</label>
-        <input type="text" id="f_desc" placeholder="สรุปสาระสำคัญว่าซื้อ/ขายอะไร" class="w-full border rounded-lg p-2.5">
+        <input type="text" id="f_desc" placeholder="สรุปสาระสำคัญว่าซื้อ/ขายอะไร" class="w-full border rounded-lg p-2.5 bg-white">
       </div>
 
       <div>
         <label class="font-bold block mb-1">J: ความสมบูรณ์ของบิล (เกณฑ์สรรพากร)</label>
-        <select id="f_evidence" class="w-full border rounded-lg p-2.5 bg-slate-50">
-          <option value="มีใบเสร็จ">มีใบเสร็จ / บิลเงินสดระบุผู้รับเงินชัดเจน</option>
-          <option value="ใบสำคัญจ่าย+สลิป">ใบสำคัญจ่าย + สลิปโอนเงิน + สำเนาบัตร</option>
-          <option value="ไม่มีบิล">ไม่มีบิล / มีแต่สลิปลอย (หักภาษีไม่ได้)</option>
+        <select id="f_evidence" class="w-full border rounded-lg p-2.5 bg-white">
         </select>
       </div>
       <div>
         <label class="font-bold block mb-1">M: สถานะการตรวจทาน</label>
-        <select id="f_verified" class="w-full border rounded-lg p-2.5 bg-slate-50">
-          <option value="รอตรวจ">รอตรวจ</option>
-          <option value="ครบถ้วน">ครบถ้วน</option>
-          <option value="ตามเอกสารเพิ่ม">ตามเอกสารเพิ่ม</option>
-          <option value="ไม่ต้องมีเอกสาร">ไม่ต้องมีเอกสาร (สำหรับรายรับ/บันทึกทั่วไป)</option>
+        <select id="f_verified" class="w-full border rounded-lg p-2.5 bg-white">
         </select>
       </div>
 
       <div class="md:col-span-2">
         <label class="font-bold block mb-1">N: ข้อมูลเสริม / ข้อมูลส่วนเกิน (Extra Info)</label>
-        <input type="text" id="f_extra" placeholder="เลขที่บิล, ชื่อบัญชีธนาคาร, ต้นทุนแฝง, มูลค่าเคลม" class="w-full border rounded-lg p-2.5">
+        <input type="text" id="f_extra" placeholder="เลขที่บิล, ชื่อบัญชีธนาคาร, ต้นทุนแฝง, มูลค่าเคลม" class="w-full border rounded-lg p-2.5 bg-white">
       </div>
 
       <!-- Slip Image Upload -->
-      <div class="md:col-span-2 bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300">
+      <div class="md:col-span-2 bg-white/80 p-3 rounded-xl border border-dashed border-slate-300">
         <label class="font-bold block mb-1">A: แนบรูปภาพสลิป / ใบเสร็จ (ระบบจะบีบอัดอัตโนมัติเพื่อประหยัดพื้นที่)</label>
         <div class="flex flex-wrap items-center gap-3">
           <input type="file" id="f_imageInput" accept="image/*" onchange="handleSlipImageUpload(event)" class="text-xs">
-          <input type="text" id="f_rawInput" placeholder="ชื่อไฟล์หรือข้อความดิบอ้างอิง" class="flex-1 border rounded p-1.5 text-xs">
+          <input type="text" id="f_rawInput" placeholder="ชื่อไฟล์หรือข้อความดิบอ้างอิง" class="flex-1 border rounded p-1.5 text-xs bg-white">
         </div>
         <div id="modalImagePreviewBox" class="mt-2 hidden flex items-center gap-3">
           <img id="modalImagePreview" src="" class="h-16 w-16 object-cover rounded border">
@@ -392,8 +473,11 @@
       <div id="modalCustomColumnsContainer" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </form>
 
-    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t">
+    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-300/70">
       <button type="button" onclick="closeModal('entryModal')" class="btn-touch px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold">ยกเลิก</button>
+      <button type="button" onclick="saveEntryDraft()" class="btn-touch px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow">
+        💾 เซฟร่างค้างไว้
+      </button>
       <button type="button" onclick="saveEntryFromModal(true)" class="btn-touch px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold">
         ⏭️ ข้ามส่วนที่ขาด (แจ้งเตือนทีหลัง)
       </button>
@@ -428,6 +512,77 @@
     <div id="userListContainer" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
     <div class="text-right pt-2 border-t">
       <button onclick="closeModal('userModal')" class="btn-touch bg-slate-200 px-4 py-2 rounded-xl font-bold">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: FULL TEXT CELL READER -->
+<div id="cellFullTextModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 id="cellFullTextTitle" class="text-base font-bold text-slate-800">📖 ข้อความเต็มในเซลล์</h3>
+      <button onclick="closeModal('cellFullTextModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+    </div>
+    <div id="cellFullTextBody" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 whitespace-pre-wrap break-words max-h-[50vh] overflow-y-auto select-text"></div>
+    <div class="flex flex-wrap justify-end gap-2 pt-2 border-t">
+      <button type="button" onclick="copyFullTextModalContent()" class="btn-touch bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-4 py-2 rounded-xl font-bold text-sm">
+        📋 คัดลอก
+      </button>
+      <button type="button" id="cellFullTextEditBtn" onclick="editFromFullTextModal()" class="btn-touch bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-sm">
+        ✏️ แก้ไขรายการนี้
+      </button>
+      <button type="button" onclick="closeModal('cellFullTextModal')" class="btn-touch bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-xl font-bold text-sm">
+        ปิด
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 5: HEADER OPTIONS & CUSTOM COLUMN MANAGER -->
+<div id="headerManagerModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 id="headerManagerTitle" class="text-base font-bold text-slate-800">⚙️ จัดการรายการในคอลัมน์</h3>
+      <button onclick="closeModal('headerManagerModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+    </div>
+    <p id="headerManagerDesc" class="text-xs text-slate-600"></p>
+    <div id="headerManagerListSection" class="space-y-3">
+      <div class="flex gap-2">
+        <input type="text" id="headerNewOptionInput" placeholder="พิมพ์รายการใหม่ที่ต้องการเพิ่ม..." class="flex-1 border rounded-xl px-3 py-2 text-sm">
+        <button type="button" onclick="addHeaderManagerOption()" class="btn-touch bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 rounded-xl text-sm">
+          ➕ เพิ่ม
+        </button>
+      </div>
+      <div id="headerManagerList" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+    </div>
+    <div id="headerCustomColActions" class="pt-3 border-t flex flex-wrap justify-between items-center gap-2">
+      <button type="button" onclick="addCustomColumnFromHeaderModal()" class="btn-touch bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-3.5 py-2 rounded-xl text-xs border border-purple-300">
+        📐 + เพิ่มคอลัมน์เสริมใหม่
+      </button>
+      <button type="button" id="deleteCurrentCustomColBtn" onclick="deleteCurrentCustomColumn()" class="hidden btn-touch bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3.5 py-2 rounded-xl text-xs">
+        🗑️ ลบคอลัมน์เสริมนี้
+      </button>
+    </div>
+    <div class="text-right pt-2 border-t">
+      <button type="button" onclick="closeModal('headerManagerModal')" class="btn-touch bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-xl font-bold text-sm">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 6: MULTI-CELL BATCH EDIT -->
+<div id="multiEditModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 id="multiEditTitle" class="text-base font-bold text-purple-900">☑️ แก้ไขหลายเซลล์พร้อมกัน</h3>
+      <button onclick="closeModal('multiEditModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+    </div>
+    <p id="multiEditSubtext" class="text-xs text-slate-600"></p>
+    <div id="multiEditInputWrap" class="relative space-y-2 text-sm"></div>
+    <div class="flex justify-end gap-2 pt-3 border-t">
+      <button type="button" onclick="closeModal('multiEditModal')" class="btn-touch bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-xl font-bold text-sm">ยกเลิก</button>
+      <button type="button" onclick="applyMultiEdit()" class="btn-touch bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-xl font-bold text-sm shadow">
+        ✅ ใช้ค่านี้กับทุกเซลล์ที่เลือก
+      </button>
     </div>
   </div>
 </div>
@@ -1054,7 +1209,10 @@ function evaluateRecordWarnings(rec, index) {
 
 <!-- [BLOCK:SCRIPT_RENDER_TABLES] -->
 <script>
-// ==================== RENDER TABLES, INLINE EDITING & ALERTS ====================
+// ==================== RENDER TABLES, SELECTION, INLINE EDITING & ALERTS ====================
+let fullTextClickTimer = null;
+let activeInlinePopover = null;
+
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str)
@@ -1065,14 +1223,173 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function removeInlineSuggestPopover() {
+  if (activeInlinePopover && activeInlinePopover.parentNode) {
+    activeInlinePopover.parentNode.removeChild(activeInlinePopover);
+  }
+  activeInlinePopover = null;
+}
+
+function showInlineSuggestPopover(inputEl, fieldType, onSelectVal) {
+  removeInlineSuggestPopover();
+  const q = (inputEl.value || '').trim().toLowerCase();
+  const rawList = fieldType === 'vendorCustomer'
+    ? getKnownVendors()
+    : (taxonomy.categories || []);
+  const filtered = rawList.filter(item => !q || item.toLowerCase().includes(q));
+  if (filtered.length === 0) return;
+
+  const rect = inputEl.getBoundingClientRect();
+  const pop = document.createElement('div');
+  pop.className = 'inline-suggest-popover';
+  const maxTop = window.innerHeight - 220;
+  const topPos = rect.bottom + 4 > maxTop ? Math.max(8, rect.top - 185) : rect.bottom + 4;
+  pop.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 230))}px`;
+  pop.style.top = `${topPos}px`;
+  pop.style.width = `${Math.max(rect.width, 210)}px`;
+
+  filtered.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'suggest-item';
+    div.textContent = (fieldType === 'vendorCustomer' ? '🏢 ' : '🏷️ ') + item;
+    div.addEventListener('mousedown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      onSelectVal(item);
+    });
+    pop.appendChild(div);
+  });
+
+  document.body.appendChild(pop);
+  activeInlinePopover = pop;
+}
+
+function toggleMultiSelectMode() {
+  if (!multiSelectMode) {
+    multiSelectMode = true;
+    multiSelectCol = '';
+    multiSelectCustomIdx = -1;
+    multiSelectRows.clear();
+    updateMultiSelectUI();
+    renderAll();
+    showToast('☑️ โหมดเลือกหลายเซลล์: แตะเลือกเซลล์ในคอลัมน์เดียวกัน แล้วกดปุ่มนี้อีกครั้งเพื่อแก้ไขพร้อมกัน');
+  } else {
+    if (multiSelectRows.size === 0) {
+      cancelMultiSelectMode();
+    } else {
+      openMultiEditModal();
+    }
+  }
+}
+
+function cancelMultiSelectMode() {
+  multiSelectMode = false;
+  multiSelectCol = '';
+  multiSelectCustomIdx = -1;
+  multiSelectRows.clear();
+  updateMultiSelectUI();
+  renderAll();
+  showToast('ออกจากโหมดเลือกหลายเซลล์แล้ว');
+}
+
+function updateMultiSelectUI() {
+  const btn = document.getElementById('multiSelectBtn');
+  const cancelBtn = document.getElementById('multiSelectCancelBtn');
+  if (!btn || !cancelBtn) return;
+
+  if (multiSelectMode) {
+    btn.textContent = multiSelectRows.size > 0
+      ? `✅ แก้ไขที่เลือก (${multiSelectRows.size} เซลล์)`
+      : '☑️ แตะเลือกเซลล์ในคอลัมน์...';
+    btn.className = 'btn-touch bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-3.5 py-2 rounded-xl shadow';
+    cancelBtn.classList.remove('hidden');
+  } else {
+    btn.textContent = '☑️ เลือกหลายเซลล์';
+    btn.className = 'btn-touch bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold px-3.5 py-2 rounded-xl shadow';
+    cancelBtn.classList.add('hidden');
+  }
+}
+
+function handleCellTap(td, idx, colKey, cIdx = -1, colLabel = '', fullTextOverride = null) {
+  if (!td || td.dataset.editing === '1') return;
+
+  if (multiSelectMode) {
+    const blockedCols = ['refCode', 'taxDeductible', 'nonDeductible', 'runningBalance', 'actions'];
+    if (blockedCols.includes(colKey)) {
+      showToast('⚠️ คอลัมน์นี้คำนวณอัตโนมัติ ไม่สามารถเลือกแก้ไขพร้อมกันได้');
+      return;
+    }
+
+    if (!multiSelectCol) {
+      multiSelectCol = colKey;
+      multiSelectCustomIdx = cIdx;
+    } else if (colKey !== multiSelectCol || (colKey === 'customData' && cIdx !== multiSelectCustomIdx)) {
+      alert('⚠️ เลือกนอกคอลัมน์! กรุณาเลือกเซลล์ให้อยู่ในคอลัมน์เดียวกันเท่านั้น');
+      return;
+    }
+
+    if (multiSelectRows.has(idx)) {
+      multiSelectRows.delete(idx);
+      td.classList.remove('cell-multi-selected');
+      if (multiSelectRows.size === 0) {
+        multiSelectCol = '';
+        multiSelectCustomIdx = -1;
+      }
+    } else {
+      multiSelectRows.add(idx);
+      td.classList.add('cell-multi-selected');
+    }
+    updateMultiSelectUI();
+    return;
+  }
+
+  // Normal single-tap highlight (20% row tint + cell border without rebuilding DOM)
+  selectedRowIdx = idx;
+  selectedCellKey = colKey + (cIdx >= 0 ? ':' + cIdx : '');
+
+  document.querySelectorAll('tr.row-selected').forEach(tr => tr.classList.remove('row-selected'));
+  document.querySelectorAll('td.cell-selected').forEach(cell => cell.classList.remove('cell-selected'));
+
+  const parentTr = td.closest('tr');
+  if (parentTr) parentTr.classList.add('row-selected');
+  td.classList.add('cell-selected');
+
+  // Open full-text reader popup if cell content overflows/truncates (delayed so dblclick cancels it)
+  clearTimeout(fullTextClickTimer);
+  const fullText = (fullTextOverride !== null ? fullTextOverride : td.textContent || '').trim();
+  const isOverflowing = td.scrollWidth > td.clientWidth + 2;
+  if (isOverflowing && fullText && fullText !== '-') {
+    fullTextClickTimer = setTimeout(() => {
+      openCellFullTextModal(colLabel || '📖 ข้อความเต็มในเซลล์', fullText, idx);
+    }, 260);
+  }
+}
+
+function getCellStateClasses(idx, colKey, cIdx = -1) {
+  const classes = [];
+  const fullKey = colKey + (cIdx >= 0 ? ':' + cIdx : '');
+  if (!multiSelectMode && selectedRowIdx === idx && selectedCellKey === fullKey) {
+    classes.push('cell-selected');
+  }
+  if (multiSelectMode && multiSelectRows.has(idx) && multiSelectCol === colKey && (colKey !== 'customData' || multiSelectCustomIdx === cIdx)) {
+    classes.push('cell-multi-selected');
+  }
+  return classes.join(' ');
+}
+
 function renderAll() {
+  removeInlineSuggestPopover();
   renderTable1();
   renderTable2();
   renderAlertsAndSummary();
   updateStorageMeter();
+  updateMultiSelectUI();
 }
 
 function startInlineEdit(el, idx, field, customColIndex = -1) {
+  clearTimeout(fullTextClickTimer);
+  removeInlineSuggestPopover();
+  if (multiSelectMode) return;
   if (!el || el.dataset.editing === '1') return;
   const rec = records[idx];
   if (!rec) return;
@@ -1089,22 +1406,24 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
 
   if (field === 'type') {
     input = document.createElement('select');
-    const opts = [
-      { value: 'รายจ่าย', label: 'รายจ่าย' },
-      { value: 'รายรับ', label: 'รายรับ' },
-      { value: '-', label: '- (บันทึกประจำวัน)' }
-    ];
-    opts.forEach(o => {
+    const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', '-'])];
+    if (rec.type && !typeList.includes(rec.type)) typeList.push(rec.type);
+    typeList.forEach(t => {
       const opt = document.createElement('option');
-      opt.value = o.value;
-      opt.textContent = o.label;
-      if ((rec.type || 'รายจ่าย') === o.value) opt.selected = true;
+      opt.value = t;
+      opt.textContent = t === '-' ? '- (บันทึกประจำวัน)' : t;
+      if ((rec.type || 'รายจ่าย') === t) opt.selected = true;
       input.appendChild(opt);
     });
+    const newOpt = document.createElement('option');
+    newOpt.value = '__NEW__';
+    newOpt.textContent = '+ เพิ่มประเภทใหม่...';
+    input.appendChild(newOpt);
   } else if (field === 'evidenceStatus') {
     input = document.createElement('select');
-    const opts = ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'];
-    opts.forEach(v => {
+    const evList = [...(taxonomy.evidenceOptions || ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'])];
+    if (rec.evidenceStatus && !evList.includes(rec.evidenceStatus)) evList.push(rec.evidenceStatus);
+    evList.forEach(v => {
       const opt = document.createElement('option');
       opt.value = v;
       opt.textContent = v;
@@ -1113,8 +1432,9 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
     });
   } else if (field === 'verified') {
     input = document.createElement('select');
-    const opts = ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม'];
-    opts.forEach(v => {
+    const verList = [...(taxonomy.verifiedOptions || ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม', 'ไม่ต้องมีเอกสาร'])];
+    if (rec.verified && !verList.includes(rec.verified)) verList.push(rec.verified);
+    verList.forEach(v => {
       const opt = document.createElement('option');
       opt.value = v;
       opt.textContent = v;
@@ -1159,7 +1479,7 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
     }
   }
 
-  input.className = 'w-full min-w-[100px] px-2 py-1 text-xs border-2 border-blue-500 rounded bg-white text-slate-900 focus:outline-none';
+  input.className = 'w-full min-w-[110px] px-2 py-1 text-xs border-2 border-blue-500 rounded bg-white text-slate-900 focus:outline-none';
   el.innerHTML = '';
   el.appendChild(input);
 
@@ -1175,36 +1495,88 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
   const commitEdit = () => {
     if (finished) return;
     finished = true;
+    removeInlineSuggestPopover();
     const val = input.value;
 
+    let changed = false;
     if (field === 'customData') {
-      if (!rec.customData) rec.customData = {};
-      rec.customData[colName] = val;
+      const prev = (rec.customData && rec.customData[colName]) || '';
+      if (val !== prev) {
+        pushHistory();
+        if (!rec.customData) rec.customData = {};
+        rec.customData[colName] = val;
+        changed = true;
+      }
     } else if (field === 'amount') {
-      rec.amount = Number(val) || 0;
+      const num = Number(val) || 0;
+      if (num !== Number(rec.amount)) {
+        pushHistory();
+        rec.amount = num;
+        changed = true;
+      }
     } else if (field === 'tab2_income') {
       const num = Number(val) || 0;
-      rec.amount = num;
-      if (num > 0 || val.trim() !== '') rec.type = 'รายรับ';
+      const nextType = (num > 0 || val.trim() !== '') ? 'รายรับ' : rec.type;
+      if (num !== Number(rec.amount) || nextType !== rec.type) {
+        pushHistory();
+        rec.amount = num;
+        rec.type = nextType;
+        if (rec.type === 'รายรับ' && (!rec.verified || rec.verified === 'รอตรวจ')) {
+          rec.verified = 'ไม่ต้องมีเอกสาร';
+        }
+        changed = true;
+      }
     } else if (field === 'tab2_expense') {
       const num = Number(val) || 0;
-      rec.amount = num;
-      if (num > 0 || val.trim() !== '') rec.type = 'รายจ่าย';
+      const nextType = (num > 0 || val.trim() !== '') ? 'รายจ่าย' : rec.type;
+      if (num !== Number(rec.amount) || nextType !== rec.type) {
+        pushHistory();
+        rec.amount = num;
+        rec.type = nextType;
+        changed = true;
+      }
     } else {
-      rec[field] = val;
+      const cleanVal = (field === 'category' || field === 'vendorCustomer' || field === 'description' || field === 'extraInfo')
+        ? val.trim()
+        : val;
+      if (cleanVal !== (rec[field] ?? '')) {
+        pushHistory();
+        rec[field] = cleanVal;
+        if (field === 'type' && cleanVal === 'รายรับ' && (!rec.verified || rec.verified === 'รอตรวจ')) {
+          rec.verified = 'ไม่ต้องมีเอกสาร';
+        }
+        changed = true;
+      }
     }
 
-    calculateTaxColumns(rec);
-    saveState();
+    if (changed) {
+      calculateTaxColumns(rec);
+      registerTaxonomyFromRecord(rec);
+      if (typeof syncAIPrompt === 'function') syncAIPrompt();
+      saveState();
+      showToast('💾 บันทึกการแก้ไขแล้ว');
+    }
     renderAll();
-    showToast('💾 บันทึกการแก้ไขแล้ว');
   };
 
   const cancelEdit = () => {
     if (finished) return;
     finished = true;
+    removeInlineSuggestPopover();
     renderAll();
   };
+
+  if (field === 'vendorCustomer' || field === 'category') {
+    const handleSuggest = () => {
+      showInlineSuggestPopover(input, field, (chosen) => {
+        input.value = chosen;
+        commitEdit();
+      });
+    };
+    input.addEventListener('focus', handleSuggest);
+    input.addEventListener('input', handleSuggest);
+    handleSuggest();
+  }
 
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
@@ -1216,10 +1588,51 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
     }
   });
 
-  input.addEventListener('blur', commitEdit);
   if (input.tagName === 'SELECT') {
-    input.addEventListener('change', commitEdit);
+    input.addEventListener('change', () => {
+      if (field === 'type' && input.value === '__NEW__') {
+        finished = true;
+        const customInp = document.createElement('input');
+        customInp.type = 'text';
+        customInp.placeholder = 'พิมพ์ชื่อประเภทใหม่...';
+        customInp.className = 'w-full min-w-[110px] px-2 py-1 text-xs border-2 border-blue-500 rounded bg-white text-slate-900 focus:outline-none';
+        el.innerHTML = '';
+        el.appendChild(customInp);
+        customInp.addEventListener('click', e => e.stopPropagation());
+        customInp.addEventListener('dblclick', e => e.stopPropagation());
+        customInp.focus();
+
+        let customDone = false;
+        const commitCustomType = () => {
+          if (customDone) return;
+          customDone = true;
+          const newT = customInp.value.trim();
+          if (newT && newT !== rec.type) {
+            pushHistory();
+            rec.type = newT;
+            if (newT === 'รายรับ' && (!rec.verified || rec.verified === 'รอตรวจ')) {
+              rec.verified = 'ไม่ต้องมีเอกสาร';
+            }
+            calculateTaxColumns(rec);
+            registerTaxonomyFromRecord(rec);
+            if (typeof syncAIPrompt === 'function') syncAIPrompt();
+            saveState();
+            showToast('💾 เพิ่มประเภทใหม่และอัปเดต Prompt แล้ว');
+          }
+          renderAll();
+        };
+        customInp.addEventListener('keydown', ev => {
+          if (ev.key === 'Enter') { ev.preventDefault(); commitCustomType(); }
+          else if (ev.key === 'Escape') { customDone = true; renderAll(); }
+        });
+        customInp.addEventListener('blur', commitCustomType);
+        return;
+      }
+      commitEdit();
+    });
   }
+
+  input.addEventListener('blur', commitEdit);
 }
 
 function renderTable1() {
@@ -1228,8 +1641,8 @@ function renderTable1() {
 
   document.querySelectorAll('#viewTab1 thead th.custom-col-th').forEach(el => el.remove());
   if (customColumns.length > 0 && customHeader) {
-    const thHtml = customColumns.map(c =>
-      `<th class="custom-col-th p-2.5 border-r border-slate-700 whitespace-nowrap bg-purple-900">${escapeHtml(c)}</th>`
+    const thHtml = customColumns.map((c, cIdx) =>
+      `<th ondblclick="openHeaderManagerModal('customData', ${cIdx})" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการหรือลบคอลัมน์นี้" class="custom-col-th p-2.5 border-r border-slate-700 whitespace-nowrap bg-purple-900 cursor-pointer">${escapeHtml(c)}</th>`
     ).join('');
     customHeader.insertAdjacentHTML('beforebegin', thHtml);
   }
@@ -1241,62 +1654,68 @@ function renderTable1() {
 
   tbody.innerHTML = records.map((r, idx) => {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const isMemo = r.type === '-';
-    const delayDays = isMemo ? 0 : getBusinessDaysDiff(r.transactionDate, r.recordedDate);
-    const isLate = !isMemo && delayDays > 3;
-    const isNoBill = r.type === 'รายจ่าย' && r.evidenceStatus === 'ไม่มีบิล';
-    const isMissing = isMemo
+    const isIncome = r.type === 'รายรับ';
+    const isExpense = r.type === 'รายจ่าย';
+    const isOther = !isIncome && !isExpense;
+    const delayDays = isOther ? 0 : getBusinessDaysDiff(r.transactionDate, r.recordedDate);
+    const isLate = !isOther && delayDays > 3;
+    const isNoBill = isExpense && r.evidenceStatus === 'ไม่มีบิล';
+    const isMissing = isOther
       ? (!r.transactionDate || !r.description)
       : (!r.transactionDate || !r.vendorCustomer || !r.description);
 
-    const rowBg = isLate || isNoBill
-      ? 'bg-red-50/60'
-      : (isMissing ? 'bg-amber-50/60' : (isMemo ? 'bg-slate-50/70 hover:bg-slate-100/80' : 'hover:bg-slate-50'));
+    const typeRowClass = isIncome ? 'row-type-income' : (isExpense ? 'row-type-expense' : 'row-type-other');
+    const warnBorderClass = isLate || isNoBill ? 'border-l-4 border-l-red-500' : (isMissing ? 'border-l-4 border-l-amber-500' : '');
+    const rowSelectedClass = !multiSelectMode && selectedRowIdx === idx ? 'row-selected' : '';
 
-    const typeBadgeClass = r.type === 'รายรับ'
+    const typeBadgeClass = isIncome
       ? 'bg-emerald-100 text-emerald-800'
-      : (isMemo ? 'bg-slate-200 text-slate-700' : 'bg-rose-100 text-rose-800');
+      : (isOther ? 'bg-slate-200 text-slate-700' : 'bg-rose-100 text-rose-800');
+
+    const verifiedBadgeClass = r.verified === 'ครบถ้วน'
+      ? 'bg-emerald-100 text-emerald-800'
+      : (r.verified === 'ไม่ต้องมีเอกสาร' ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800');
 
     const customCells = customColumns.map((c, cIdx) => {
       const val = (r.customData && r.customData[c]) || '-';
-      return `<td class="p-2 border-r text-xs editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'customData', ${cIdx})">${escapeHtml(val)}</td>`;
+      return `<td data-col="customData" data-cidx="${cIdx}" class="p-2 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'customData', cIdx)}" title="${escapeHtml(val)} (แตะเพื่ออ่าน / ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'customData', ${cIdx}, '${escapeHtml(c)}')" ondblclick="startInlineEdit(this, ${idx}, 'customData', ${cIdx})">${escapeHtml(val)}</td>`;
     }).join('');
 
     return `
-      <tr class="${rowBg} transition">
-        <td class="p-2 border-r font-mono font-bold text-xs text-slate-700 whitespace-nowrap">${refCode}</td>
-        <td class="p-2 border-r whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขข้อความอ้างอิง" ondblclick="if(!event.target.closest('button')) startInlineEdit(this, ${idx}, 'rawInput')">
+      <tr data-row="${idx}" class="${typeRowClass} ${warnBorderClass} ${rowSelectedClass} transition">
+        <td class="p-2 border-r font-mono font-bold text-xs text-slate-700 whitespace-nowrap ${getCellStateClasses(idx, 'refCode')}" onclick="handleCellTap(this, ${idx}, 'refCode', -1, 'รหัสอ้างอิง')">${refCode}</td>
+        <td class="p-2 border-r whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'rawInput')}" title="ดับเบิลคลิกเพื่อแก้ไขข้อความอ้างอิง" onclick="if(!event.target.closest('button')) handleCellTap(this, ${idx}, 'rawInput', -1, 'A: หลักฐาน/ไฟล์อ้างอิง')" ondblclick="if(!event.target.closest('button')) startInlineEdit(this, ${idx}, 'rawInput')">
           ${r.imageData
             ? `<button onclick="viewSlipImage(${idx})" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1">🖼️ ดูสลิป (${refCode})</button>`
-            : `<span class="text-xs text-slate-400">${escapeHtml(r.rawInput) || 'ไม่มีรูป'}</span>`
+            : `<span class="text-xs text-slate-500">${escapeHtml(r.rawInput) || 'ไม่มีรูป'}</span>`
           }
         </td>
-        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${isLate ? 'text-red-700 font-bold' : ''}" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'recordedDate')">
+        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${isLate ? 'text-red-700 font-bold' : ''} ${getCellStateClasses(idx, 'recordedDate')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'recordedDate', -1, 'B: วันที่ลงบัญชี')" ondblclick="startInlineEdit(this, ${idx}, 'recordedDate')">
           ${escapeHtml(r.recordedDate) || '-'} ${isLate ? `(ช้า ${delayDays} วัน!)` : ''}
         </td>
-        <td class="p-2 border-r text-xs whitespace-nowrap font-semibold text-slate-600 editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'recordedBy')">${escapeHtml(r.recordedBy) || '-'}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap font-bold editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'transactionDate')">${escapeHtml(r.transactionDate) || '<span class="text-red-500">ขาดวันที่!</span>'}</td>
-        <td class="p-2 border-r whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'type')">
+        <td class="p-2 border-r text-xs whitespace-nowrap font-semibold text-slate-600 editable-cell ${getCellStateClasses(idx, 'recordedBy')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'recordedBy', -1, 'C: ผู้นำเข้า')" ondblclick="startInlineEdit(this, ${idx}, 'recordedBy')">${escapeHtml(r.recordedBy) || '-'}</td>
+        <td class="p-2 border-r text-xs whitespace-nowrap font-bold editable-cell ${getCellStateClasses(idx, 'transactionDate')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'transactionDate', -1, 'D: วันที่เกิดรายการ')" ondblclick="startInlineEdit(this, ${idx}, 'transactionDate')">${escapeHtml(r.transactionDate) || '<span class="text-red-500">ขาดวันที่!</span>'}</td>
+        <td class="p-2 border-r whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'type')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'type', -1, 'E: ประเภท')" ondblclick="startInlineEdit(this, ${idx}, 'type')">
           <span class="px-2 py-0.5 rounded-full text-xs font-bold ${typeBadgeClass}">
             ${escapeHtml(r.type)}
           </span>
         </td>
-        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'category')">${escapeHtml(r.category) || '-'}</td>
-        <td class="p-2 border-r text-xs font-semibold editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isMemo ? '<span class="text-slate-400">-</span>' : '<span class="text-red-500">ขาดคู่ค้า!</span>')}</td>
-        <td class="p-2 border-r text-xs max-w-xs truncate editable-cell" title="${escapeHtml(r.description)} (ดับเบิลคลิกเพื่อแก้ไข)" ondblclick="startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</td>
-        <td class="p-2 border-r text-right font-bold whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'amount')">${isMemo && Number(r.amount) === 0 ? '<span class="text-slate-400">-</span>' : Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'evidenceStatus')">
-          ${isMemo
+        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'category')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'category', -1, 'F: หมวดหมู่')" ondblclick="startInlineEdit(this, ${idx}, 'category')">${escapeHtml(r.category) || '-'}</td>
+        <td class="p-2 border-r text-xs font-semibold max-w-[180px] truncate editable-cell ${getCellStateClasses(idx, 'vendorCustomer')}" title="${escapeHtml(r.vendorCustomer)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'vendorCustomer', -1, 'G: คู่ค้า/ลูกค้า')" ondblclick="startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isOther ? '<span class="text-slate-400">-</span>' : '<span class="text-red-500">ขาดคู่ค้า!</span>')}</td>
+        <td class="p-2 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'description')}" title="${escapeHtml(r.description)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'description', -1, 'H: รายละเอียด')" ondblclick="startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</td>
+        <td class="p-2 border-r text-right font-bold whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'amount', -1, 'I: ยอดเงินสุทธิ')" ondblclick="startInlineEdit(this, ${idx}, 'amount')">${isOther && Number(r.amount) === 0 ? '<span class="text-slate-400">-</span>' : Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'evidenceStatus')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'evidenceStatus', -1, 'J: สถานะบิล')" ondblclick="startInlineEdit(this, ${idx}, 'evidenceStatus')">
+          ${isOther
             ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-200 text-slate-600">-</span>'
             : `<span class="px-2 py-0.5 rounded text-xs font-semibold ${isNoBill ? 'bg-red-200 text-red-900' : 'bg-slate-200 text-slate-800'}">${escapeHtml(r.evidenceStatus)}</span>`
           }
         </td>
-        <td class="p-2 border-r text-right font-bold text-blue-700 bg-blue-50/40 whitespace-nowrap" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${isMemo ? '<span class="text-slate-400">-</span>' : Number(r.taxDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-right font-bold text-rose-700 bg-rose-50/40 whitespace-nowrap" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${isMemo ? '<span class="text-slate-400">-</span>' : Number(r.nonDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'verified')">
-          <span class="px-2 py-0.5 rounded text-xs ${r.verified === 'ครบถ้วน' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(r.verified)}</span>
+        <td class="p-2 border-r text-right font-bold text-blue-700 whitespace-nowrap ${getCellStateClasses(idx, 'taxDeductible')}" onclick="handleCellTap(this, ${idx}, 'taxDeductible', -1, 'K: หักภาษีได้')" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${isOther ? '<span class="text-slate-400">-</span>' : Number(r.taxDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-right font-bold text-rose-700 whitespace-nowrap ${getCellStateClasses(idx, 'nonDeductible')}" onclick="handleCellTap(this, ${idx}, 'nonDeductible', -1, 'L: บวกกลับ/ไม่มีบิล')" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${isOther ? '<span class="text-slate-400">-</span>' : Number(r.nonDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'verified')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'verified', -1, 'M: ตรวจทาน')" ondblclick="startInlineEdit(this, ${idx}, 'verified')">
+          <span class="px-2 py-0.5 rounded text-xs font-semibold ${verifiedBadgeClass}">${escapeHtml(r.verified)}</span>
         </td>
-        <td class="p-2 border-r text-xs text-slate-600 max-w-xs truncate editable-cell" title="${escapeHtml(r.extraInfo)} (ดับเบิลคลิกเพื่อแก้ไข)" ondblclick="startInlineEdit(this, ${idx}, 'extraInfo')">${escapeHtml(r.extraInfo) || '-'}</td>
+        <td class="p-2 border-r text-xs text-slate-600 max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'extraInfo')}" title="${escapeHtml(r.extraInfo)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'extraInfo', -1, 'N: ข้อมูลเสริม (Extra)')" ondblclick="startInlineEdit(this, ${idx}, 'extraInfo')">${escapeHtml(r.extraInfo) || '-'}</td>
         ${customCells}
         <td class="p-2 text-center whitespace-nowrap space-x-1">
           <button onclick="openEditModal(${idx})" class="bg-slate-200 hover:bg-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold">✏️ แก้ไข</button>
@@ -1323,34 +1742,36 @@ function renderTable2() {
 
   tbody.innerHTML = records.map((r, idx) => {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const isMemo = r.type === '-';
-    const inc = r.type === 'รายรับ' ? Number(r.amount) : 0;
-    const exp = r.type === 'รายจ่าย' ? Number(r.taxDeductible) : 0; // Only deductible expenses per Revenue Dept rules
+    const isIncome = r.type === 'รายรับ';
+    const isExpense = r.type === 'รายจ่าย';
+    const isOther = !isIncome && !isExpense;
+    const inc = isIncome ? Number(r.amount) : 0;
+    const exp = isExpense ? Number(r.taxDeductible) : 0; // Only deductible expenses per Revenue Dept rules
     totalIn += inc;
     totalOut += exp;
     runningBalance += (inc - exp);
 
-    const isUnclaimedExpense = r.type === 'รายจ่าย' && exp === 0 && r.amount > 0;
-    const noteText = isMemo
-      ? `[${refCode}] [บันทึกประจำวัน]${r.extraInfo ? ' | ' + r.extraInfo : ''}`
+    const isUnclaimedExpense = isExpense && exp === 0 && r.amount > 0;
+    const otherTag = r.type === '-' ? 'บันทึกประจำวัน' : r.type;
+    const noteText = isOther
+      ? `[${refCode}] [${otherTag}]${r.extraInfo ? ' | ' + r.extraInfo : ''}`
       : `[${refCode}] ${r.evidenceStatus}${r.extraInfo ? ' | ' + r.extraInfo : ''}`;
 
-    const rowClass = isMemo
-      ? 'bg-slate-50 text-slate-600 hover:bg-slate-100'
-      : (isUnclaimedExpense ? 'bg-slate-100 text-slate-400' : 'hover:bg-slate-50');
+    const typeRowClass = isIncome ? 'row-type-income' : (isExpense ? 'row-type-expense' : 'row-type-other');
+    const rowSelectedClass = !multiSelectMode && selectedRowIdx === idx ? 'row-selected' : '';
 
     return `
-      <tr class="${rowClass}">
-        <td class="p-2.5 border-r text-xs font-semibold whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขวันที่" ondblclick="startInlineEdit(this, ${idx}, 'transactionDate')">${escapeHtml(r.transactionDate) || 'ไม่ระบุวันที่'}</td>
-        <td class="p-2.5 border-r text-xs" ondblclick="if(event.target === this) startInlineEdit(this.querySelector('[data-desc-span]'), ${idx}, 'description')">
-          <span class="editable-cell font-bold px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขคู่ค้า" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isMemo ? '-' : 'ไม่ระบุคู่ค้า')}</span> — <span data-desc-span="1" class="editable-cell px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขรายละเอียด" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</span>
-          ${isMemo ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px] font-semibold">[บันทึกประจำวัน]</span>' : ''}
+      <tr data-row="${idx}" class="${typeRowClass} ${rowSelectedClass} transition">
+        <td class="p-2.5 border-r text-xs font-semibold whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'transactionDate')}" title="ดับเบิลคลิกเพื่อแก้ไขวันที่" onclick="handleCellTap(this, ${idx}, 'transactionDate', -1, '1. วัน เดือน ปี')" ondblclick="startInlineEdit(this, ${idx}, 'transactionDate')">${escapeHtml(r.transactionDate) || 'ไม่ระบุวันที่'}</td>
+        <td class="p-2.5 border-r text-xs ${getCellStateClasses(idx, 'description')}" onclick="handleCellTap(this, ${idx}, 'description', -1, '2. รายการ')" ondblclick="if(event.target === this) startInlineEdit(this.querySelector('[data-desc-span]'), ${idx}, 'description')">
+          <span class="editable-cell font-bold px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขคู่ค้า" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isOther ? '-' : 'ไม่ระบุคู่ค้า')}</span> — <span data-desc-span="1" class="editable-cell px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขรายละเอียด" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</span>
+          ${isOther ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px] font-semibold">[${escapeHtml(otherTag)}]</span>` : ''}
           ${isUnclaimedExpense ? '<span class="ml-1 text-red-500 font-bold">(ไม่มีบิล: ไม่นำมาหักรายจ่ายทางภาษี)</span>' : ''}
         </td>
-        <td class="p-2.5 border-r text-right font-bold text-emerald-700 editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายรับ" ondblclick="startInlineEdit(this, ${idx}, 'tab2_income')">${inc > 0 ? inc.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
-        <td class="p-2.5 border-r text-right font-bold text-blue-700 editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายจ่าย" ondblclick="startInlineEdit(this, ${idx}, 'tab2_expense')">${exp > 0 ? exp.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
-        <td class="p-2.5 border-r text-xs editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขข้อมูลเสริม (หมายเหตุ)" ondblclick="startInlineEdit(this, ${idx}, 'extraInfo')">${escapeHtml(noteText)}</td>
-        <td class="p-2.5 text-right text-xs font-mono font-bold">${isMemo ? '<span class="text-slate-400">-</span>' : runningBalance.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2.5 border-r text-right font-bold text-emerald-700 editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายรับ" onclick="handleCellTap(this, ${idx}, 'amount', -1, '3. รายรับ')" ondblclick="startInlineEdit(this, ${idx}, 'tab2_income')">${inc > 0 ? inc.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
+        <td class="p-2.5 border-r text-right font-bold text-blue-700 editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายจ่าย" onclick="handleCellTap(this, ${idx}, 'amount', -1, '4. รายจ่าย')" ondblclick="startInlineEdit(this, ${idx}, 'tab2_expense')">${exp > 0 ? exp.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
+        <td class="p-2.5 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'extraInfo')}" title="${escapeHtml(noteText)} (ดับเบิลคลิกเพื่อแก้ไขหมายเหตุ)" onclick="handleCellTap(this, ${idx}, 'extraInfo', -1, '5. หมายเหตุ')" ondblclick="startInlineEdit(this, ${idx}, 'extraInfo')">${escapeHtml(noteText)}</td>
+        <td class="p-2.5 text-right text-xs font-mono font-bold ${getCellStateClasses(idx, 'runningBalance')}" onclick="handleCellTap(this, ${idx}, 'runningBalance', -1, '6. สรุปสะสม')">${isOther ? '<span class="text-slate-400">-</span>' : runningBalance.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
       </tr>
     `;
   }).join('');
@@ -1410,33 +1831,221 @@ function toggleAlertDetails() {
 
 <!-- [BLOCK:SCRIPT_MODAL_AND_IMAGES] -->
 <script>
+// ==================== SHARED SELECTION & MULTI-EDIT STATE ====================
+let selectedRowIdx = -1;
+let selectedCellKey = '';
+let multiSelectMode = false;
+let multiSelectCol = '';
+let multiSelectCustomIdx = -1;
+let multiSelectRows = new Set();
+
+let activeHeaderColKey = '';
+let activeHeaderCustomIdx = -1;
+let fullTextTargetRow = -1;
+
+function modalEsc(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ==================== MODAL SELECTS, THEME & COMBOBOXES ====================
+function populateModalSelectOptions(selectedType, selectedEv, selectedVer) {
+  const typeSel = document.getElementById('f_type');
+  const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', '-'])];
+  if (selectedType && !typeList.includes(selectedType)) typeList.push(selectedType);
+  typeSel.innerHTML = typeList.map(t => {
+    const label = t === '-' ? '- (ไม่เติม / บันทึกประจำวันสำหรับสืบย้อนหลัง)' : t;
+    return `<option value="${modalEsc(t)}">${modalEsc(label)}</option>`;
+  }).join('') + `<option value="__NEW__">+ เพิ่มประเภทใหม่...</option>`;
+  typeSel.value = selectedType || 'รายจ่าย';
+  document.getElementById('f_type_custom').classList.add('hidden');
+  document.getElementById('f_type_custom').value = '';
+
+  const evSel = document.getElementById('f_evidence');
+  const evList = [...(taxonomy.evidenceOptions || ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'])];
+  if (selectedEv && !evList.includes(selectedEv)) evList.push(selectedEv);
+  evSel.innerHTML = evList.map(e => `<option value="${modalEsc(e)}">${modalEsc(e)}</option>`).join('');
+  evSel.value = selectedEv || evList[0];
+
+  const verSel = document.getElementById('f_verified');
+  const verList = [...(taxonomy.verifiedOptions || ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม', 'ไม่ต้องมีเอกสาร'])];
+  if (selectedVer && !verList.includes(selectedVer)) verList.push(selectedVer);
+  verSel.innerHTML = verList.map(v => `<option value="${modalEsc(v)}">${modalEsc(v)}</option>`).join('');
+  verSel.value = selectedVer || verList[0];
+}
+
+function getResolvedModalType() {
+  const selVal = document.getElementById('f_type').value;
+  if (selVal === '__NEW__') {
+    const customVal = document.getElementById('f_type_custom').value.trim();
+    return customVal || '-';
+  }
+  return selVal;
+}
+
+function applyModalTheme(typeVal) {
+  const card = document.getElementById('entryModalCard');
+  const header = document.getElementById('entryModalHeader');
+  if (!card || !header) return;
+
+  if (typeVal === 'รายรับ') {
+    card.className = 'bg-emerald-50 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-emerald-500 transition-colors duration-200 mx-9 sm:mx-14';
+    header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-emerald-800 bg-emerald-700 text-white transition-colors duration-200';
+  } else if (typeVal === 'รายจ่าย') {
+    card.className = 'bg-rose-50 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-rose-500 transition-colors duration-200 mx-9 sm:mx-14';
+    header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-rose-800 bg-rose-700 text-white transition-colors duration-200';
+  } else {
+    card.className = 'bg-slate-100 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-slate-500 transition-colors duration-200 mx-9 sm:mx-14';
+    header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-slate-800 bg-slate-700 text-white transition-colors duration-200';
+  }
+}
+
+function onModalTypeChange() {
+  const sel = document.getElementById('f_type');
+  const customInp = document.getElementById('f_type_custom');
+  if (sel.value === '__NEW__') {
+    customInp.classList.remove('hidden');
+    customInp.focus();
+  } else {
+    customInp.classList.add('hidden');
+  }
+
+  const resolved = getResolvedModalType();
+  applyModalTheme(resolved);
+
+  const verSel = document.getElementById('f_verified');
+  const isNew = Number(document.getElementById('editIndex').value) < 0;
+  if (resolved === 'รายรับ' && (verSel.value === 'รอตรวจ' || isNew)) {
+    verSel.value = 'ไม่ต้องมีเอกสาร';
+  } else if (resolved === 'รายจ่าย' && isNew && verSel.value === 'ไม่ต้องมีเอกสาร') {
+    verSel.value = 'รอตรวจ';
+  }
+}
+
+function onModalCustomTypeInput() {
+  applyModalTheme(getResolvedModalType());
+}
+
+function openModalVendorSuggest() {
+  const inp = document.getElementById('f_vendor');
+  const box = document.getElementById('modalVendorSuggest');
+  if (!inp || !box) return;
+  const q = inp.value.trim().toLowerCase();
+  const list = getKnownVendors().filter(v => !q || v.toLowerCase().includes(q));
+  if (list.length === 0) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.innerHTML = list.map(v =>
+    `<div class="suggest-item" onmousedown="event.preventDefault(); selectModalVendor('${modalEsc(v)}')">🏢 ${modalEsc(v)}</div>`
+  ).join('');
+  box.classList.remove('hidden');
+}
+
+function selectModalVendor(val) {
+  const inp = document.getElementById('f_vendor');
+  const box = document.getElementById('modalVendorSuggest');
+  if (inp) inp.value = val;
+  if (box) box.classList.add('hidden');
+}
+
+function openModalCategorySuggest() {
+  const inp = document.getElementById('f_category');
+  const box = document.getElementById('modalCategorySuggest');
+  if (!inp || !box) return;
+  const q = inp.value.trim().toLowerCase();
+  const list = (taxonomy.categories || []).filter(c => !q || c.toLowerCase().includes(q));
+  if (list.length === 0) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.innerHTML = list.map(c =>
+    `<div class="suggest-item" onmousedown="event.preventDefault(); selectModalCategory('${modalEsc(c)}')">🏷️ ${modalEsc(c)}</div>`
+  ).join('');
+  box.classList.remove('hidden');
+}
+
+function selectModalCategory(val) {
+  const inp = document.getElementById('f_category');
+  const box = document.getElementById('modalCategorySuggest');
+  if (inp) inp.value = val;
+  if (box) box.classList.add('hidden');
+}
+
+document.addEventListener('click', (e) => {
+  const vBox = document.getElementById('modalVendorSuggest');
+  const vInp = document.getElementById('f_vendor');
+  if (vBox && e.target !== vInp && !vBox.contains(e.target)) {
+    vBox.classList.add('hidden');
+  }
+  const cBox = document.getElementById('modalCategorySuggest');
+  const cInp = document.getElementById('f_category');
+  if (cBox && e.target !== cInp && !cBox.contains(e.target)) {
+    cBox.classList.add('hidden');
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  const modal = document.getElementById('entryModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.key === 'ArrowLeft') navigateEditModal(-1);
+  if (e.key === 'ArrowRight') navigateEditModal(1);
+});
+
 // ==================== MODAL & MANUAL ENTRY / EDIT ====================
+function updateModalNavControls(idx) {
+  const prevBtn = document.getElementById('modalPrevBtn');
+  const nextBtn = document.getElementById('modalNextBtn');
+  const counter = document.getElementById('modalRecordCounter');
+  if (!prevBtn || !nextBtn || !counter) return;
+
+  if (idx < 0) {
+    prevBtn.classList.add('hidden');
+    nextBtn.classList.add('hidden');
+    counter.textContent = 'รายการใหม่';
+  } else {
+    prevBtn.classList.remove('hidden');
+    nextBtn.classList.remove('hidden');
+    prevBtn.disabled = idx <= 0;
+    nextBtn.disabled = idx >= records.length - 1;
+    counter.textContent = `รายการที่ ${idx + 1} / ${records.length}`;
+  }
+}
+
 function openManualEntryModal() {
   const todayStr = new Date().toISOString().split('T')[0];
   document.getElementById('modalTitle').textContent = '➕ เพิ่มรายการบัญชีใหม่';
   document.getElementById('editIndex').value = -1;
   document.getElementById('modalMissingAlert').classList.add('hidden');
 
+  populateModalSelectOptions('รายจ่าย', 'มีใบเสร็จ', 'รอตรวจ');
   document.getElementById('f_transDate').value = todayStr;
   document.getElementById('f_recDate').value = todayStr;
-  document.getElementById('f_type').value = 'รายจ่าย';
   document.getElementById('f_category').value = '';
   document.getElementById('f_vendor').value = '';
   document.getElementById('f_amount').value = '';
   document.getElementById('f_desc').value = '';
-  document.getElementById('f_evidence').value = 'มีใบเสร็จ';
-  document.getElementById('f_verified').value = 'รอตรวจ';
   document.getElementById('f_extra').value = '';
   document.getElementById('f_rawInput').value = '';
   currentModalImageBase64 = '';
   document.getElementById('modalImagePreviewBox').classList.add('hidden');
 
+  applyModalTheme('รายจ่าย');
+  updateModalNavControls(-1);
   renderModalCustomColumns({});
   document.getElementById('entryModal').classList.remove('hidden');
 }
 
 function openEditModal(idx, missingFields = [], isDuplicate = false) {
   const r = records[idx];
+  if (!r) return;
   document.getElementById('modalTitle').textContent = `✏️ แก้ไขรายการ REF-${String(idx + 1).padStart(3, '0')}`;
   document.getElementById('editIndex').value = idx;
 
@@ -1451,15 +2060,15 @@ function openEditModal(idx, missingFields = [], isDuplicate = false) {
     alertBox.classList.add('hidden');
   }
 
+  const defaultVer = r.verified || (r.type === 'รายรับ' ? 'ไม่ต้องมีเอกสาร' : 'รอตรวจ');
+  populateModalSelectOptions(r.type || 'รายจ่าย', r.evidenceStatus || 'ไม่มีบิล', defaultVer);
+
   document.getElementById('f_transDate').value = r.transactionDate || '';
   document.getElementById('f_recDate').value = r.recordedDate || '';
-  document.getElementById('f_type').value = r.type || 'รายจ่าย';
   document.getElementById('f_category').value = r.category || '';
   document.getElementById('f_vendor').value = r.vendorCustomer || '';
   document.getElementById('f_amount').value = r.amount || '';
   document.getElementById('f_desc').value = r.description || '';
-  document.getElementById('f_evidence').value = r.evidenceStatus || 'ไม่มีบิล';
-  document.getElementById('f_verified').value = r.verified || 'รอตรวจ';
   document.getElementById('f_extra').value = r.extraInfo || '';
   document.getElementById('f_rawInput').value = r.rawInput || '';
 
@@ -1471,6 +2080,8 @@ function openEditModal(idx, missingFields = [], isDuplicate = false) {
     document.getElementById('modalImagePreviewBox').classList.add('hidden');
   }
 
+  applyModalTheme(r.type || 'รายจ่าย');
+  updateModalNavControls(idx);
   renderModalCustomColumns(r.customData || {});
   document.getElementById('entryModal').classList.remove('hidden');
 }
@@ -1479,63 +2090,119 @@ function renderModalCustomColumns(customData) {
   const container = document.getElementById('modalCustomColumnsContainer');
   container.innerHTML = customColumns.map(col => `
     <div>
-      <label class="font-bold block mb-1 text-purple-800">คอลัมน์เสริม: ${col}</label>
-      <input type="text" data-custom-col="${col}" value="${customData[col] || ''}" class="w-full border border-purple-300 rounded-lg p-2">
+      <label class="font-bold block mb-1 text-purple-800">คอลัมน์เสริม: ${modalEsc(col)}</label>
+      <input type="text" data-custom-col="${modalEsc(col)}" value="${modalEsc(customData[col] || '')}" class="w-full border border-purple-300 rounded-lg p-2 bg-white">
     </div>
   `).join('');
 }
 
-function saveEntryFromModal(skipMissing) {
-  const idx = Number(document.getElementById('editIndex').value);
+function buildRecordFromModalForm(skipMissing, existingIdx) {
   const customData = {};
   document.querySelectorAll('[data-custom-col]').forEach(inp => {
     customData[inp.getAttribute('data-custom-col')] = inp.value;
   });
 
+  const resolvedType = getResolvedModalType();
+  const defaultCat = resolvedType === '-' ? 'บันทึกประจำวัน' : 'ทั่วไป';
+
   const recObj = {
     rawInput: document.getElementById('f_rawInput').value || (currentModalImageBase64 ? 'Slip_Attached' : 'Manual_Entry'),
     imageData: currentModalImageBase64,
     recordedDate: document.getElementById('f_recDate').value || new Date().toISOString().split('T')[0],
-    recordedBy: idx >= 0 ? records[idx].recordedBy : activeUser,
+    recordedBy: existingIdx >= 0 ? records[existingIdx].recordedBy : activeUser,
     transactionDate: document.getElementById('f_transDate').value,
-    type: document.getElementById('f_type').value,
-    category: document.getElementById('f_category').value || 'ทั่วไป',
-    vendorCustomer: document.getElementById('f_vendor').value,
-    description: document.getElementById('f_desc').value,
+    type: resolvedType,
+    category: document.getElementById('f_category').value.trim() || defaultCat,
+    vendorCustomer: document.getElementById('f_vendor').value.trim(),
+    description: document.getElementById('f_desc').value.trim(),
     amount: Number(document.getElementById('f_amount').value) || 0,
     evidenceStatus: document.getElementById('f_evidence').value,
     verified: skipMissing ? 'ตามเอกสารเพิ่ม' : document.getElementById('f_verified').value,
-    extraInfo: document.getElementById('f_extra').value,
+    extraInfo: document.getElementById('f_extra').value.trim(),
     skippedMissing: skipMissing,
     customData
   };
 
   calculateTaxColumns(recObj);
+  return recObj;
+}
 
+function navigateEditModal(delta) {
+  const idx = Number(document.getElementById('editIndex').value);
+  const nextIdx = idx + delta;
+  if (idx < 0 || nextIdx < 0 || nextIdx >= records.length) return;
+
+  const updated = buildRecordFromModalForm(Boolean(records[idx] && records[idx].skippedMissing), idx);
+  if (JSON.stringify(records[idx]) !== JSON.stringify(updated)) {
+    pushHistory();
+    records[idx] = updated;
+    registerTaxonomyFromRecord(updated);
+    if (typeof syncAIPrompt === 'function') syncAIPrompt();
+    saveState();
+    renderAll();
+  }
+  openEditModal(nextIdx);
+}
+
+function saveEntryDraft() {
+  const idx = Number(document.getElementById('editIndex').value);
+  const recObj = buildRecordFromModalForm(false, idx);
+
+  pushHistory();
+  let targetIdx = idx;
+  if (idx >= 0) {
+    records[idx] = recObj;
+  } else {
+    records.push(recObj);
+    targetIdx = records.length - 1;
+    document.getElementById('editIndex').value = targetIdx;
+    document.getElementById('modalTitle').textContent = `✏️ แก้ไขรายการ REF-${String(targetIdx + 1).padStart(3, '0')}`;
+  }
+
+  registerTaxonomyFromRecord(recObj);
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
+  saveState();
+  renderAll();
+  updateModalNavControls(targetIdx);
+  showToast('💾 บันทึกร่างรายการนี้ไว้เรียบร้อยแล้ว (แก้ไขต่อได้)');
+}
+
+function saveEntryFromModal(skipMissing) {
+  const idx = Number(document.getElementById('editIndex').value);
+  const recObj = buildRecordFromModalForm(skipMissing, idx);
+
+  pushHistory();
   if (idx >= 0) {
     records[idx] = recObj;
   } else {
     records.push(recObj);
   }
 
+  registerTaxonomyFromRecord(recObj);
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
   saveState();
   closeModal('entryModal');
   renderAll();
 
   if (pendingAIQueue.length > 0) {
     processNextAIItem();
+  } else {
+    showToast('💾 บันทึกรายการเรียบร้อยแล้ว');
   }
 }
 
 function deleteRecord(idx) {
   if (confirm(`ยืนยันการลบรายการ REF-${String(idx + 1).padStart(3, '0')} หรือไม่?`)) {
+    pushHistory();
     records.splice(idx, 1);
     saveState();
     renderAll();
+    showToast('🗑️ ลบรายการเรียบร้อย (กด Undo เพื่อกู้คืนได้)');
   }
 }
 
 function sortRecordsByDate() {
+  pushHistory();
   records.sort((a, b) => (a.transactionDate || '9999-12-31').localeCompare(b.transactionDate || '9999-12-31'));
   saveState();
   renderAll();
@@ -1547,6 +2214,7 @@ function addCustomColumnPrompt() {
   if (colName && colName.trim()) {
     const clean = colName.trim();
     if (!customColumns.includes(clean)) {
+      pushHistory();
       customColumns.push(clean);
       saveState();
       renderAll();
@@ -1571,6 +2239,285 @@ function switchTab(tabNum) {
     document.getElementById('tabBtn2').classList.add('tab-active');
     document.getElementById('tabBtn1').classList.remove('tab-active');
   }
+}
+
+// ==================== FULL-TEXT CELL READER CONTROLLER ====================
+function openCellFullTextModal(title, text, rowIdx) {
+  fullTextTargetRow = rowIdx;
+  document.getElementById('cellFullTextTitle').textContent = title || '📖 ข้อความเต็มในเซลล์';
+  document.getElementById('cellFullTextBody').textContent = text || '-';
+  const editBtn = document.getElementById('cellFullTextEditBtn');
+  if (editBtn) editBtn.classList.toggle('hidden', rowIdx < 0);
+  document.getElementById('cellFullTextModal').classList.remove('hidden');
+}
+
+async function copyFullTextModalContent() {
+  const text = document.getElementById('cellFullTextBody').textContent || '';
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('📋 คัดลอกข้อความเรียบร้อยแล้ว');
+  } catch (e) {
+    showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดค้างเพื่อคัดลอก');
+  }
+}
+
+function editFromFullTextModal() {
+  closeModal('cellFullTextModal');
+  if (fullTextTargetRow >= 0 && fullTextTargetRow < records.length) {
+    openEditModal(fullTextTargetRow);
+  }
+}
+
+// ==================== HEADER OPTIONS & CUSTOM COLUMN MANAGER ====================
+function getHeaderConfig(colKey, customColIdx) {
+  if (colKey === 'type') {
+    return { title: 'E: ประเภท', desc: 'เพิ่ม/ลดตัวเลือกประเภท (ซิงค์เข้าคำสั่ง AI Prompt อัตโนมัติ)', list: taxonomy.types, syncAI: true, minItems: 1 };
+  }
+  if (colKey === 'category') {
+    return { title: 'F: หมวดหมู่', desc: 'เพิ่ม/ลดตัวเลือกหมวดหมู่ (ซิงค์เข้าคำสั่ง AI Prompt อัตโนมัติ)', list: taxonomy.categories, syncAI: true, minItems: 0 };
+  }
+  if (colKey === 'vendorCustomer') {
+    return { title: 'G: คู่ค้า / ลูกค้า', desc: 'เพิ่ม/ลดรายชื่อคู่ค้าประจำสำหรับเลือกใกล้ช่องกรอก', list: taxonomy.vendors, syncAI: true, minItems: 0 };
+  }
+  if (colKey === 'evidenceStatus') {
+    return { title: 'J: ความสมบูรณ์ของบิล', desc: 'เพิ่ม/ลดตัวเลือกสถานะบิล', list: taxonomy.evidenceOptions, syncAI: false, minItems: 1 };
+  }
+  if (colKey === 'verified') {
+    return { title: 'M: สถานะตรวจทาน', desc: 'เพิ่ม/ลดตัวเลือกสถานะตรวจทาน', list: taxonomy.verifiedOptions, syncAI: false, minItems: 1 };
+  }
+  if (colKey === 'recordedBy') {
+    return { title: 'C: ผู้นำเข้าข้อมูล', desc: 'เพิ่ม/ลดรายชื่อผู้คีย์ข้อมูล', list: users, syncAI: false, minItems: 1 };
+  }
+  if (colKey === 'customData' && customColIdx >= 0) {
+    return { title: `คอลัมน์เสริม: ${customColumns[customColIdx] || ''}`, desc: 'จัดการคอลัมน์เสริม (สามารถเพิ่มคอลัมน์ใหม่หรือลบคอลัมน์เสริมนี้ได้)', list: null, syncAI: false, minItems: 0 };
+  }
+  return { title: `จัดการคอลัมน์`, desc: 'คอลัมน์นี้ไม่ได้ใช้รายการตัวเลือก แต่สามารถเพิ่มคอลัมน์เสริมใหม่ในตารางได้', list: null, syncAI: false, minItems: 0 };
+}
+
+function openHeaderManagerModal(colKey, customColIdx = -1) {
+  activeHeaderColKey = colKey;
+  activeHeaderCustomIdx = customColIdx;
+  const cfg = getHeaderConfig(colKey, customColIdx);
+
+  document.getElementById('headerManagerTitle').textContent = `⚙️ จัดการ: ${cfg.title}`;
+  document.getElementById('headerManagerDesc').textContent = cfg.desc;
+
+  const listSec = document.getElementById('headerManagerListSection');
+  const delColBtn = document.getElementById('deleteCurrentCustomColBtn');
+
+  if (delColBtn) {
+    delColBtn.classList.toggle('hidden', !(colKey === 'customData' && customColIdx >= 0));
+  }
+
+  if (cfg.list) {
+    listSec.classList.remove('hidden');
+    document.getElementById('headerNewOptionInput').value = '';
+    renderHeaderManagerList();
+  } else {
+    listSec.classList.add('hidden');
+  }
+
+  document.getElementById('headerManagerModal').classList.remove('hidden');
+}
+
+function renderHeaderManagerList() {
+  const cfg = getHeaderConfig(activeHeaderColKey, activeHeaderCustomIdx);
+  const container = document.getElementById('headerManagerList');
+  if (!cfg.list || !container) return;
+
+  if (cfg.list.length === 0) {
+    container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">ยังไม่มีรายการตัวเลือก</div>`;
+    return;
+  }
+
+  container.innerHTML = cfg.list.map((item, idx) => `
+    <div class="flex justify-between items-center bg-slate-100 px-3 py-2 rounded-lg text-sm">
+      <span class="font-semibold text-slate-800">${modalEsc(item)}</span>
+      ${cfg.list.length > cfg.minItems
+        ? `<button type="button" onclick="removeHeaderManagerOption(${idx})" class="text-xs text-red-600 hover:text-red-800 font-bold px-2 py-1 rounded bg-red-50">ลบ</button>`
+        : '<span class="text-[11px] text-slate-400">ค่าหลัก</span>'
+      }
+    </div>
+  `).join('');
+}
+
+function addHeaderManagerOption() {
+  const inp = document.getElementById('headerNewOptionInput');
+  const val = (inp.value || '').trim();
+  if (!val) return;
+  const cfg = getHeaderConfig(activeHeaderColKey, activeHeaderCustomIdx);
+  if (!cfg.list) return;
+
+  if (!cfg.list.includes(val)) {
+    pushHistory();
+    cfg.list.push(val);
+    saveState();
+    if (cfg.syncAI && typeof syncAIPrompt === 'function') syncAIPrompt();
+    if (activeHeaderColKey === 'recordedBy') renderUserDropdown();
+    renderHeaderManagerList();
+    renderAll();
+    showToast(`➕ เพิ่ม "${val}" เรียบร้อยแล้ว`);
+  }
+  inp.value = '';
+}
+
+function removeHeaderManagerOption(optIdx) {
+  const cfg = getHeaderConfig(activeHeaderColKey, activeHeaderCustomIdx);
+  if (!cfg.list || cfg.list.length <= cfg.minItems) return;
+  const removed = cfg.list[optIdx];
+  pushHistory();
+  cfg.list.splice(optIdx, 1);
+  saveState();
+  if (cfg.syncAI && typeof syncAIPrompt === 'function') syncAIPrompt();
+  if (activeHeaderColKey === 'recordedBy') {
+    if (!users.includes(activeUser)) activeUser = users[0];
+    renderUserDropdown();
+  }
+  renderHeaderManagerList();
+  renderAll();
+  showToast(`🗑️ ลบ "${removed}" ออกจากรายการแล้ว`);
+}
+
+function addCustomColumnFromHeaderModal() {
+  closeModal('headerManagerModal');
+  addCustomColumnPrompt();
+}
+
+function deleteCurrentCustomColumn() {
+  if (activeHeaderColKey !== 'customData' || activeHeaderCustomIdx < 0) return;
+  const colName = customColumns[activeHeaderCustomIdx];
+  if (!confirm(`ยืนยันการลบคอลัมน์เสริม "${colName}" ออกจากตารางหรือไม่?`)) return;
+
+  pushHistory();
+  customColumns.splice(activeHeaderCustomIdx, 1);
+  saveState();
+  closeModal('headerManagerModal');
+  renderAll();
+  showToast(`🗑️ ลบคอลัมน์เสริม "${colName}" เรียบร้อยแล้ว`);
+}
+
+// ==================== MULTI-CELL BATCH EDIT CONTROLLER ====================
+function openMultiEditModal() {
+  if (!multiSelectRows || multiSelectRows.size === 0) {
+    showToast('⚠️ กรุณาเลือกอย่างน้อย 1 เซลล์ก่อน');
+    return;
+  }
+
+  const colNamesMap = {
+    rawInput: 'A: หลักฐาน/ไฟล์อ้างอิง',
+    recordedDate: 'B: วันที่ลงบัญชี',
+    recordedBy: 'C: ผู้นำเข้า',
+    transactionDate: 'D: วันที่เกิดรายการ',
+    type: 'E: ประเภท',
+    category: 'F: หมวดหมู่',
+    vendorCustomer: 'G: คู่ค้า/ลูกค้า',
+    description: 'H: รายละเอียด',
+    amount: 'I: ยอดเงินสุทธิ',
+    evidenceStatus: 'J: สถานะบิล',
+    verified: 'M: ตรวจทาน',
+    extraInfo: 'N: ข้อมูลเสริม'
+  };
+  const displayCol = multiSelectCol === 'customData'
+    ? `คอลัมน์เสริม: ${customColumns[multiSelectCustomIdx] || ''}`
+    : (colNamesMap[multiSelectCol] || multiSelectCol);
+
+  document.getElementById('multiEditTitle').textContent = `☑️ แก้ไขพร้อมกัน ${multiSelectRows.size} เซลล์`;
+  document.getElementById('multiEditSubtext').textContent = `คอลัมน์ที่เลือก: ${displayCol} — ค่าที่ระบุใหม่จะถูกนำไปใช้กับทุกเซลล์ที่เลือกไว้`;
+
+  const wrap = document.getElementById('multiEditInputWrap');
+  wrap.innerHTML = '';
+
+  const firstIdx = Array.from(multiSelectRows)[0];
+  const sampleRec = records[firstIdx] || {};
+  let initialVal = '';
+  if (multiSelectCol === 'customData') {
+    const cName = customColumns[multiSelectCustomIdx] || '';
+    initialVal = (sampleRec.customData && sampleRec.customData[cName]) || '';
+  } else {
+    initialVal = sampleRec[multiSelectCol] ?? '';
+  }
+
+  if (multiSelectCol === 'type') {
+    const opts = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', '-'])];
+    wrap.innerHTML = `
+      <select id="multiEditField" onchange="document.getElementById('multiEditCustomType').classList.toggle('hidden', this.value !== '__NEW__')" class="w-full border rounded-xl p-2.5 bg-slate-50 font-semibold">
+        ${opts.map(t => `<option value="${modalEsc(t)}" ${t === initialVal ? 'selected' : ''}>${modalEsc(t === '-' ? '- (บันทึกประจำวัน)' : t)}</option>`).join('')}
+        <option value="__NEW__">+ เพิ่มประเภทใหม่...</option>
+      </select>
+      <input type="text" id="multiEditCustomType" placeholder="พิมพ์ชื่อประเภทใหม่..." class="hidden w-full border-2 border-blue-400 rounded-xl p-2.5">
+    `;
+  } else if (multiSelectCol === 'evidenceStatus') {
+    const opts = [...(taxonomy.evidenceOptions || ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'])];
+    wrap.innerHTML = `<select id="multiEditField" class="w-full border rounded-xl p-2.5 bg-slate-50">${opts.map(o => `<option value="${modalEsc(o)}" ${o === initialVal ? 'selected' : ''}>${modalEsc(o)}</option>`).join('')}</select>`;
+  } else if (multiSelectCol === 'verified') {
+    const opts = [...(taxonomy.verifiedOptions || ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม', 'ไม่ต้องมีเอกสาร'])];
+    wrap.innerHTML = `<select id="multiEditField" class="w-full border rounded-xl p-2.5 bg-slate-50">${opts.map(o => `<option value="${modalEsc(o)}" ${o === initialVal ? 'selected' : ''}>${modalEsc(o)}</option>`).join('')}</select>`;
+  } else if (multiSelectCol === 'recordedBy') {
+    wrap.innerHTML = `<select id="multiEditField" class="w-full border rounded-xl p-2.5 bg-slate-50">${users.map(u => `<option value="${modalEsc(u)}" ${u === initialVal ? 'selected' : ''}>${modalEsc(u)}</option>`).join('')}</select>`;
+  } else if (multiSelectCol === 'recordedDate' || multiSelectCol === 'transactionDate') {
+    wrap.innerHTML = `<input type="date" id="multiEditField" value="${modalEsc(initialVal)}" class="w-full border rounded-xl p-2.5 bg-slate-50">`;
+  } else if (multiSelectCol === 'amount') {
+    wrap.innerHTML = `<input type="number" step="0.01" id="multiEditField" value="${modalEsc(initialVal)}" class="w-full border rounded-xl p-2.5 font-bold text-right">`;
+  } else if (multiSelectCol === 'vendorCustomer' || multiSelectCol === 'category') {
+    const suggestions = multiSelectCol === 'vendorCustomer' ? getKnownVendors() : (taxonomy.categories || []);
+    wrap.innerHTML = `
+      <input type="text" id="multiEditField" value="${modalEsc(initialVal)}" autocomplete="off" placeholder="พิมพ์หรือเลือกจากรายการด้านล่าง" class="w-full border rounded-xl p-2.5">
+      <div class="border rounded-xl max-h-36 overflow-y-auto bg-slate-50 divide-y">
+        ${suggestions.map(s => `<div class="suggest-item" onclick="document.getElementById('multiEditField').value = this.dataset.val" data-val="${modalEsc(s)}">${modalEsc(s)}</div>`).join('')}
+      </div>
+    `;
+  } else {
+    wrap.innerHTML = `<input type="text" id="multiEditField" value="${modalEsc(initialVal)}" placeholder="กรอกค่าใหม่..." class="w-full border rounded-xl p-2.5">`;
+  }
+
+  document.getElementById('multiEditModal').classList.remove('hidden');
+}
+
+function applyMultiEdit() {
+  const fieldEl = document.getElementById('multiEditField');
+  if (!fieldEl) return;
+
+  let newVal = fieldEl.value;
+  if (multiSelectCol === 'type' && newVal === '__NEW__') {
+    const customEl = document.getElementById('multiEditCustomType');
+    newVal = (customEl && customEl.value.trim()) || '-';
+  }
+
+  pushHistory();
+  const count = multiSelectRows.size;
+
+  multiSelectRows.forEach(rowIdx => {
+    const rec = records[rowIdx];
+    if (!rec) return;
+
+    if (multiSelectCol === 'customData') {
+      const cName = customColumns[multiSelectCustomIdx] || '';
+      if (!rec.customData) rec.customData = {};
+      rec.customData[cName] = newVal;
+    } else if (multiSelectCol === 'amount') {
+      rec.amount = Number(newVal) || 0;
+    } else {
+      rec[multiSelectCol] = newVal;
+      if (multiSelectCol === 'type' && newVal === 'รายรับ' && (!rec.verified || rec.verified === 'รอตรวจ')) {
+        rec.verified = 'ไม่ต้องมีเอกสาร';
+      }
+    }
+
+    calculateTaxColumns(rec);
+    registerTaxonomyFromRecord(rec);
+  });
+
+  multiSelectMode = false;
+  multiSelectCol = '';
+  multiSelectCustomIdx = -1;
+  multiSelectRows.clear();
+
+  if (typeof updateMultiSelectUI === 'function') updateMultiSelectUI();
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
+  saveState();
+  closeModal('multiEditModal');
+  renderAll();
+  showToast(`✅ แก้ไขพร้อมกัน ${count} เซลล์เรียบร้อยแล้ว`);
 }
 
 // ==================== IMAGE COMPRESSION & VIEWER ====================
