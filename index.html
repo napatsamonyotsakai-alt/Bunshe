@@ -814,7 +814,17 @@ function evaluateRecordWarnings(rec, index) {
 
 <!-- [BLOCK:SCRIPT_RENDER_TABLES] -->
 <script>
-// ==================== RENDER TABLES & ALERTS ====================
+// ==================== RENDER TABLES, INLINE EDITING & ALERTS ====================
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function renderAll() {
   renderTable1();
   renderTable2();
@@ -822,64 +832,231 @@ function renderAll() {
   updateStorageMeter();
 }
 
+function startInlineEdit(el, idx, field, customColIndex = -1) {
+  if (!el || el.dataset.editing === '1') return;
+  const rec = records[idx];
+  if (!rec) return;
+
+  el.dataset.editing = '1';
+  const isSpan = el.tagName === 'SPAN';
+  if (isSpan) {
+    el.style.display = 'inline-block';
+    el.style.minWidth = '150px';
+  }
+
+  let input;
+  let colName = '';
+
+  if (field === 'type') {
+    input = document.createElement('select');
+    const opts = [
+      { value: 'รายจ่าย', label: 'รายจ่าย' },
+      { value: 'รายรับ', label: 'รายรับ' },
+      { value: '-', label: '- (บันทึกประจำวัน)' }
+    ];
+    opts.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.value;
+      opt.textContent = o.label;
+      if ((rec.type || 'รายจ่าย') === o.value) opt.selected = true;
+      input.appendChild(opt);
+    });
+  } else if (field === 'evidenceStatus') {
+    input = document.createElement('select');
+    const opts = ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'];
+    opts.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      if ((rec.evidenceStatus || 'ไม่มีบิล') === v) opt.selected = true;
+      input.appendChild(opt);
+    });
+  } else if (field === 'verified') {
+    input = document.createElement('select');
+    const opts = ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม'];
+    opts.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      if ((rec.verified || 'รอตรวจ') === v) opt.selected = true;
+      input.appendChild(opt);
+    });
+  } else if (field === 'recordedBy') {
+    input = document.createElement('select');
+    const list = [...users];
+    if (rec.recordedBy && !list.includes(rec.recordedBy)) list.push(rec.recordedBy);
+    list.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u;
+      opt.textContent = u;
+      if ((rec.recordedBy || '') === u) opt.selected = true;
+      input.appendChild(opt);
+    });
+  } else {
+    input = document.createElement('input');
+    if (field === 'recordedDate' || field === 'transactionDate') {
+      input.type = 'date';
+      input.value = rec[field] || '';
+    } else if (field === 'amount' || field === 'tab2_income' || field === 'tab2_expense') {
+      input.type = 'number';
+      input.step = '0.01';
+      if (field === 'tab2_income') {
+        input.value = rec.type === 'รายรับ' ? (rec.amount ?? 0) : '';
+      } else if (field === 'tab2_expense') {
+        input.value = rec.type === 'รายจ่าย' ? (rec.amount ?? 0) : '';
+      } else {
+        input.value = rec.amount ?? 0;
+      }
+    } else if (field === 'customData') {
+      input.type = 'text';
+      colName = typeof customColIndex === 'number' && customColIndex >= 0
+        ? customColumns[customColIndex]
+        : String(customColIndex || '');
+      input.value = (rec.customData && rec.customData[colName]) || '';
+    } else {
+      input.type = 'text';
+      input.value = rec[field] || '';
+    }
+  }
+
+  input.className = 'w-full min-w-[100px] px-2 py-1 text-xs border-2 border-blue-500 rounded bg-white text-slate-900 focus:outline-none';
+  el.innerHTML = '';
+  el.appendChild(input);
+
+  input.addEventListener('click', e => e.stopPropagation());
+  input.addEventListener('dblclick', e => e.stopPropagation());
+
+  input.focus();
+  if (input.tagName === 'INPUT' && input.type !== 'date') {
+    input.select();
+  }
+
+  let finished = false;
+  const commitEdit = () => {
+    if (finished) return;
+    finished = true;
+    const val = input.value;
+
+    if (field === 'customData') {
+      if (!rec.customData) rec.customData = {};
+      rec.customData[colName] = val;
+    } else if (field === 'amount') {
+      rec.amount = Number(val) || 0;
+    } else if (field === 'tab2_income') {
+      const num = Number(val) || 0;
+      rec.amount = num;
+      if (num > 0 || val.trim() !== '') rec.type = 'รายรับ';
+    } else if (field === 'tab2_expense') {
+      const num = Number(val) || 0;
+      rec.amount = num;
+      if (num > 0 || val.trim() !== '') rec.type = 'รายจ่าย';
+    } else {
+      rec[field] = val;
+    }
+
+    calculateTaxColumns(rec);
+    saveState();
+    renderAll();
+    showToast('💾 บันทึกการแก้ไขแล้ว');
+  };
+
+  const cancelEdit = () => {
+    if (finished) return;
+    finished = true;
+    renderAll();
+  };
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitEdit();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      cancelEdit();
+    }
+  });
+
+  input.addEventListener('blur', commitEdit);
+  if (input.tagName === 'SELECT') {
+    input.addEventListener('change', commitEdit);
+  }
+}
+
 function renderTable1() {
   const tbody = document.getElementById('tableBody1');
   const customHeader = document.getElementById('customColsHeaderContainer');
 
-  if (customColumns.length > 0) {
-    customHeader.classList.remove('hidden');
-    customHeader.outerHTML = customColumns.map(c => `<th class="p-2.5 border-r border-slate-700 whitespace-nowrap bg-purple-900">${c}</th>`).join('') + `<th id="customColsHeaderContainer" class="hidden"></th>`;
+  document.querySelectorAll('#viewTab1 thead th.custom-col-th').forEach(el => el.remove());
+  if (customColumns.length > 0 && customHeader) {
+    const thHtml = customColumns.map(c =>
+      `<th class="custom-col-th p-2.5 border-r border-slate-700 whitespace-nowrap bg-purple-900">${escapeHtml(c)}</th>`
+    ).join('');
+    customHeader.insertAdjacentHTML('beforebegin', thHtml);
   }
 
   if (records.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="16" class="p-8 text-center text-slate-400">ยังไม่มีรายการบัญชี กด "ก๊อปคำสั่งไปถาม AI" หรือ "เพิ่มรายการเอง" ด้านบนได้เลย</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${16 + customColumns.length}" class="p-8 text-center text-slate-400">ยังไม่มีรายการบัญชี กด "ก๊อปคำสั่งไปถาม AI" หรือ "เพิ่มรายการเอง" ด้านบนได้เลย</td></tr>`;
     return;
   }
 
   tbody.innerHTML = records.map((r, idx) => {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
-    const delayDays = getBusinessDaysDiff(r.transactionDate, r.recordedDate);
-    const isLate = delayDays > 3;
+    const isMemo = r.type === '-';
+    const delayDays = isMemo ? 0 : getBusinessDaysDiff(r.transactionDate, r.recordedDate);
+    const isLate = !isMemo && delayDays > 3;
     const isNoBill = r.type === 'รายจ่าย' && r.evidenceStatus === 'ไม่มีบิล';
-    const isMissing = !r.transactionDate || !r.vendorCustomer || !r.description;
+    const isMissing = isMemo
+      ? (!r.transactionDate || !r.description)
+      : (!r.transactionDate || !r.vendorCustomer || !r.description);
 
-    const rowBg = isLate || isNoBill ? 'bg-red-50/60' : (isMissing ? 'bg-amber-50/60' : 'hover:bg-slate-50');
-    const customCells = customColumns.map(c => `<td class="p-2 border-r text-xs">${(r.customData && r.customData[c]) || '-'}</td>`).join('');
+    const rowBg = isLate || isNoBill
+      ? 'bg-red-50/60'
+      : (isMissing ? 'bg-amber-50/60' : (isMemo ? 'bg-slate-50/70 hover:bg-slate-100/80' : 'hover:bg-slate-50'));
+
+    const typeBadgeClass = r.type === 'รายรับ'
+      ? 'bg-emerald-100 text-emerald-800'
+      : (isMemo ? 'bg-slate-200 text-slate-700' : 'bg-rose-100 text-rose-800');
+
+    const customCells = customColumns.map((c, cIdx) => {
+      const val = (r.customData && r.customData[c]) || '-';
+      return `<td class="p-2 border-r text-xs editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'customData', ${cIdx})">${escapeHtml(val)}</td>`;
+    }).join('');
 
     return `
       <tr class="${rowBg} transition">
         <td class="p-2 border-r font-mono font-bold text-xs text-slate-700 whitespace-nowrap">${refCode}</td>
-        <td class="p-2 border-r whitespace-nowrap">
+        <td class="p-2 border-r whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขข้อความอ้างอิง" ondblclick="if(!event.target.closest('button')) startInlineEdit(this, ${idx}, 'rawInput')">
           ${r.imageData
             ? `<button onclick="viewSlipImage(${idx})" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1">🖼️ ดูสลิป (${refCode})</button>`
-            : `<span class="text-xs text-slate-400">${r.rawInput || 'ไม่มีรูป'}</span>`
+            : `<span class="text-xs text-slate-400">${escapeHtml(r.rawInput) || 'ไม่มีรูป'}</span>`
           }
         </td>
-        <td class="p-2 border-r text-xs whitespace-nowrap ${isLate ? 'text-red-700 font-bold' : ''}">
-          ${r.recordedDate || '-'} ${isLate ? `(ช้า ${delayDays} วัน!)` : ''}
+        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${isLate ? 'text-red-700 font-bold' : ''}" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'recordedDate')">
+          ${escapeHtml(r.recordedDate) || '-'} ${isLate ? `(ช้า ${delayDays} วัน!)` : ''}
         </td>
-        <td class="p-2 border-r text-xs whitespace-nowrap font-semibold text-slate-600">${r.recordedBy || '-'}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap font-bold">${r.transactionDate || '<span class="text-red-500">ขาดวันที่!</span>'}</td>
-        <td class="p-2 border-r whitespace-nowrap">
-          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.type === 'รายรับ' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
-            ${r.type}
+        <td class="p-2 border-r text-xs whitespace-nowrap font-semibold text-slate-600 editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'recordedBy')">${escapeHtml(r.recordedBy) || '-'}</td>
+        <td class="p-2 border-r text-xs whitespace-nowrap font-bold editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'transactionDate')">${escapeHtml(r.transactionDate) || '<span class="text-red-500">ขาดวันที่!</span>'}</td>
+        <td class="p-2 border-r whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'type')">
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${typeBadgeClass}">
+            ${escapeHtml(r.type)}
           </span>
         </td>
-        <td class="p-2 border-r text-xs whitespace-nowrap">${r.category || '-'}</td>
-        <td class="p-2 border-r text-xs font-semibold">${r.vendorCustomer || '<span class="text-red-500">ขาดคู่ค้า!</span>'}</td>
-        <td class="p-2 border-r text-xs max-w-xs truncate" title="${r.description}">${r.description || '-'}</td>
-        <td class="p-2 border-r text-right font-bold whitespace-nowrap">${Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap">
-          <span class="px-2 py-0.5 rounded text-xs font-semibold ${isNoBill ? 'bg-red-200 text-red-900' : 'bg-slate-200 text-slate-800'}">
-            ${r.evidenceStatus}
-          </span>
+        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'category')">${escapeHtml(r.category) || '-'}</td>
+        <td class="p-2 border-r text-xs font-semibold editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isMemo ? '<span class="text-slate-400">-</span>' : '<span class="text-red-500">ขาดคู่ค้า!</span>')}</td>
+        <td class="p-2 border-r text-xs max-w-xs truncate editable-cell" title="${escapeHtml(r.description)} (ดับเบิลคลิกเพื่อแก้ไข)" ondblclick="startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</td>
+        <td class="p-2 border-r text-right font-bold whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'amount')">${isMemo && Number(r.amount) === 0 ? '<span class="text-slate-400">-</span>' : Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'evidenceStatus')">
+          ${isMemo
+            ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-200 text-slate-600">-</span>'
+            : `<span class="px-2 py-0.5 rounded text-xs font-semibold ${isNoBill ? 'bg-red-200 text-red-900' : 'bg-slate-200 text-slate-800'}">${escapeHtml(r.evidenceStatus)}</span>`
+          }
         </td>
-        <td class="p-2 border-r text-right font-bold text-blue-700 bg-blue-50/40 whitespace-nowrap">${Number(r.taxDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-right font-bold text-rose-700 bg-rose-50/40 whitespace-nowrap">${Number(r.nonDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap">
-          <span class="px-2 py-0.5 rounded text-xs ${r.verified === 'ครบถ้วน' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.verified}</span>
+        <td class="p-2 border-r text-right font-bold text-blue-700 bg-blue-50/40 whitespace-nowrap" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${isMemo ? '<span class="text-slate-400">-</span>' : Number(r.taxDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-right font-bold text-rose-700 bg-rose-50/40 whitespace-nowrap" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${isMemo ? '<span class="text-slate-400">-</span>' : Number(r.nonDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไข" ondblclick="startInlineEdit(this, ${idx}, 'verified')">
+          <span class="px-2 py-0.5 rounded text-xs ${r.verified === 'ครบถ้วน' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(r.verified)}</span>
         </td>
-        <td class="p-2 border-r text-xs text-slate-600 max-w-xs truncate" title="${r.extraInfo}">${r.extraInfo || '-'}</td>
+        <td class="p-2 border-r text-xs text-slate-600 max-w-xs truncate editable-cell" title="${escapeHtml(r.extraInfo)} (ดับเบิลคลิกเพื่อแก้ไข)" ondblclick="startInlineEdit(this, ${idx}, 'extraInfo')">${escapeHtml(r.extraInfo) || '-'}</td>
         ${customCells}
         <td class="p-2 text-center whitespace-nowrap space-x-1">
           <button onclick="openEditModal(${idx})" class="bg-slate-200 hover:bg-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold">✏️ แก้ไข</button>
@@ -906,6 +1083,7 @@ function renderTable2() {
 
   tbody.innerHTML = records.map((r, idx) => {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
+    const isMemo = r.type === '-';
     const inc = r.type === 'รายรับ' ? Number(r.amount) : 0;
     const exp = r.type === 'รายจ่าย' ? Number(r.taxDeductible) : 0; // Only deductible expenses per Revenue Dept rules
     totalIn += inc;
@@ -913,19 +1091,26 @@ function renderTable2() {
     runningBalance += (inc - exp);
 
     const isUnclaimedExpense = r.type === 'รายจ่าย' && exp === 0 && r.amount > 0;
-    const noteText = `[${refCode}] ${r.evidenceStatus}${r.extraInfo ? ' | ' + r.extraInfo : ''}`;
+    const noteText = isMemo
+      ? `[${refCode}] [บันทึกประจำวัน]${r.extraInfo ? ' | ' + r.extraInfo : ''}`
+      : `[${refCode}] ${r.evidenceStatus}${r.extraInfo ? ' | ' + r.extraInfo : ''}`;
+
+    const rowClass = isMemo
+      ? 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+      : (isUnclaimedExpense ? 'bg-slate-100 text-slate-400' : 'hover:bg-slate-50');
 
     return `
-      <tr class="${isUnclaimedExpense ? 'bg-slate-100 text-slate-400' : 'hover:bg-slate-50'}">
-        <td class="p-2.5 border-r text-xs font-semibold whitespace-nowrap">${r.transactionDate || 'ไม่ระบุวันที่'}</td>
-        <td class="p-2.5 border-r text-xs">
-          <strong>${r.vendorCustomer || 'ไม่ระบุคู่ค้า'}</strong> — ${r.description || '-'}
+      <tr class="${rowClass}">
+        <td class="p-2.5 border-r text-xs font-semibold whitespace-nowrap editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขวันที่" ondblclick="startInlineEdit(this, ${idx}, 'transactionDate')">${escapeHtml(r.transactionDate) || 'ไม่ระบุวันที่'}</td>
+        <td class="p-2.5 border-r text-xs" ondblclick="if(event.target === this) startInlineEdit(this.querySelector('[data-desc-span]'), ${idx}, 'description')">
+          <span class="editable-cell font-bold px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขคู่ค้า" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isMemo ? '-' : 'ไม่ระบุคู่ค้า')}</span> — <span data-desc-span="1" class="editable-cell px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขรายละเอียด" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</span>
+          ${isMemo ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px] font-semibold">[บันทึกประจำวัน]</span>' : ''}
           ${isUnclaimedExpense ? '<span class="ml-1 text-red-500 font-bold">(ไม่มีบิล: ไม่นำมาหักรายจ่ายทางภาษี)</span>' : ''}
         </td>
-        <td class="p-2.5 border-r text-right font-bold text-emerald-700">${inc > 0 ? inc.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
-        <td class="p-2.5 border-r text-right font-bold text-blue-700">${exp > 0 ? exp.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
-        <td class="p-2.5 border-r text-xs">${noteText}</td>
-        <td class="p-2.5 text-right text-xs font-mono font-bold">${runningBalance.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2.5 border-r text-right font-bold text-emerald-700 editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายรับ" ondblclick="startInlineEdit(this, ${idx}, 'tab2_income')">${inc > 0 ? inc.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
+        <td class="p-2.5 border-r text-right font-bold text-blue-700 editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายจ่าย" ondblclick="startInlineEdit(this, ${idx}, 'tab2_expense')">${exp > 0 ? exp.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
+        <td class="p-2.5 border-r text-xs editable-cell" title="ดับเบิลคลิกเพื่อแก้ไขข้อมูลเสริม (หมายเหตุ)" ondblclick="startInlineEdit(this, ${idx}, 'extraInfo')">${escapeHtml(noteText)}</td>
+        <td class="p-2.5 text-right text-xs font-mono font-bold">${isMemo ? '<span class="text-slate-400">-</span>' : runningBalance.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
       </tr>
     `;
   }).join('');
