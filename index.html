@@ -69,6 +69,9 @@
   .row-type-stock-count {
     background-color: rgba(245, 158, 11, 0.13);
   }
+  .row-type-transfer {
+    background-color: #ffffff;
+  }
   .row-type-other {
     background-color: rgba(100, 116, 139, 0.12);
   }
@@ -108,6 +111,13 @@
   }
   tr.row-type-stock-count td.cell-selected {
     outline: 2.5px solid #d97706;
+    outline-offset: -2px;
+  }
+  tr.row-type-transfer.row-selected > td {
+    box-shadow: inset 0 0 0 9999px rgba(148, 163, 184, 0.18);
+  }
+  tr.row-type-transfer td.cell-selected {
+    outline: 2.5px solid #334155;
     outline-offset: -2px;
   }
   tr.row-type-other.row-selected > td {
@@ -645,7 +655,7 @@ const STORAGE_KEY_CUSTOM_COLS = 'ai_tax_acc_custom_cols_v1';
 const STORAGE_KEY_TAXONOMY = 'ai_tax_acc_taxonomy_v1';
 
 const DEFAULT_TAXONOMY = {
-  types: ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-'],
+  types: ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', 'โอนระหว่างบัญชี', '-'],
   categories: ['ขายสินค้า', 'ต้นทุนสินค้า', 'ค่าขนส่ง', 'ค่าโฆษณา', 'ค่าน้ำไฟ', 'บันทึกประจำวัน', 'อื่นๆ'],
   evidenceOptions: ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'],
   verifiedOptions: ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม', 'ไม่ต้องมีเอกสาร'],
@@ -669,7 +679,8 @@ let taxonomy = {
   evidenceOptions: Array.isArray(storedTax.evidenceOptions) && storedTax.evidenceOptions.length ? storedTax.evidenceOptions : [...DEFAULT_TAXONOMY.evidenceOptions],
   verifiedOptions: Array.isArray(storedTax.verifiedOptions) && storedTax.verifiedOptions.length ? storedTax.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
   vendors: Array.isArray(storedTax.vendors) ? storedTax.vendors : [],
-  stockTypesMigrated: Boolean(storedTax.stockTypesMigrated)
+  stockTypesMigrated: Boolean(storedTax.stockTypesMigrated),
+  transferTypeMigrated: Boolean(storedTax.transferTypeMigrated)
 };
 
 if (!taxonomy.stockTypesMigrated) {
@@ -679,6 +690,18 @@ if (!taxonomy.stockTypesMigrated) {
     }
   });
   taxonomy.stockTypesMigrated = true;
+}
+
+if (!taxonomy.transferTypeMigrated) {
+  if (!taxonomy.types.includes('โอนระหว่างบัญชี')) {
+    const dashIdx = taxonomy.types.indexOf('-');
+    if (dashIdx >= 0) {
+      taxonomy.types.splice(dashIdx, 0, 'โอนระหว่างบัญชี');
+    } else {
+      taxonomy.types.push('โอนระหว่างบัญชี');
+    }
+  }
+  taxonomy.transferTypeMigrated = true;
 }
 
 let pendingAIQueue = [];
@@ -713,7 +736,8 @@ function restoreSnapshot(snapStr) {
       evidenceOptions: Array.isArray(parsed.taxonomy.evidenceOptions) && parsed.taxonomy.evidenceOptions.length ? parsed.taxonomy.evidenceOptions : [...DEFAULT_TAXONOMY.evidenceOptions],
       verifiedOptions: Array.isArray(parsed.taxonomy.verifiedOptions) && parsed.taxonomy.verifiedOptions.length ? parsed.taxonomy.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
       vendors: Array.isArray(parsed.taxonomy.vendors) ? parsed.taxonomy.vendors : [],
-      stockTypesMigrated: true
+      stockTypesMigrated: true,
+      transferTypeMigrated: true
     };
   }
 }
@@ -1052,10 +1076,11 @@ function clearInput(elementId) {
 }
 
 function buildAIPromptText() {
-  const typesList = (taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-']).map(t => {
+  const typesList = (taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', 'โอนระหว่างบัญชี', '-']).map(t => {
     if (t === '-') return '- (ใช้ - กรณีบันทึกประจำวันเฉยๆ ไม่มีรายรับรายจ่าย)';
     if (t === 'รับสินค้าเข้า') return 'รับสินค้าเข้า (ซื้อ/รับสต๊อกสินค้าเข้าเพื่อคำนวณต้นทุน)';
     if (t === 'ตรวจนับสต๊อก') return 'ตรวจนับสต๊อก (ยอดมูลค่าสต๊อกคงเหลือ ณ วันตรวจนับ)';
+    if (t === 'โอนระหว่างบัญชี') return 'โอนระหว่างบัญชี (ย้ายเงินระหว่างบัญชีตนเอง ไม่ใช่รายรับหรือรายจ่ายทางภาษี)';
     return t;
   }).join(' หรือ ');
   const categoriesList = (taxonomy.categories || ['ขายสินค้า', 'ต้นทุนสินค้า', 'ค่าขนส่ง', 'ค่าโฆษณา', 'ค่าน้ำไฟ', 'บันทึกประจำวัน', 'อื่นๆ']).join('/');
@@ -1151,7 +1176,8 @@ function processNextAIItem() {
   const isExpense = resolvedType === 'รายจ่าย';
   const isStockIn = resolvedType === 'รับสินค้าเข้า';
   const isStockCount = resolvedType === 'ตรวจนับสต๊อก';
-  const isMemoOrOther = !isIncome && !isExpense && !isStockIn && !isStockCount;
+  const isTransfer = resolvedType === 'โอนระหว่างบัญชี';
+  const isMemoOrOther = !isIncome && !isExpense && !isStockIn && !isStockCount && !isTransfer;
 
   // Check duplicates (same date + amount + vendor)
   const isDuplicate = records.some(r =>
@@ -1182,7 +1208,7 @@ function processNextAIItem() {
   if (isIncome || isExpense || isStockIn) {
     if (!item.vendor_customer && !missing.includes('vendor_customer')) missing.push('vendor_customer');
     if ((item.amount === undefined || item.amount === null || item.amount === '') && !missing.includes('amount')) missing.push('amount');
-  } else if (isStockCount) {
+  } else if (isStockCount || isTransfer) {
     if ((item.amount === undefined || item.amount === null || item.amount === '') && !missing.includes('amount')) missing.push('amount');
   }
 
@@ -1196,6 +1222,10 @@ function processNextAIItem() {
     defaultVerified = 'ตามเอกสารเพิ่ม';
   }
 
+  const defaultCat = isTransfer
+    ? 'โอนระหว่างบัญชี'
+    : ((isStockIn || isStockCount) ? 'ต้นทุนสินค้า' : (isMemoOrOther ? 'บันทึกประจำวัน' : 'ทั่วไป'));
+
   const newRecord = {
     rawInput: 'AI_Import_' + todayStr,
     imageData: '',
@@ -1203,7 +1233,7 @@ function processNextAIItem() {
     recordedBy: activeUser,
     transactionDate: item.transaction_date || '',
     type: resolvedType,
-    category: item.category || (isStockIn || isStockCount ? 'ต้นทุนสินค้า' : (isMemoOrOther ? 'บันทึกประจำวัน' : 'ทั่วไป')),
+    category: item.category || defaultCat,
     vendorCustomer: item.vendor_customer || '',
     description: descText,
     amount: Number(item.amount) || 0,
@@ -1284,6 +1314,15 @@ function evaluateRecordWarnings(rec, index) {
         text: `[${refCode}] รายการรับสินค้าเข้ายังไม่ครบถ้วน (ขาดวันที่ / รายละเอียด) — กดเพื่อเติมข้อมูล`
       });
     }
+  } else if (rec.type === 'โอนระหว่างบัญชี') {
+    if (!rec.transactionDate || !rec.description) {
+      warnings.push({
+        level: 'warning',
+        ref: refCode,
+        index,
+        text: `[${refCode}] รายการโอนระหว่างบัญชียังไม่ครบถ้วน (ขาดวันที่ / รายละเอียด) — กดเพื่อเติมข้อมูล`
+      });
+    }
   } else if (!isIncomeOrExpense) {
     // Daily memo / other type row: only check date & description, skip vendor/3-day/receipt tax penalties
     if (!rec.transactionDate || !rec.description) {
@@ -1360,18 +1399,21 @@ function escapeHtml(str) {
 
 function getRowThemeMeta(typeVal) {
   if (typeVal === 'รายรับ') {
-    return { rowClass: 'row-type-income', badgeClass: 'bg-emerald-100 text-emerald-800', isIncome: true, isExpense: false, isStockIn: false, isStockCount: false, isOther: false };
+    return { rowClass: 'row-type-income', badgeClass: 'bg-emerald-100 text-emerald-800', amountClass: 'text-emerald-700', isIncome: true, isExpense: false, isStockIn: false, isStockCount: false, isTransfer: false, isOther: false };
   }
   if (typeVal === 'รายจ่าย') {
-    return { rowClass: 'row-type-expense', badgeClass: 'bg-rose-100 text-rose-800', isIncome: false, isExpense: true, isStockIn: false, isStockCount: false, isOther: false };
+    return { rowClass: 'row-type-expense', badgeClass: 'bg-rose-100 text-rose-800', amountClass: 'text-rose-700', isIncome: false, isExpense: true, isStockIn: false, isStockCount: false, isTransfer: false, isOther: false };
   }
   if (typeVal === 'รับสินค้าเข้า') {
-    return { rowClass: 'row-type-stock-in', badgeClass: 'bg-sky-100 text-sky-800', isIncome: false, isExpense: false, isStockIn: true, isStockCount: false, isOther: false };
+    return { rowClass: 'row-type-stock-in', badgeClass: 'bg-sky-100 text-sky-800', amountClass: 'text-sky-700', isIncome: false, isExpense: false, isStockIn: true, isStockCount: false, isTransfer: false, isOther: false };
   }
   if (typeVal === 'ตรวจนับสต๊อก') {
-    return { rowClass: 'row-type-stock-count', badgeClass: 'bg-amber-100 text-amber-800', isIncome: false, isExpense: false, isStockIn: false, isStockCount: true, isOther: false };
+    return { rowClass: 'row-type-stock-count', badgeClass: 'bg-amber-100 text-amber-800', amountClass: 'text-amber-700', isIncome: false, isExpense: false, isStockIn: false, isStockCount: true, isTransfer: false, isOther: false };
   }
-  return { rowClass: 'row-type-other', badgeClass: 'bg-slate-200 text-slate-700', isIncome: false, isExpense: false, isStockIn: false, isStockCount: false, isOther: true };
+  if (typeVal === 'โอนระหว่างบัญชี') {
+    return { rowClass: 'row-type-transfer', badgeClass: 'bg-white text-slate-800 border border-slate-300', amountClass: 'text-slate-900', isIncome: false, isExpense: false, isStockIn: false, isStockCount: false, isTransfer: true, isOther: false };
+  }
+  return { rowClass: 'row-type-other', badgeClass: 'bg-slate-200 text-slate-700', amountClass: 'text-slate-600', isIncome: false, isExpense: false, isStockIn: false, isStockCount: false, isTransfer: false, isOther: true };
 }
 
 function removeInlineSuggestPopover() {
@@ -1557,7 +1599,7 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
 
   if (field === 'type') {
     input = document.createElement('select');
-    const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-'])];
+    const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', 'โอนระหว่างบัญชี', '-'])];
     if (rec.type && !typeList.includes(rec.type)) typeList.push(rec.type);
     typeList.forEach(t => {
       const opt = document.createElement('option');
@@ -1862,7 +1904,7 @@ function renderTable1() {
         <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'category')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'category', -1, 'F: หมวดหมู่')" ondblclick="startInlineEdit(this, ${idx}, 'category')">${escapeHtml(r.category) || '-'}</td>
         <td class="p-2 border-r text-xs font-semibold max-w-[180px] truncate editable-cell ${getCellStateClasses(idx, 'vendorCustomer')}" title="${escapeHtml(r.vendorCustomer)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'vendorCustomer', -1, 'G: คู่ค้า/ลูกค้า')" ondblclick="startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (!isCashFlow ? '<span class="text-slate-400">-</span>' : '<span class="text-red-500">ขาดคู่ค้า!</span>')}</td>
         <td class="p-2 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'description')}" title="${escapeHtml(r.description)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'description', -1, 'H: รายละเอียด')" ondblclick="startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</td>
-        <td class="p-2 border-r text-right font-bold whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'amount', -1, 'I: ยอดเงินสุทธิ')" ondblclick="startInlineEdit(this, ${idx}, 'amount')">${theme.isOther && Number(r.amount) === 0 ? '<span class="text-slate-400">-</span>' : Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+        <td class="p-2 border-r text-right font-bold whitespace-nowrap editable-cell ${theme.amountClass} ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'amount', -1, 'I: ยอดเงินสุทธิ')" ondblclick="startInlineEdit(this, ${idx}, 'amount')">${theme.isOther && Number(r.amount) === 0 ? '<span class="text-slate-400">-</span>' : Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
         <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'evidenceStatus')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'evidenceStatus', -1, 'J: สถานะบิล')" ondblclick="startInlineEdit(this, ${idx}, 'evidenceStatus')">
           ${!showEvidenceCol
             ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-200 text-slate-600">-</span>'
@@ -1915,17 +1957,18 @@ function renderTable2() {
       : `[${refCode}] ${r.evidenceStatus}`;
 
     const rowSelectedClass = !multiSelectMode && selectedRowIdx === idx ? 'row-selected' : '';
+    const showNonCashAmt = theme.isStockIn || theme.isStockCount || theme.isTransfer || Number(r.amount) > 0;
 
     return `
       <tr data-row="${idx}" class="${theme.rowClass} ${rowSelectedClass} transition">
         <td class="p-2.5 border-r text-xs font-semibold whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'transactionDate')}" title="ดับเบิลคลิกเพื่อแก้ไขวันที่" onclick="handleCellTap(this, ${idx}, 'transactionDate', -1, '1. วัน เดือน ปี')" ondblclick="startInlineEdit(this, ${idx}, 'transactionDate')">${escapeHtml(r.transactionDate) || 'ไม่ระบุวันที่'}</td>
         <td class="p-2.5 border-r text-xs ${getCellStateClasses(idx, 'description')}" onclick="handleCellTap(this, ${idx}, 'description', -1, '2. รายการ')" ondblclick="if(event.target === this) startInlineEdit(this.querySelector('[data-desc-span]'), ${idx}, 'description')">
           <span class="editable-cell font-bold px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขคู่ค้า" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (isNonCash ? '-' : 'ไม่ระบุคู่ค้า')}</span> — <span data-desc-span="1" class="editable-cell px-1 rounded" title="ดับเบิลคลิกเพื่อแก้ไขรายละเอียด" ondblclick="event.stopPropagation(); startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</span>
-          ${isNonCash ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[11px] font-semibold ${theme.badgeClass}">[${escapeHtml(otherTag)}]${theme.isStockIn || theme.isStockCount ? ' ' + Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' ฿' : ''}</span>` : ''}
+          ${isNonCash ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[11px] font-semibold ${theme.badgeClass}">[${escapeHtml(otherTag)}]${showNonCashAmt ? ` <span class="font-bold ${theme.amountClass}">${Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})} ฿</span>` : ''}</span>` : ''}
           ${isUnclaimedExpense ? '<span class="ml-1 text-red-500 font-bold">(ไม่มีบิล: ไม่นำมาหักรายจ่ายทางภาษี)</span>' : ''}
         </td>
         <td class="p-2.5 border-r text-right font-bold text-emerald-700 editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายรับ" onclick="handleCellTap(this, ${idx}, 'amount', -1, '3. รายรับ')" ondblclick="startInlineEdit(this, ${idx}, 'tab2_income')">${inc > 0 ? inc.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
-        <td class="p-2.5 border-r text-right font-bold text-blue-700 editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายจ่าย" onclick="handleCellTap(this, ${idx}, 'amount', -1, '4. รายจ่าย')" ondblclick="startInlineEdit(this, ${idx}, 'tab2_expense')">${exp > 0 ? exp.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
+        <td class="p-2.5 border-r text-right font-bold text-rose-700 editable-cell ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไขยอดรายจ่าย" onclick="handleCellTap(this, ${idx}, 'amount', -1, '4. รายจ่าย')" ondblclick="startInlineEdit(this, ${idx}, 'tab2_expense')">${exp > 0 ? exp.toLocaleString('th-TH', {minimumFractionDigits: 2}) : '-'}</td>
         <td class="p-2.5 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'evidenceStatus')}" title="${escapeHtml(noteText)} (ดับเบิลคลิกเพื่อแก้ไขสถานะบิล)" onclick="handleCellTap(this, ${idx}, 'evidenceStatus', -1, '5. หมายเหตุ')" ondblclick="startInlineEdit(this, ${idx}, 'evidenceStatus')">${escapeHtml(noteText)}</td>
         <td class="p-2.5 text-right text-xs font-mono font-bold ${getCellStateClasses(idx, 'runningBalance')}" onclick="handleCellTap(this, ${idx}, 'runningBalance', -1, '6. สรุปสะสม')">${isNonCash ? '<span class="text-slate-400">-</span>' : runningBalance.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
       </tr>
@@ -1936,7 +1979,7 @@ function renderTable2() {
     <tr>
       <td colspan="2" class="p-3 text-right">รวมยอดเงินสดรับ - จ่ายสุทธิ (สำหรับกรอกแบบ ภ.ง.ด.90 / 94):</td>
       <td class="p-3 text-right text-emerald-700 text-base">${totalIn.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-      <td class="p-3 text-right text-blue-700 text-base">${totalOut.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+      <td class="p-3 text-right text-rose-700 text-base">${totalOut.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
       <td colspan="2" class="p-3 text-right text-slate-900 text-base">กำไรสุทธิ: ${(totalIn - totalOut).toLocaleString('th-TH', {minimumFractionDigits: 2})} ฿</td>
     </tr>
   `;
@@ -2030,7 +2073,7 @@ function modalEsc(str) {
 // ==================== MODAL SELECTS, THEME & COMBOBOXES ====================
 function populateModalSelectOptions(selectedType, selectedEv, selectedVer) {
   const typeSel = document.getElementById('f_type');
-  const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-'])];
+  const typeList = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', 'โอนระหว่างบัญชี', '-'])];
   if (selectedType && !typeList.includes(selectedType)) typeList.push(selectedType);
   typeSel.innerHTML = typeList.map(t => {
     const label = t === '-' ? '- (ไม่เติม / บันทึกประจำวันสำหรับสืบย้อนหลัง)' : t;
@@ -2065,23 +2108,39 @@ function getResolvedModalType() {
 function applyModalTheme(typeVal) {
   const card = document.getElementById('entryModalCard');
   const header = document.getElementById('entryModalHeader');
+  const amtEl = document.getElementById('f_amount');
   if (!card || !header) return;
+
+  let amountColorClass = 'text-slate-600';
 
   if (typeVal === 'รายรับ') {
     card.className = 'bg-emerald-50 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-emerald-500 transition-colors duration-200 mx-9 sm:mx-14';
     header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-emerald-800 bg-emerald-700 text-white transition-colors duration-200';
+    amountColorClass = 'text-emerald-700';
   } else if (typeVal === 'รายจ่าย') {
     card.className = 'bg-rose-50 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-rose-500 transition-colors duration-200 mx-9 sm:mx-14';
     header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-rose-800 bg-rose-700 text-white transition-colors duration-200';
+    amountColorClass = 'text-rose-700';
   } else if (typeVal === 'รับสินค้าเข้า') {
     card.className = 'bg-sky-50 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-sky-500 transition-colors duration-200 mx-9 sm:mx-14';
     header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-sky-800 bg-sky-700 text-white transition-colors duration-200';
+    amountColorClass = 'text-sky-700';
   } else if (typeVal === 'ตรวจนับสต๊อก') {
     card.className = 'bg-amber-50 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-amber-500 transition-colors duration-200 mx-9 sm:mx-14';
     header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-amber-700 bg-amber-600 text-white transition-colors duration-200';
+    amountColorClass = 'text-amber-700';
+  } else if (typeVal === 'โอนระหว่างบัญชี') {
+    card.className = 'bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-slate-300 transition-colors duration-200 mx-9 sm:mx-14';
+    header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-slate-300 bg-white text-slate-900 transition-colors duration-200';
+    amountColorClass = 'text-slate-900';
   } else {
     card.className = 'bg-slate-100 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-slate-500 transition-colors duration-200 mx-9 sm:mx-14';
     header.className = 'flex justify-between items-center p-3.5 -mx-5 -mt-5 mb-2 rounded-t-xl border-b border-slate-800 bg-slate-700 text-white transition-colors duration-200';
+    amountColorClass = 'text-slate-600';
+  }
+
+  if (amtEl) {
+    amtEl.className = `w-full border rounded-lg p-2.5 font-bold text-right bg-white ${amountColorClass}`;
   }
 }
 
@@ -2281,9 +2340,11 @@ function buildRecordFromModalForm(skipMissing, existingIdx) {
   });
 
   const resolvedType = getResolvedModalType();
-  const defaultCat = (resolvedType === 'รับสินค้าเข้า' || resolvedType === 'ตรวจนับสต๊อก')
-    ? 'ต้นทุนสินค้า'
-    : (resolvedType === '-' ? 'บันทึกประจำวัน' : 'ทั่วไป');
+  const defaultCat = resolvedType === 'โอนระหว่างบัญชี'
+    ? 'โอนระหว่างบัญชี'
+    : ((resolvedType === 'รับสินค้าเข้า' || resolvedType === 'ตรวจนับสต๊อก')
+      ? 'ต้นทุนสินค้า'
+      : (resolvedType === '-' ? 'บันทึกประจำวัน' : 'ทั่วไป'));
 
   const recObj = {
     rawInput: document.getElementById('f_rawInput').value || (currentModalImageBase64 ? 'Slip_Attached' : 'Manual_Entry'),
@@ -2617,7 +2678,7 @@ function openMultiEditModal() {
   }
 
   if (multiSelectCol === 'type') {
-    const opts = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', '-'])];
+    const opts = [...(taxonomy.types || ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', 'โอนระหว่างบัญชี', '-'])];
     wrap.innerHTML = `
       <select id="multiEditField" onchange="document.getElementById('multiEditCustomType').classList.toggle('hidden', this.value !== '__NEW__')" class="w-full border rounded-xl p-2.5 bg-slate-50 font-semibold">
         ${opts.map(t => `<option value="${modalEsc(t)}" ${t === initialVal ? 'selected' : ''}>${modalEsc(t === '-' ? '- (บันทึกประจำวัน)' : t)}</option>`).join('')}
@@ -2839,7 +2900,7 @@ function exportToExcel() {
     { 'คอลัมน์/ชีต': 'B_Recorded_Date', 'รายละเอียดและเกณฑ์ทางภาษี': 'วันที่บันทึกบัญชี (กฎหมายกำหนดให้ลงรายงานเงินสดรับ-จ่าย ภายใน 3 วันทำการนับจาก D_Transaction_Date)' },
     { 'คอลัมน์/ชีต': 'C_Recorded_By', 'รายละเอียดและเกณฑ์ทางภาษี': 'ชื่อผู้คีย์หรือผู้นำเข้าข้อมูลเข้าสู่ระบบ' },
     { 'คอลัมน์/ชีต': 'D_Transaction_Date', 'รายละเอียดและเกณฑ์ทางภาษี': 'วันที่เกิดรายการรับเงินหรือจ่ายเงินจริง (ใช้ยึดเป็นเกณฑ์รอบปีภาษี)' },
-    { 'คอลัมน์/ชีต': 'E_Type', 'รายละเอียดและเกณฑ์ทางภาษี': 'แยกประเภท รายรับ, รายจ่าย, รับสินค้าเข้า, ตรวจนับสต๊อก, - (บันทึกประจำวันทั่วไป) หรือประเภทอื่นๆ ที่กำหนดเอง' },
+    { 'คอลัมน์/ชีต': 'E_Type', 'รายละเอียดและเกณฑ์ทางภาษี': 'แยกประเภท รายรับ, รายจ่าย, รับสินค้าเข้า, ตรวจนับสต๊อก, โอนระหว่างบัญชี, - (บันทึกประจำวันทั่วไป) หรือประเภทอื่นๆ ที่กำหนดเอง' },
     { 'คอลัมน์/ชีต': 'K_Tax_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่มีหลักฐานพิสูจน์ผู้รับเงินถูกต้องตามเกณฑ์สรรพากร (นำมาหักค่าใช้จ่ายในชีต 2 ได้)' },
     { 'คอลัมน์/ชีต': 'L_Non_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่ไม่มีบิล/หลักฐานไม่ครบ (เงินจ่ายจริงแต่ห้ามนำมาหักภาษีในชีต 2 ต้องบวกกลับ)' },
     { 'คอลัมน์/ชีต': 'M_Verified', 'รายละเอียดและเกณฑ์ทางภาษี': 'สถานะตรวจทาน (รอตรวจ, ครบถ้วน, ตามเอกสารเพิ่ม, ไม่ต้องมีเอกสาร)' }
@@ -2963,7 +3024,9 @@ function exportEvidencePDF() {
           ? 'STOCK_IN'
           : (item.type === 'ตรวจนับสต๊อก'
             ? 'STOCK_COUNT'
-            : (item.type === '-' ? 'MEMO' : 'OTHER'))));
+            : (item.type === 'โอนระหว่างบัญชี'
+              ? 'TRANSFER'
+              : (item.type === '-' ? 'MEMO' : 'OTHER')))));
     doc.text(`Trans Date: ${item.transactionDate || 'N/A'} | Amount: ${Number(item.amount).toFixed(2)} THB | Type: ${pdfType}`, 15, 28);
 
     // Slip Image
