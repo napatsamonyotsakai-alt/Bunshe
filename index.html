@@ -657,7 +657,7 @@ const STORAGE_KEY_TAXONOMY = 'ai_tax_acc_taxonomy_v1';
 const DEFAULT_TAXONOMY = {
   types: ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', 'โอนระหว่างบัญชี', '-'],
   categories: ['ขายสินค้า', 'ต้นทุนสินค้า', 'ค่าขนส่ง', 'ค่าโฆษณา', 'ค่าน้ำไฟ', 'บันทึกประจำวัน', 'อื่นๆ'],
-  evidenceOptions: ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'],
+  evidenceOptions: ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล', '-'],
   verifiedOptions: ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม', 'ไม่ต้องมีเอกสาร'],
   vendors: []
 };
@@ -680,7 +680,8 @@ let taxonomy = {
   verifiedOptions: Array.isArray(storedTax.verifiedOptions) && storedTax.verifiedOptions.length ? storedTax.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
   vendors: Array.isArray(storedTax.vendors) ? storedTax.vendors : [],
   stockTypesMigrated: Boolean(storedTax.stockTypesMigrated),
-  transferTypeMigrated: Boolean(storedTax.transferTypeMigrated)
+  transferTypeMigrated: Boolean(storedTax.transferTypeMigrated),
+  evidenceDashMigrated: Boolean(storedTax.evidenceDashMigrated)
 };
 
 if (!taxonomy.stockTypesMigrated) {
@@ -702,6 +703,13 @@ if (!taxonomy.transferTypeMigrated) {
     }
   }
   taxonomy.transferTypeMigrated = true;
+}
+
+if (!taxonomy.evidenceDashMigrated) {
+  if (!taxonomy.evidenceOptions.includes('-')) {
+    taxonomy.evidenceOptions.push('-');
+  }
+  taxonomy.evidenceDashMigrated = true;
 }
 
 let pendingAIQueue = [];
@@ -737,7 +745,8 @@ function restoreSnapshot(snapStr) {
       verifiedOptions: Array.isArray(parsed.taxonomy.verifiedOptions) && parsed.taxonomy.verifiedOptions.length ? parsed.taxonomy.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
       vendors: Array.isArray(parsed.taxonomy.vendors) ? parsed.taxonomy.vendors : [],
       stockTypesMigrated: true,
-      transferTypeMigrated: true
+      transferTypeMigrated: true,
+      evidenceDashMigrated: true
     };
   }
 }
@@ -1089,7 +1098,7 @@ function buildAIPromptText() {
 
   return `ทำหน้าที่เป็นผู้เชี่ยวชาญบัญชีและภาษีไทย (บุคคลธรรมดาหักค่าใช้จ่ายตามจริง ไม่มี VAT ตามประกาศอธิบดีฯ ฉบับที่ 161) วิเคราะห์ข้อมูล/รูปสลิปนี้ แล้วตอบกลับเป็นรหัส JSON เท่านั้น (ห้ามอธิบายนอก JSON)
 สำคัญมาก: ให้เลือกใช้ประเภทและหมวดหมู่ที่มีอยู่แล้วด้านล่างนี้เป็นลำดับแรกก่อนคิดคำใหม่ เพื่อป้องกันคำคล้ายกันหรือซ้ำซ้อน:${vendorHint}
-[{"transaction_date":"YYYY-MM-DD","type":"${typesList}","category":"เลือกจากที่มีอยู่ก่อน: ${categoriesList}","vendor_customer":"ชื่อร้านค้าหรือลูกค้า","description":"สรุปรายการสั้นๆ","amount":0.00,"evidence_status":"มีใบเสร็จ หรือ ใบสำคัญจ่าย+สลิป หรือ ไม่มีบิล","missing_fields":["ระบุชื่อฟิลด์ที่มองไม่เห็นหรือไม่แน่ใจเช่น transaction_date, vendor_customer, amount, evidence_status"],"extra_columns":{}}]`;
+[{"transaction_date":"YYYY-MM-DD","type":"${typesList}","category":"เลือกจากที่มีอยู่ก่อน: ${categoriesList}","vendor_customer":"ชื่อร้านค้าหรือลูกค้า","description":"สรุปรายการสั้นๆ","amount":0.00,"evidence_status":"มีใบเสร็จ หรือ ใบสำคัญจ่าย+สลิป หรือ ไม่มีบิล หรือ - (ค่าเริ่มต้น: - สำหรับบันทึกประจำวัน, มีใบเสร็จ สำหรับประเภทอื่นๆ)","missing_fields":["ระบุชื่อฟิลด์ที่มองไม่เห็นหรือไม่แน่ใจเช่น transaction_date, vendor_customer, amount, evidence_status"],"extra_columns":{}}]`;
 }
 
 function syncAIPrompt() {
@@ -1212,6 +1221,12 @@ function processNextAIItem() {
     if ((item.amount === undefined || item.amount === null || item.amount === '') && !missing.includes('amount')) missing.push('amount');
   }
 
+  // Default evidence status: '-' for daily memo ('-'), 'มีใบเสร็จ' for all other types
+  const defaultEvidence = resolvedType === '-' ? '-' : 'มีใบเสร็จ';
+  const resolvedEvidence = (item.evidence_status && String(item.evidence_status).trim())
+    ? String(item.evidence_status).trim()
+    : defaultEvidence;
+
   // Default verified status: income & stock count start at 'ไม่ต้องมีเอกสาร'
   let defaultVerified = 'รอตรวจ';
   if (item.verified && String(item.verified).trim()) {
@@ -1237,7 +1252,7 @@ function processNextAIItem() {
     vendorCustomer: item.vendor_customer || '',
     description: descText,
     amount: Number(item.amount) || 0,
-    evidenceStatus: item.evidence_status || 'ไม่มีบิล',
+    evidenceStatus: resolvedEvidence,
     verified: defaultVerified,
     isDuplicate,
     skippedMissing: false,
@@ -1356,7 +1371,7 @@ function evaluateRecordWarnings(rec, index) {
     }
 
     // 3. No receipt / Unsubstantiated expense (Illegal to deduct as tax expense)
-    if (rec.type === 'รายจ่าย' && rec.evidenceStatus === 'ไม่มีบิล' && rec.amount > 0) {
+    if (rec.type === 'รายจ่าย' && (rec.evidenceStatus === 'ไม่มีบิล' || rec.evidenceStatus === '-') && rec.amount > 0) {
       warnings.push({
         level: 'severe',
         ref: refCode,
@@ -1614,13 +1629,14 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
     input.appendChild(newOpt);
   } else if (field === 'evidenceStatus') {
     input = document.createElement('select');
-    const evList = [...(taxonomy.evidenceOptions || ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'])];
+    const evList = [...(taxonomy.evidenceOptions || ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล', '-'])];
     if (rec.evidenceStatus && !evList.includes(rec.evidenceStatus)) evList.push(rec.evidenceStatus);
+    const currentEv = rec.evidenceStatus || (rec.type === '-' ? '-' : 'มีใบเสร็จ');
     evList.forEach(v => {
       const opt = document.createElement('option');
       opt.value = v;
-      opt.textContent = v;
-      if ((rec.evidenceStatus || 'ไม่มีบิล') === v) opt.selected = true;
+      opt.textContent = v === '-' ? '- (ไม่ระบุ)' : v;
+      if (currentEv === v) opt.selected = true;
       input.appendChild(opt);
     });
   } else if (field === 'verified') {
@@ -1717,6 +1733,9 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
         if (rec.type === 'รายรับ' && (!rec.verified || rec.verified === 'รอตรวจ')) {
           rec.verified = 'ไม่ต้องมีเอกสาร';
         }
+        if (rec.type !== '-' && (!rec.evidenceStatus || rec.evidenceStatus === '-')) {
+          rec.evidenceStatus = 'มีใบเสร็จ';
+        }
         changed = true;
       }
     } else if (field === 'tab2_expense') {
@@ -1726,6 +1745,9 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
         pushHistory();
         rec.amount = num;
         rec.type = nextType;
+        if (rec.type !== '-' && (!rec.evidenceStatus || rec.evidenceStatus === '-')) {
+          rec.evidenceStatus = 'มีใบเสร็จ';
+        }
         changed = true;
       }
     } else {
@@ -1735,8 +1757,15 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
       if (cleanVal !== (rec[field] ?? '')) {
         pushHistory();
         rec[field] = cleanVal;
-        if (field === 'type' && (cleanVal === 'รายรับ' || cleanVal === 'ตรวจนับสต๊อก') && (!rec.verified || rec.verified === 'รอตรวจ')) {
-          rec.verified = 'ไม่ต้องมีเอกสาร';
+        if (field === 'type') {
+          if (cleanVal === '-' && (!rec.evidenceStatus || rec.evidenceStatus === 'มีใบเสร็จ')) {
+            rec.evidenceStatus = '-';
+          } else if (cleanVal !== '-' && (!rec.evidenceStatus || rec.evidenceStatus === '-')) {
+            rec.evidenceStatus = 'มีใบเสร็จ';
+          }
+          if ((cleanVal === 'รายรับ' || cleanVal === 'ตรวจนับสต๊อก') && (!rec.verified || rec.verified === 'รอตรวจ')) {
+            rec.verified = 'ไม่ต้องมีเอกสาร';
+          }
         }
         changed = true;
       }
@@ -1803,6 +1832,11 @@ function startInlineEdit(el, idx, field, customColIndex = -1) {
           if (newT && newT !== rec.type) {
             pushHistory();
             rec.type = newT;
+            if (newT === '-' && (!rec.evidenceStatus || rec.evidenceStatus === 'มีใบเสร็จ')) {
+              rec.evidenceStatus = '-';
+            } else if (newT !== '-' && (!rec.evidenceStatus || rec.evidenceStatus === '-')) {
+              rec.evidenceStatus = 'มีใบเสร็จ';
+            }
             if ((newT === 'รายรับ' || newT === 'ตรวจนับสต๊อก') && (!rec.verified || rec.verified === 'รอตรวจ')) {
               rec.verified = 'ไม่ต้องมีเอกสาร';
             }
@@ -1849,23 +1883,27 @@ function renderTable1() {
     const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
     const theme = getRowThemeMeta(r.type);
     const isCashFlow = theme.isIncome || theme.isExpense;
+    const evVal = r.evidenceStatus || (r.type === '-' ? '-' : 'มีใบเสร็จ');
     const delayDays = isCashFlow ? getBusinessDaysDiff(r.transactionDate, r.recordedDate) : 0;
     const isLate = isCashFlow && delayDays > 3;
-    const isNoBill = theme.isExpense && r.evidenceStatus === 'ไม่มีบิล';
+    const isNoBillExpense = theme.isExpense && (evVal === 'ไม่มีบิล' || evVal === '-');
     const isMissing = isCashFlow
       ? (!r.transactionDate || !r.vendorCustomer || !r.description)
       : (!r.transactionDate || !r.description);
 
-    const warnBorderClass = isLate || isNoBill ? 'border-l-4 border-l-red-500' : (isMissing ? 'border-l-4 border-l-amber-500' : '');
+    const warnBorderClass = isLate || isNoBillExpense ? 'border-l-4 border-l-red-500' : (isMissing ? 'border-l-4 border-l-amber-500' : '');
     const rowSelectedClass = !multiSelectMode && selectedRowIdx === idx ? 'row-selected' : '';
 
     const verifiedBadgeClass = r.verified === 'ครบถ้วน'
       ? 'bg-emerald-100 text-emerald-800'
       : (r.verified === 'ไม่ต้องมีเอกสาร' ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800');
 
+    const evBadgeClass = evVal === 'ไม่มีบิล'
+      ? (theme.isExpense ? 'bg-red-200 text-red-900' : 'bg-rose-100 text-rose-800')
+      : (evVal === '-' ? 'bg-slate-200 text-slate-600' : 'bg-slate-200 text-slate-800');
+
     const noDocNeeded = r.verified === 'ไม่ต้องมีเอกสาร';
     const showTaxCols = theme.isIncome || theme.isExpense;
-    const showEvidenceCol = theme.isIncome || theme.isExpense || theme.isStockIn;
 
     const customCells = customColumns.map((c, cIdx) => {
       const val = (r.customData && r.customData[c]) || '-';
@@ -1905,11 +1943,8 @@ function renderTable1() {
         <td class="p-2 border-r text-xs font-semibold max-w-[180px] truncate editable-cell ${getCellStateClasses(idx, 'vendorCustomer')}" title="${escapeHtml(r.vendorCustomer)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'vendorCustomer', -1, 'G: คู่ค้า/ลูกค้า')" ondblclick="startInlineEdit(this, ${idx}, 'vendorCustomer')">${r.vendorCustomer ? escapeHtml(r.vendorCustomer) : (!isCashFlow ? '<span class="text-slate-400">-</span>' : '<span class="text-red-500">ขาดคู่ค้า!</span>')}</td>
         <td class="p-2 border-r text-xs max-w-xs truncate editable-cell ${getCellStateClasses(idx, 'description')}" title="${escapeHtml(r.description)} (ดับเบิลคลิกเพื่อแก้ไข)" onclick="handleCellTap(this, ${idx}, 'description', -1, 'H: รายละเอียด')" ondblclick="startInlineEdit(this, ${idx}, 'description')">${escapeHtml(r.description) || '-'}</td>
         <td class="p-2 border-r text-right font-bold whitespace-nowrap editable-cell ${theme.amountClass} ${getCellStateClasses(idx, 'amount')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'amount', -1, 'I: ยอดเงินสุทธิ')" ondblclick="startInlineEdit(this, ${idx}, 'amount')">${theme.isOther && Number(r.amount) === 0 ? '<span class="text-slate-400">-</span>' : Number(r.amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
-        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'evidenceStatus')}" title="ดับเบิลคลิกเพื่อแก้ไข" onclick="handleCellTap(this, ${idx}, 'evidenceStatus', -1, 'J: สถานะบิล')" ondblclick="startInlineEdit(this, ${idx}, 'evidenceStatus')">
-          ${!showEvidenceCol
-            ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-200 text-slate-600">-</span>'
-            : `<span class="px-2 py-0.5 rounded text-xs font-semibold ${isNoBill ? 'bg-red-200 text-red-900' : 'bg-slate-200 text-slate-800'}">${escapeHtml(r.evidenceStatus)}</span>`
-          }
+        <td class="p-2 border-r text-xs whitespace-nowrap editable-cell ${getCellStateClasses(idx, 'evidenceStatus')}" title="ดับเบิลคลิกเพื่อแก้ไขสถานะบิล" onclick="handleCellTap(this, ${idx}, 'evidenceStatus', -1, 'J: สถานะบิล')" ondblclick="startInlineEdit(this, ${idx}, 'evidenceStatus')">
+          <span class="px-2 py-0.5 rounded text-xs font-semibold ${evBadgeClass}">${escapeHtml(evVal)}</span>
         </td>
         <td class="p-2 border-r text-right font-bold text-blue-700 whitespace-nowrap ${getCellStateClasses(idx, 'taxDeductible')}" onclick="handleCellTap(this, ${idx}, 'taxDeductible', -1, 'K: หักภาษีได้')" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${!showTaxCols ? '<span class="text-slate-400">-</span>' : Number(r.taxDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
         <td class="p-2 border-r text-right font-bold text-rose-700 whitespace-nowrap ${getCellStateClasses(idx, 'nonDeductible')}" onclick="handleCellTap(this, ${idx}, 'nonDeductible', -1, 'L: บวกกลับ/ไม่มีบิล')" ondblclick="showToast('ช่อง K และ L คำนวณอัตโนมัติจาก ประเภท (E), ยอดเงิน (I) และสถานะบิล (J)')">${!showTaxCols ? '<span class="text-slate-400">-</span>' : Number(r.nonDeductible).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
@@ -1952,9 +1987,11 @@ function renderTable2() {
 
     const isUnclaimedExpense = theme.isExpense && exp === 0 && r.amount > 0;
     const otherTag = r.type === '-' ? 'บันทึกประจำวัน' : r.type;
+    const evDisplay = r.evidenceStatus || (r.type === '-' ? '-' : 'มีใบเสร็จ');
+    const nonCashEv = (evDisplay && evDisplay !== '-') ? ` (${evDisplay})` : '';
     const noteText = isNonCash
-      ? `[${refCode}] [${otherTag}]`
-      : `[${refCode}] ${r.evidenceStatus}`;
+      ? `[${refCode}] [${otherTag}]${nonCashEv}`
+      : `[${refCode}] ${evDisplay}`;
 
     const rowSelectedClass = !multiSelectMode && selectedRowIdx === idx ? 'row-selected' : '';
     const showNonCashAmt = theme.isStockIn || theme.isStockCount || theme.isTransfer || Number(r.amount) > 0;
@@ -2084,9 +2121,12 @@ function populateModalSelectOptions(selectedType, selectedEv, selectedVer) {
   document.getElementById('f_type_custom').value = '';
 
   const evSel = document.getElementById('f_evidence');
-  const evList = [...(taxonomy.evidenceOptions || ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'])];
+  const evList = [...(taxonomy.evidenceOptions || ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล', '-'])];
   if (selectedEv && !evList.includes(selectedEv)) evList.push(selectedEv);
-  evSel.innerHTML = evList.map(e => `<option value="${modalEsc(e)}">${modalEsc(e)}</option>`).join('');
+  evSel.innerHTML = evList.map(e => {
+    const label = e === '-' ? '- (ไม่ระบุ / ไม่มีสถานะบิล)' : e;
+    return `<option value="${modalEsc(e)}">${modalEsc(label)}</option>`;
+  }).join('');
   evSel.value = selectedEv || evList[0];
 
   const verSel = document.getElementById('f_verified');
@@ -2157,8 +2197,18 @@ function onModalTypeChange() {
   const resolved = getResolvedModalType();
   applyModalTheme(resolved);
 
+  const evSel = document.getElementById('f_evidence');
   const verSel = document.getElementById('f_verified');
   const isNew = Number(document.getElementById('editIndex').value) < 0;
+
+  if (evSel) {
+    if (resolved === '-' && (isNew || evSel.value === 'มีใบเสร็จ')) {
+      evSel.value = '-';
+    } else if (resolved !== '-' && evSel.value === '-') {
+      evSel.value = 'มีใบเสร็จ';
+    }
+  }
+
   if ((resolved === 'รายรับ' || resolved === 'ตรวจนับสต๊อก') && (verSel.value === 'รอตรวจ' || isNew)) {
     verSel.value = 'ไม่ต้องมีเอกสาร';
   } else if ((resolved === 'รายจ่าย' || resolved === 'รับสินค้าเข้า') && isNew && verSel.value === 'ไม่ต้องมีเอกสาร') {
@@ -2298,8 +2348,9 @@ function openEditModal(idx, missingFields = [], isDuplicate = false) {
     alertBox.classList.add('hidden');
   }
 
+  const defaultEv = r.evidenceStatus || (r.type === '-' ? '-' : 'มีใบเสร็จ');
   const defaultVer = r.verified || ((r.type === 'รายรับ' || r.type === 'ตรวจนับสต๊อก') ? 'ไม่ต้องมีเอกสาร' : 'รอตรวจ');
-  populateModalSelectOptions(r.type || 'รายจ่าย', r.evidenceStatus || 'ไม่มีบิล', defaultVer);
+  populateModalSelectOptions(r.type || 'รายจ่าย', defaultEv, defaultVer);
 
   document.getElementById('f_transDate').value = r.transactionDate || '';
   document.getElementById('f_recDate').value = r.recordedDate || '';
@@ -2687,8 +2738,8 @@ function openMultiEditModal() {
       <input type="text" id="multiEditCustomType" placeholder="พิมพ์ชื่อประเภทใหม่..." class="hidden w-full border-2 border-blue-400 rounded-xl p-2.5">
     `;
   } else if (multiSelectCol === 'evidenceStatus') {
-    const opts = [...(taxonomy.evidenceOptions || ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล'])];
-    wrap.innerHTML = `<select id="multiEditField" class="w-full border rounded-xl p-2.5 bg-slate-50">${opts.map(o => `<option value="${modalEsc(o)}" ${o === initialVal ? 'selected' : ''}>${modalEsc(o)}</option>`).join('')}</select>`;
+    const opts = [...(taxonomy.evidenceOptions || ['มีใบเสร็จ', 'ใบสำคัญจ่าย+สลิป', 'ไม่มีบิล', '-'])];
+    wrap.innerHTML = `<select id="multiEditField" class="w-full border rounded-xl p-2.5 bg-slate-50">${opts.map(o => `<option value="${modalEsc(o)}" ${o === initialVal ? 'selected' : ''}>${modalEsc(o === '-' ? '- (ไม่ระบุ)' : o)}</option>`).join('')}</select>`;
   } else if (multiSelectCol === 'verified') {
     const opts = [...(taxonomy.verifiedOptions || ['รอตรวจ', 'ครบถ้วน', 'ตามเอกสารเพิ่ม', 'ไม่ต้องมีเอกสาร'])];
     wrap.innerHTML = `<select id="multiEditField" class="w-full border rounded-xl p-2.5 bg-slate-50">${opts.map(o => `<option value="${modalEsc(o)}" ${o === initialVal ? 'selected' : ''}>${modalEsc(o)}</option>`).join('')}</select>`;
@@ -2738,8 +2789,15 @@ function applyMultiEdit() {
       rec.amount = Number(newVal) || 0;
     } else {
       rec[multiSelectCol] = newVal;
-      if (multiSelectCol === 'type' && (newVal === 'รายรับ' || newVal === 'ตรวจนับสต๊อก') && (!rec.verified || rec.verified === 'รอตรวจ')) {
-        rec.verified = 'ไม่ต้องมีเอกสาร';
+      if (multiSelectCol === 'type') {
+        if (newVal === '-' && (!rec.evidenceStatus || rec.evidenceStatus === 'มีใบเสร็จ')) {
+          rec.evidenceStatus = '-';
+        } else if (newVal !== '-' && (!rec.evidenceStatus || rec.evidenceStatus === '-')) {
+          rec.evidenceStatus = 'มีใบเสร็จ';
+        }
+        if ((newVal === 'รายรับ' || newVal === 'ตรวจนับสต๊อก') && (!rec.verified || rec.verified === 'รอตรวจ')) {
+          rec.verified = 'ไม่ต้องมีเอกสาร';
+        }
       }
     }
 
@@ -2872,12 +2930,13 @@ function exportToExcel() {
     sumIn += inc;
     sumOut += exp;
     const tag = r.type === '-' ? 'บันทึกประจำวัน' : r.type;
+    const nonCashEv = (r.evidenceStatus && r.evidenceStatus !== '-') ? ` (${r.evidenceStatus})` : '';
     return {
       '1_วัน_เดือน_ปี': r.transactionDate,
       '2_รายการ': `${r.vendorCustomer || ''} - ${r.description || ''}`,
       '3_รายรับ_บาท': inc,
       '4_รายจ่าย_บาท': exp,
-      '5_หมายเหตุ_อ้างอิง': isNonCash ? `[${refCode}] [${tag}]` : `[${refCode}] ${r.evidenceStatus}`,
+      '5_หมายเหตุ_อ้างอิง': isNonCash ? `[${refCode}] [${tag}]${nonCashEv}` : `[${refCode}] ${r.evidenceStatus}`,
       '6_สรุปยอดสะสม': inc - exp
     };
   });
@@ -2901,6 +2960,7 @@ function exportToExcel() {
     { 'คอลัมน์/ชีต': 'C_Recorded_By', 'รายละเอียดและเกณฑ์ทางภาษี': 'ชื่อผู้คีย์หรือผู้นำเข้าข้อมูลเข้าสู่ระบบ' },
     { 'คอลัมน์/ชีต': 'D_Transaction_Date', 'รายละเอียดและเกณฑ์ทางภาษี': 'วันที่เกิดรายการรับเงินหรือจ่ายเงินจริง (ใช้ยึดเป็นเกณฑ์รอบปีภาษี)' },
     { 'คอลัมน์/ชีต': 'E_Type', 'รายละเอียดและเกณฑ์ทางภาษี': 'แยกประเภท รายรับ, รายจ่าย, รับสินค้าเข้า, ตรวจนับสต๊อก, โอนระหว่างบัญชี, - (บันทึกประจำวันทั่วไป) หรือประเภทอื่นๆ ที่กำหนดเอง' },
+    { 'คอลัมน์/ชีต': 'J_Evidence_Status', 'รายละเอียดและเกณฑ์ทางภาษี': 'สถานะบิล (มีใบเสร็จ, ใบสำคัญจ่าย+สลิป, ไม่มีบิล, - โดยค่าเริ่มต้นคือ มีใบเสร็จ ยกเว้นบันทึกประจำวันเริ่มต้น -)' },
     { 'คอลัมน์/ชีต': 'K_Tax_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่มีหลักฐานพิสูจน์ผู้รับเงินถูกต้องตามเกณฑ์สรรพากร (นำมาหักค่าใช้จ่ายในชีต 2 ได้)' },
     { 'คอลัมน์/ชีต': 'L_Non_Deductible', 'รายละเอียดและเกณฑ์ทางภาษี': 'รายจ่ายที่ไม่มีบิล/หลักฐานไม่ครบ (เงินจ่ายจริงแต่ห้ามนำมาหักภาษีในชีต 2 ต้องบวกกลับ)' },
     { 'คอลัมน์/ชีต': 'M_Verified', 'รายละเอียดและเกณฑ์ทางภาษี': 'สถานะตรวจทาน (รอตรวจ, ครบถ้วน, ตามเอกสารเพิ่ม, ไม่ต้องมีเอกสาร)' }
@@ -2947,6 +3007,11 @@ function importFromExcel(event) {
           : 'รายจ่าย';
         const parsedType = rawType || 'รายจ่าย';
 
+        const rawEv = row['J_Evidence_Status (ความสมบูรณ์ของบิล)'];
+        const parsedEvidence = (rawEv !== undefined && rawEv !== null && String(rawEv).trim() !== '')
+          ? String(rawEv).trim()
+          : (parsedType === '-' ? '-' : 'มีใบเสร็จ');
+
         const rawVerified = row['M_Verified (ตรวจทานแล้ว)'];
         const parsedVerified = rawVerified !== undefined && rawVerified !== null && String(rawVerified).trim() !== ''
           ? String(rawVerified).trim()
@@ -2964,7 +3029,7 @@ function importFromExcel(event) {
           vendorCustomer: row['G_Vendor_Customer (คู่ค้า)'] || '',
           description: row['H_Description (รายละเอียด)'] || '',
           amount: Number(row['I_Amount (ยอดเงินสุทธิ)']) || 0,
-          evidenceStatus: row['J_Evidence_Status (ความสมบูรณ์ของบิล)'] || 'ไม่มีบิล',
+          evidenceStatus: parsedEvidence,
           verified: parsedVerified,
           customData
         };
