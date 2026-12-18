@@ -4,15 +4,15 @@
 - [BLOCK:MAIN_AI_WORKSPACE] : ส่วนหลักและศูนย์สั่งงาน AI พร้อมกลาง (กล่องคำสั่งและกล่องวาง JSON พร้อมปุ่ม ก๊อป/วาง/ล้าง)
 - [BLOCK:MAIN_ALERTS_AND_SUMMARY] : ศูนย์แจ้งเตือนความเสี่ยงทางกฎหมายและการ์ดสรุปยอดรายรับ-รายจ่าย-กำไรทางภาษี
 - [BLOCK:MAIN_TABLES_AND_TABS] : แถบสลับชุดข้อมูล ปุ่มเครื่องมือ ตารางบัญชีหลังบ้าน (รวมรหัสบิล) และตารางรายงานสรรพากร 6 คอลัมน์
-- [BLOCK:STOCK_MANAGEMENT_VIEW] : หน้าจัดการสต็อก สร้าง QR Code รายหน่วย พิมพ์/เซฟเป็นรูป JPEG เลือกความละเอียดได้ กล้องสแกนและอัปโหลดหลายรูปหลาย QR ธีมโกดัง/ส่งประกอบ ประวัติสแกน พร้อมปุ่มรีเซ็ตหน้านี้ ปุ่มล้างรายการสแกน และปุ่มล้างล็อตสต็อกทั้งหมด
-- [BLOCK:MODALS_AND_TOAST] : หน้าต่างป๊อปอัป (บันทึก/แก้ไขรายการ พร้อมโครงสร้างโหมดสแกนบิลสินค้าสำหรับรับสินค้าเข้า และกล่องสรุปผลนับสต็อก, ซิงค์บิลซ้ำ, ตรวจแก้บิล/ลิสต์สินค้าก่อนออก QR, แก้ไขสต็อก+แนบและก๊อปปี้รูปบิล, ดูรูปบิลจริง+ก๊อปปี้รูป, ดูรูปสลิป+ก๊อปปี้รูป, จัดการรายชื่อผู้คีย์, หน้าต่างดูรายละเอียดผลนับสต็อกที่บันทึกไว้) และกล่องแจ้งเตือน Toast
+- [BLOCK:STOCK_MANAGEMENT_VIEW] : หน้าจัดการสต็อก สร้าง QR Code รายหน่วย พิมพ์/เซฟเป็นรูป JPEG และส่งออกเป็น PDF แยกตามบิล เลือกความละเอียดได้ กล้องสแกนและอัปโหลดหลายรูปหลาย QR ธีมโกดัง/ส่งประกอบ ประวัติสแกน พร้อมปุ่มรีเซ็ตหน้านี้ ปุ่มล้างรายการสแกน และปุ่มล้างล็อตสต็อกทั้งหมด
+- [BLOCK:MODALS_AND_TOAST] : หน้าต่างป๊อปอัป (บันทึก/แก้ไขรายการ พร้อมโครงสร้างโหมดสแกนบิลสินค้าสำหรับรับสินค้าเข้า และกล่องสรุปผลนับสต็อก, ซิงค์บิลซ้ำ, ตรวจแก้บิล/ลิสต์สินค้าก่อนออก QR, แก้ไขสต็อก+แนบและก๊อปปี้รูปบิล, ดูรูปบิลจริง+ก๊อปปี้รูป, ดูรูปสลิป+ก๊อปปี้รูป, จัดการรายชื่อผู้คีย์, หน้าต่างดูรายละเอียดผลนับสต็อกที่บันทึกไว้พร้อมปุ่มเซฟ JPG/PDF แยกตามบิล) และกล่องแจ้งเตือน Toast
 - [BLOCK:SCRIPT_STATE_AND_STORAGE] : การจัดการ State เริ่มต้นระบบ สต็อก รหัสต้นทุน การสลับหน้า การบันทึก LocalStorage และตัววัดความจุพื้นที่
 - [BLOCK:SCRIPT_USER_AND_CLIPBOARD] : ระบบจัดการรายชื่อผู้คีย์ข้อมูล ฟังก์ชันคลิปบอร์ด พร้อมกลาง และพร้อมเฉพาะหน้าสต็อก
 - [BLOCK:SCRIPT_AI_IMPORT_AND_TAX] : ระบบนำเข้า JSON จาก AI พร้อมกลาง ตรวจเลขบิลซ้ำ Smart Merge เชื่อมรูปบิลจริง และตรรกะคำนวณภาษี-ความเสี่ยงทางกฎหมาย
 - [BLOCK:SCRIPT_RENDER_TABLES] : ระบบแสดงผลตารางชุดที่ 1 (รวมคอลัมน์รหัสบิล ปุ่มสรุปบิล/QR เดิม และชิปลิงก์บิลในช่องรายละเอียด) และชุดที่ 2 พร้อมสรุปยอดและรายการแจ้งเตือน
-- [BLOCK:SCRIPT_MODAL_AND_IMAGES] : การจัดการหน้าต่างบันทึก/แก้ไขรายการ (รวมรหัสบิล โหมดสแกนบิลสินค้าสำหรับรับสินค้าเข้า เชื่อมล็อตสต็อก/ตรวจแก้บิลก่อนออก QR/ดูลิสต์สินค้าและเซฟ QR แบบ A4 กล่องสรุปผลนับสต็อก และการคงค่า stockScanSnapshot/linkedStockLotId) คอลัมน์เสริม การบีบอัดรูปภาพสลิป และตัวดูรูป
+- [BLOCK:SCRIPT_MODAL_AND_IMAGES] : การจัดการหน้าต่างบันทึก/แก้ไขรายการ (รวมรหัสบิล โหมดสแกนบิลสินค้าสำหรับรับสินค้าเข้า เชื่อมล็อตสต็อก/ตรวจแก้บิลก่อนออก QR/ดูลิสต์สินค้าและเซฟ QR แบบ A4 JPG/PDF กล่องสรุปผลนับสต็อก และการคงค่า stockScanSnapshot/linkedStockLotId) คอลัมน์เสริม การบีบอัดรูปภาพสลิป และตัวดูรูป
 - [BLOCK:SCRIPT_EXCEL_AND_PDF] : ระบบนำเข้า/ส่งออกไฟล์ Excel (รวมชีตสต็อก) พร้อมชีต AI Guide และระบบส่งออก PDF รวมหลักฐานสลิป
-- [BLOCK:SCRIPT_STOCK_MANAGEMENT] : ระบบจัดการสต็อก ตัวกลางตรวจแก้บิลและลิสต์สินค้าก่อนออก QR (ใช้ร่วมกับโหมดแก้ไขรับสินค้าเข้าได้) การแตก QR รายหน่วย เซฟรูปแบบกระดาษ A4 แผ่นละ 9 รูปพร้อมลิสต์ข้อมูล QR ในแผ่น ก๊อปปี้รูปบิลเข้า Clipboard สแกนหลาย QR ในหลายรูป คัดแยกซ้ำ เทียบนับจริง ลิงก์รูปบิลจริง ดันเข้าบัญชีหลังบ้านภายหลัง บันทึกผลนับแบบ Snapshot และกู้ Snapshot เป็นล็อตสต็อก
+- [BLOCK:SCRIPT_STOCK_MANAGEMENT] : ระบบจัดการสต็อก ตัวกลางตรวจแก้บิลและลิสต์สินค้าก่อนออก QR การแตก QR รายหน่วย เซฟรูปแบบกระดาษ A4 แผ่นละ 9 รูปพร้อมลิสต์ข้อมูล QR ในแผ่น ส่งออก QR เป็น PDF แยกหน้าตามกลุ่มบิล (ห้ามปนข้ามบิล) พร้อมแนบลิงก์และรูปบิลจริงของกลุ่มนั้น ก๊อปปี้รูปบิลเข้า Clipboard สแกนหลาย QR ในหลายรูป คัดแยกซ้ำ เทียบนับจริง ลิงก์รูปบิลจริง ดันเข้าบัญชีหลังบ้านภายหลัง บันทึกผลนับแบบ Snapshot และกู้ Snapshot เป็นล็อตสต็อก
 [/TOC] -->
 
 <!-- [BLOCK:HEAD_AND_STYLES] -->
@@ -713,13 +713,19 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <input type="text" id="stockLotFilterInput" oninput="typeof renderStockLots === 'function' && renderStockLots()" placeholder="🔍 ค้นหาเลขบิล, รุ่น, สี..." class="border rounded-xl px-3 py-2 text-xs w-44 sm:w-56">
-        <select id="qrExportScaleSelectTop" onchange="const s = document.getElementById('qrExportScaleSelect'); if(s) s.value = this.value;" title="เลือกความละเอียดไฟล์รูป JPEG" class="border rounded-xl px-2.5 py-2 text-xs font-bold bg-slate-50 text-slate-800">
+        <select id="qrExportScaleSelectTop" onchange="const s = document.getElementById('qrExportScaleSelect'); if(s) s.value = this.value;" title="เลือกความละเอียดไฟล์รูป JPEG/PDF" class="border rounded-xl px-2.5 py-2 text-xs font-bold bg-slate-50 text-slate-800">
           <option value="1">ความละเอียด 1x (มาตรฐาน)</option>
           <option value="2" selected>ความละเอียด 2x (คมชัดสูง)</option>
           <option value="3">ความละเอียด 3x (ละเอียดมาก)</option>
         </select>
         <button onclick="typeof saveAllQRAsImage === 'function' && saveAllQRAsImage()" class="btn-touch bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl shadow text-xs sm:text-sm">
           🖼️ เซฟ QR เป็นรูป (JPG)
+        </button>
+        <button onclick="typeof saveAllQRAsPdf === 'function' && saveAllQRAsPdf()" class="btn-touch bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-xl shadow text-xs sm:text-sm">
+          📄 PDF QR (ล็อตที่แสดง)
+        </button>
+        <button onclick="typeof exportAllStockLotsToPdf === 'function' && exportAllStockLotsToPdf()" class="btn-touch bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-2 rounded-xl shadow text-xs sm:text-sm">
+          📑 PDF QR ทุกล็อต (แยกตามบิล)
         </button>
         <button onclick="window.print()" class="btn-touch bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3.5 py-2 rounded-xl shadow text-xs sm:text-sm">
           🖨️ พิมพ์ QR Code ที่แสดง
@@ -734,7 +740,7 @@
     </div>
   </section>
 
-  <!-- STOCK SECTION 4: UNIT QR STICKERS PREVIEW & PRINT / SAVE JPEG AREA -->
+  <!-- STOCK SECTION 4: UNIT QR STICKERS PREVIEW & PRINT / SAVE JPEG / PDF AREA -->
   <section id="stockQRPrintArea" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 no-print">
       <div>
@@ -743,13 +749,16 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <span id="stockSelectedQRLabel" class="text-xs font-bold text-indigo-700">ยังไม่ได้เลือกล็อต</span>
-        <select id="qrExportScaleSelect" onchange="const t = document.getElementById('qrExportScaleSelectTop'); if(t) t.value = this.value;" title="เลือกความละเอียดไฟล์รูป JPEG" class="border rounded-xl px-2.5 py-1.5 text-xs font-bold bg-slate-50 text-slate-800">
+        <select id="qrExportScaleSelect" onchange="const t = document.getElementById('qrExportScaleSelectTop'); if(t) t.value = this.value;" title="เลือกความละเอียดไฟล์รูป JPEG/PDF" class="border rounded-xl px-2.5 py-1.5 text-xs font-bold bg-slate-50 text-slate-800">
           <option value="1">1x (มาตรฐาน)</option>
           <option value="2" selected>2x (คมชัดสูง)</option>
           <option value="3">3x (ละเอียดมาก)</option>
         </select>
         <button onclick="typeof saveAllQRAsImage === 'function' && saveAllQRAsImage()" class="btn-touch bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl shadow text-xs">
           🖼️ เซฟ QR เป็นรูป (JPG)
+        </button>
+        <button onclick="typeof saveAllQRAsPdf === 'function' && saveAllQRAsPdf()" class="btn-touch bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-xl shadow text-xs">
+          📄 เซฟ QR เป็น PDF
         </button>
         <button onclick="window.print()" class="btn-touch bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-xl shadow text-xs">
           🖨️ พิมพ์
@@ -1254,6 +1263,7 @@
       </select>
       <button type="button" onclick="renderSnapshotQRPreview(activeSnapshotRecIdx)" class="btn-touch bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-xl text-xs shadow">🏷️ แสดง QR เดิมทั้งหมด</button>
       <button type="button" onclick="saveAllSnapshotQRsAsImage(activeSnapshotRecIdx)" class="btn-touch bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-xl text-xs shadow">🖼️ เซฟ QR เดิมเป็นรูป (A4)</button>
+      <button type="button" onclick="typeof saveAllSnapshotQRsAsPdf === 'function' && saveAllSnapshotQRsAsPdf(activeSnapshotRecIdx)" class="btn-touch bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-2 rounded-xl text-xs shadow">📄 เซฟ QR เดิมเป็น PDF (แยกตามบิล)</button>
       <button type="button" onclick="restoreSnapshotToStockLot(activeSnapshotRecIdx)" class="btn-touch bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-2 rounded-xl text-xs shadow">📥 กู้เป็นล็อตสต็อก</button>
       <button type="button" onclick="closeModal('stockSnapshotModal')" class="btn-touch bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs ml-auto">ปิด</button>
     </div>
@@ -3705,6 +3715,9 @@ function renderModalStockBillScanBox() {
           <button type="button" onclick="saveLinkedStockLotA4FromModal(${lotIdx})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow-sm">
             🖼️ เซฟ QR แบบ A4 (JPG)
           </button>
+          <button type="button" onclick="saveLinkedStockLotPdfFromModal(${lotIdx})" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow-sm">
+            📄 เซฟ QR เป็น PDF
+          </button>
         </div>
       </div>
       <div class="overflow-x-auto max-h-48 border border-slate-200 rounded-lg">
@@ -3830,6 +3843,20 @@ function saveLinkedStockLotA4FromModal(lotIdx) {
       `QR_${lot.billNo || lot.id}_${units.length}pcs`
     );
     showToast(`🖼️ บันทึกรูป A4 (${res.scale}x) จำนวน ${res.totalPages} แผ่น (แผ่นละ 9 QR + ลิสต์ข้อมูล) เรียบร้อย!`);
+  }
+}
+
+function saveLinkedStockLotPdfFromModal(lotIdx) {
+  const lot = stockLots[lotIdx];
+  const units = (lot && lot.units) || [];
+  if (units.length === 0) {
+    showToast('⚠️ ล็อตนี้ไม่มีรายการ QR ให้ส่งออกเป็น PDF');
+    return;
+  }
+  if (typeof exportUnitsAsA4Pdf === 'function') {
+    exportUnitsAsA4Pdf(units, {
+      fileBase: `QR_${lot.billNo || lot.id}_${units.length}pcs`
+    });
   }
 }
 
@@ -4887,7 +4914,7 @@ function exportEvidencePDF() {
 
 <!-- [BLOCK:SCRIPT_STOCK_MANAGEMENT] -->
 <script>
-// ==================== STOCK MANAGEMENT, UNIT QR GENERATOR (A4 9-UP + MANIFEST), COPY IMAGE & SHARED REVIEW ENGINE ====================
+// ==================== STOCK MANAGEMENT, UNIT QR GENERATOR (A4 9-UP + PDF PER BILL), COPY IMAGE & SHARED REVIEW ENGINE ====================
 let selectedQRViewLotId = '';
 let pendingStockAIQueue = [];
 let html5QrScannerInstance = null;
@@ -5659,7 +5686,7 @@ function processNextStockAIItem() {
   processNextStockAIItem();
 }
 
-// ==================== STOCK LOTS LIST, QR STICKER (BLACK/COMPACT) & A4 9-UP JPEG EXPORT ====================
+// ==================== STOCK LOTS LIST, QR STICKER (BLACK/COMPACT), A4 JPEG & BILL-GROUPED PDF EXPORT ====================
 function renderStockLots() {
   const container = document.getElementById('stockLotsContainer');
   const statsEl = document.getElementById('stockTotalStats');
@@ -5970,16 +5997,18 @@ function saveSingleQRAsImage(lotIdx, uIdx) {
   showToast(`🖼️ บันทึกรูป JPEG (${scale}x) "${unit.unitCode}" เรียบร้อย`);
 }
 
-// ==================== A4 SHEET EXPORT (9 QR CARDS/PAGE + REMAINING-SPACE QR MANIFEST) ====================
-function exportUnitsAsA4Sheets(units, titlePrefix, fileBase) {
-  if (!Array.isArray(units) || units.length === 0) {
-    showToast('⚠️ ไม่มีรายการ QR ให้บันทึกเป็นรูปภาพ');
-    return 0;
-  }
-
-  const scale = getQRExportScale();
-  const PER_PAGE = 9;
-  const totalPages = Math.ceil(units.length / PER_PAGE);
+// ==================== SHARED A4 PAGE CANVAS BUILDER (9 CARDS/PAGE + REMAINING-SPACE MANIFEST & BILL LINK) ====================
+function buildA4QRPageCanvas(chunk, opts = {}) {
+  const scale = opts.scale || getQRExportScale();
+  const titlePrefix = opts.titlePrefix || 'QR Code';
+  const pageIdx = opts.pageIdx || 0;
+  const totalPages = opts.totalPages || 1;
+  const startIdx = opts.startIdx || 0;
+  const totalUnitsInGroup = opts.totalUnitsInGroup || chunk.length;
+  const billLink = opts.billLink || '';
+  const hasBillImg = Boolean(opts.hasBillImg);
+  const billImgPageNum = opts.billImgPageNum || 0;
+  const isPdfMode = Boolean(opts.isPdfMode);
 
   // Exact A4 portrait proportion (940 x 1329 @ 1x)
   const A4_W = 940;
@@ -5991,113 +6020,182 @@ function exportUnitsAsA4Sheets(units, titlePrefix, fileBase) {
   const padX = Math.round((A4_W - (3 * cardW + 2 * gapX)) / 2);
   const padY = 22;
   const headerH = 38;
+
+  const out = document.createElement('canvas');
+  out.width = A4_W * scale;
+  out.height = A4_H * scale;
+  const ctx = out.getContext('2d');
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, A4_W, A4_H);
+
+  // Sheet Header
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 16px Sarabun, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${titlePrefix} — แผ่นที่ ${pageIdx + 1}/${totalPages}`, padX, padY + 18, A4_W - padX * 2 - 260);
+
+  ctx.font = 'bold 13px Sarabun, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(`QR ในแผ่นนี้: ${chunk.length} รูป (กลุ่มบิลนี้ ${totalUnitsInGroup} รูป)`, A4_W - padX, padY + 18);
+  ctx.textAlign = 'left';
+
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padX, padY + 28);
+  ctx.lineTo(A4_W - padX, padY + 28);
+  ctx.stroke();
+
+  // Draw up to 9 QR cards (3 columns x up to 3 rows)
+  const cardBoxes = [];
+  chunk.forEach((u, i) => {
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const x = padX + col * (cardW + gapX);
+    const y = padY + headerH + row * (cardH + gapY);
+    drawStickerCardOnSheet(ctx, u, scale, x, y, cardW, cardH);
+    cardBoxes.push({ x, y, w: cardW, h: cardH });
+  });
+
+  // Remaining space at the bottom of the A4 sheet: list every QR code on this page
+  const rowsUsed = Math.ceil(chunk.length / 3);
+  const gridBottomY = padY + headerH + rowsUsed * cardH + Math.max(0, rowsUsed - 1) * gapY;
+  const boxX = padX;
+  const boxY = gridBottomY + 16;
+  const boxW = A4_W - padX * 2;
+  const boxH = Math.max(100, A4_H - boxY - 20);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(boxX, boxY, boxW, boxH);
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+  // Manifest Box Title Bar
+  const barH = 30;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(boxX, boxY, boxW, barH);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 13px Sarabun, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`📋 ข้อมูล QR Code ทั้งหมดในกระดาษ A4 แผ่นที่ ${pageIdx + 1}/${totalPages} (${chunk.length} รายการ)`, boxX + 12, boxY + 20, boxW - 260);
+
+  let headerLinkBox = null;
+  if (isPdfMode && hasBillImg && billImgPageNum > 0) {
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 12px Sarabun, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`🧾 กดดูรูปบิลแนบ (หน้า ${billImgPageNum}) ->`, boxX + boxW - 12, boxY + 20);
+    ctx.textAlign = 'left';
+    headerLinkBox = { x: boxX + boxW - 230, y: boxY, w: 230, h: barH };
+  }
+
+  // Optional bottom link strip inside manifest box (shows bill link / attached PDF page reference)
+  const showFooterStrip = Boolean(billLink || (isPdfMode && hasBillImg));
+  const footerStripH = showFooterStrip ? 26 : 0;
+
+  // Table Rows for the 1..9 QRs on this A4 sheet
+  const listStartY = boxY + barH + 6;
+  const availListH = Math.max(30, boxH - barH - footerStripH - 12);
+  const rowH = Math.min(34, Math.max(22, Math.floor(availListH / Math.max(1, chunk.length))));
+
+  chunk.forEach((u, i) => {
+    const ry = listStartY + i * rowH;
+    if (i % 2 === 0) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(boxX + 4, ry, boxW - 8, rowH - 2);
+    }
+
+    const textY = ry + Math.round(rowH * 0.66);
+    const seqNum = startIdx + i + 1;
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 12px Sarabun, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`#${seqNum}`, boxX + 10, textY, 34);
+
+    ctx.font = '12px Sarabun, sans-serif';
+    ctx.fillText(`${u.date || '-'}`, boxX + 48, textY, 82);
+
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(`บิล:${u.billNo || '-'}`, boxX + 134, textY, 125);
+
+    ctx.font = 'bold 12px Sarabun, sans-serif';
+    const specText = `${u.model || '-'} | ล้อ:${u.wheelSize || '-'} | สี:${u.color || '-'}`;
+    ctx.fillText(specText, boxX + 266, textY, boxW - 490);
+
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(`${u.unitCode || '-'}`, boxX + boxW - 214, textY, 118);
+
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 13px monospace';
+    ctx.fillText(`รหัส:${u.costCode || '-'}`, boxX + boxW - 10, textY, 92);
+    ctx.textAlign = 'left';
+  });
+
+  let footerLinkBox = null;
+  if (showFooterStrip) {
+    const fy = boxY + boxH - footerStripH;
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillRect(boxX + 1, fy, boxW - 2, footerStripH - 1);
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(boxX + 1, fy);
+    ctx.lineTo(boxX + boxW - 1, fy);
+    ctx.stroke();
+
+    ctx.fillStyle = '#0369a1';
+    ctx.font = 'bold 11px Sarabun, sans-serif';
+    ctx.textAlign = 'left';
+    const parts = [];
+    if (isPdfMode && hasBillImg && billImgPageNum > 0) {
+      parts.push(`🧾 มีรูปบิลแนบของกลุ่มบิลนี้ใน PDF หน้า ${billImgPageNum}`);
+    }
+    if (billLink) {
+      parts.push(`🔗 ลิงก์บิล: ${billLink}`);
+    }
+    ctx.fillText(parts.join('   |   '), boxX + 10, fy + 17, boxW - 20);
+    footerLinkBox = { x: boxX, y: fy, w: boxW, h: footerStripH };
+  }
+
+  return { canvas: out, a4W: A4_W, a4H: A4_H, cardBoxes, headerLinkBox, footerLinkBox };
+}
+
+// ==================== A4 SHEET JPEG EXPORT (9 QR CARDS/PAGE + REMAINING-SPACE QR MANIFEST) ====================
+function exportUnitsAsA4Sheets(units, titlePrefix, fileBase) {
+  if (!Array.isArray(units) || units.length === 0) {
+    showToast('⚠️ ไม่มีรายการ QR ให้บันทึกเป็นรูปภาพ');
+    return { totalPages: 0, scale: getQRExportScale() };
+  }
+
+  const scale = getQRExportScale();
+  const PER_PAGE = 9;
+  const totalPages = Math.ceil(units.length / PER_PAGE);
   const safeBase = String(fileBase || 'QR_A4').replace(/[^\w\-ก-๙]/g, '_');
 
   for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
     const startIdx = pageIdx * PER_PAGE;
     const chunk = units.slice(startIdx, startIdx + PER_PAGE);
+    const firstBillLink = (chunk.find(u => u.billLink) || {}).billLink || '';
 
-    const out = document.createElement('canvas');
-    out.width = A4_W * scale;
-    out.height = A4_H * scale;
-    const ctx = out.getContext('2d');
-    ctx.scale(scale, scale);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, A4_W, A4_H);
-
-    // Sheet Header
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 16px Sarabun, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(`${titlePrefix} — แผ่นที่ ${pageIdx + 1}/${totalPages}`, padX, padY + 18, A4_W - padX * 2 - 220);
-
-    ctx.font = 'bold 13px Sarabun, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(`QR ในแผ่นนี้: ${chunk.length} รูป (รวมทั้งหมด ${units.length} รูป)`, A4_W - padX, padY + 18);
-    ctx.textAlign = 'left';
-
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(padX, padY + 28);
-    ctx.lineTo(A4_W - padX, padY + 28);
-    ctx.stroke();
-
-    // Draw up to 9 QR cards (3 columns x up to 3 rows)
-    chunk.forEach((u, i) => {
-      const col = i % 3;
-      const row = Math.floor(i / 3);
-      const x = padX + col * (cardW + gapX);
-      const y = padY + headerH + row * (cardH + gapY);
-      drawStickerCardOnSheet(ctx, u, scale, x, y, cardW, cardH);
-    });
-
-    // Remaining space at the bottom of the A4 sheet: list every QR code on this page
-    const rowsUsed = Math.ceil(chunk.length / 3);
-    const gridBottomY = padY + headerH + rowsUsed * cardH + Math.max(0, rowsUsed - 1) * gapY;
-    const boxX = padX;
-    const boxY = gridBottomY + 16;
-    const boxW = A4_W - padX * 2;
-    const boxH = Math.max(80, A4_H - boxY - 20);
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(boxX, boxY, boxW, boxH);
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-    // Manifest Box Title Bar
-    const barH = 30;
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(boxX, boxY, boxW, barH);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 13px Sarabun, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(`📋 ข้อมูล QR Code ทั้งหมดในกระดาษ A4 แผ่นที่ ${pageIdx + 1}/${totalPages} (${chunk.length} รายการ)`, boxX + 12, boxY + 20);
-
-    // Table Rows for the 1..9 QRs on this A4 sheet
-    const listStartY = boxY + barH + 6;
-    const availListH = boxH - barH - 12;
-    const rowH = Math.min(34, Math.max(24, Math.floor(availListH / Math.max(1, chunk.length))));
-
-    chunk.forEach((u, i) => {
-      const ry = listStartY + i * rowH;
-      if (i % 2 === 0) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(boxX + 4, ry, boxW - 8, rowH - 2);
-      }
-
-      const textY = ry + Math.round(rowH * 0.66);
-      const seqNum = startIdx + i + 1;
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 12px Sarabun, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(`#${seqNum}`, boxX + 10, textY, 34);
-
-      ctx.font = '12px Sarabun, sans-serif';
-      ctx.fillText(`${u.date || '-'}`, boxX + 48, textY, 82);
-
-      ctx.font = 'bold 12px monospace';
-      ctx.fillText(`บิล:${u.billNo || '-'}`, boxX + 134, textY, 125);
-
-      ctx.font = 'bold 12px Sarabun, sans-serif';
-      const specText = `${u.model || '-'} | ล้อ:${u.wheelSize || '-'} | สี:${u.color || '-'}`;
-      ctx.fillText(specText, boxX + 266, textY, boxW - 490);
-
-      ctx.font = 'bold 12px monospace';
-      ctx.fillText(`${u.unitCode || '-'}`, boxX + boxW - 214, textY, 118);
-
-      ctx.textAlign = 'right';
-      ctx.font = 'bold 13px monospace';
-      ctx.fillText(`รหัส:${u.costCode || '-'}`, boxX + boxW - 10, textY, 92);
-      ctx.textAlign = 'left';
+    const rendered = buildA4QRPageCanvas(chunk, {
+      titlePrefix,
+      pageIdx,
+      totalPages,
+      startIdx,
+      totalUnitsInGroup: units.length,
+      scale,
+      billLink: firstBillLink,
+      hasBillImg: false,
+      isPdfMode: false
     });
 
     const pageSuffix = totalPages > 1 ? `_A4_Page${pageIdx + 1}of${totalPages}` : '_A4';
     const filename = `${safeBase}${pageSuffix}_${scale}x.jpg`;
-    const dataUrl = out.toDataURL('image/jpeg', 0.95);
+    const dataUrl = rendered.canvas.toDataURL('image/jpeg', 0.95);
     setTimeout(() => {
       const link = document.createElement('a');
       link.download = filename;
@@ -6131,6 +6229,268 @@ function saveAllQRAsImage() {
     `QR_${lot.billNo || lot.id}_${units.length}pcs`
   );
   showToast(`🖼️ บันทึกรูป A4 (${res.scale}x) จำนวน ${res.totalPages} แผ่น (แผ่นละ 9 QR + ลิสต์ข้อมูล) เรียบร้อย!`);
+}
+
+// ==================== PDF EXPORT FOR QR (PER-BILL GROUP ISOLATION + ATTACHED BILL PHOTO & LINK) ====================
+function groupUnitsByBill(units) {
+  const map = new Map();
+  (units || []).forEach(u => {
+    const rawBill = String(u.billNo || '').trim();
+    const hasRealBill = Boolean(rawBill && rawBill !== '-');
+    const key = hasRealBill ? `BILL:${rawBill.toLowerCase()}` : `LOT:${String(u.lotId || 'SINGLE')}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        billNo: hasRealBill ? rawBill : '-',
+        lotId: u.lotId || '',
+        date: (u.date && u.date !== '-') ? u.date : '-',
+        billLink: u.billLink || '',
+        units: []
+      });
+    }
+    const grp = map.get(key);
+    if (!grp.billLink && u.billLink) grp.billLink = u.billLink;
+    if (!grp.lotId && u.lotId) grp.lotId = u.lotId;
+    if (grp.date === '-' && u.date && u.date !== '-') grp.date = u.date;
+    grp.units.push(u);
+  });
+  return Array.from(map.values());
+}
+
+function getImageFitBoxMm(dataUrl, maxW, maxH) {
+  return new Promise((resolve) => {
+    if (!dataUrl) {
+      resolve({ w: maxW, h: maxH });
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const iw = img.naturalWidth || img.width || maxW;
+      const ih = img.naturalHeight || img.height || maxH;
+      const ratio = Math.min(maxW / iw, maxH / ih);
+      resolve({
+        w: Math.max(20, iw * ratio),
+        h: Math.max(20, ih * ratio)
+      });
+    };
+    img.onerror = () => resolve({ w: maxW, h: maxH });
+    img.src = dataUrl;
+  });
+}
+
+async function exportUnitsAsA4Pdf(units, opts = {}) {
+  if (!Array.isArray(units) || units.length === 0) {
+    showToast('⚠️ ไม่มีรายการ QR ให้ส่งออกเป็น PDF');
+    return null;
+  }
+  if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+    alert('❌ ไม่พบไลบรารี jsPDF (โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ต)');
+    return null;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const scale = getQRExportScale();
+  const PER_PAGE = 9;
+  const billGroups = groupUnitsByBill(units);
+
+  let pdfPageCount = 0;
+  let attachedBillsCount = 0;
+
+  const safeLink = (xMm, yMm, wMm, hMm, linkOpts) => {
+    try {
+      doc.link(xMm, yMm, wMm, hMm, linkOpts);
+    } catch (e) {}
+  };
+
+  const toMmRect = (box, a4W, a4H) => ([
+    (box.x * 210) / a4W,
+    (box.y * 297) / a4H,
+    (box.w * 210) / a4W,
+    (box.h * 297) / a4H
+  ]);
+
+  for (const group of billGroups) {
+    const cleanBillForLookup = (group.billNo && group.billNo !== '-') ? group.billNo : '';
+    const billInfo = findLinkedBillInfo(cleanBillForLookup, group.lotId);
+    const billImgData = (billInfo && billInfo.imageData) || '';
+    const hasBillImg = Boolean(billImgData);
+
+    const resolvedLink = group.billLink || (cleanBillForLookup ? buildBillDeepLink(cleanBillForLookup, group.lotId) : (group.lotId ? buildBillDeepLink('', group.lotId) : ''));
+    const isHttpLink = /^https?:\/\//i.test(resolvedLink);
+
+    const groupTotalPages = Math.ceil(group.units.length / PER_PAGE);
+    const groupStartPdfPage = pdfPageCount + 1;
+    const billImgPdfPage = hasBillImg ? (groupStartPdfPage + groupTotalPages) : 0;
+    const groupTitle = `บิล: ${group.billNo || '-'} | วันที่: ${group.date || '-'}`;
+
+    // Each bill group ALWAYS starts on a fresh page (never mixes QRs from other bills on leftover space)
+    for (let p = 0; p < groupTotalPages; p++) {
+      if (pdfPageCount > 0) doc.addPage();
+      pdfPageCount += 1;
+
+      const startIdx = p * PER_PAGE;
+      const chunk = group.units.slice(startIdx, startIdx + PER_PAGE);
+
+      const rendered = buildA4QRPageCanvas(chunk, {
+        titlePrefix: groupTitle,
+        pageIdx: p,
+        totalPages: groupTotalPages,
+        startIdx,
+        totalUnitsInGroup: group.units.length,
+        scale,
+        billLink: resolvedLink,
+        hasBillImg,
+        billImgPageNum: billImgPdfPage,
+        isPdfMode: true
+      });
+
+      const pageDataUrl = rendered.canvas.toDataURL('image/jpeg', 0.92);
+      doc.addImage(pageDataUrl, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+
+      // Attach interactive PDF links (jump to attached bill page and/or open external URL)
+      if (hasBillImg && billImgPdfPage > 0) {
+        if (rendered.headerLinkBox) {
+          const [rx, ry, rw, rh] = toMmRect(rendered.headerLinkBox, rendered.a4W, rendered.a4H);
+          safeLink(rx, ry, rw, rh, { pageNumber: billImgPdfPage });
+        }
+        rendered.cardBoxes.forEach(cb => {
+          const [rx, ry, rw, rh] = toMmRect(cb, rendered.a4W, rendered.a4H);
+          safeLink(rx, ry, rw, rh, { pageNumber: billImgPdfPage });
+        });
+        if (rendered.footerLinkBox) {
+          const [rx, ry, rw, rh] = toMmRect(rendered.footerLinkBox, rendered.a4W, rendered.a4H);
+          safeLink(rx, ry, rw, rh, isHttpLink ? { url: resolvedLink } : { pageNumber: billImgPdfPage });
+        }
+      } else if (isHttpLink) {
+        rendered.cardBoxes.forEach(cb => {
+          const [rx, ry, rw, rh] = toMmRect(cb, rendered.a4W, rendered.a4H);
+          safeLink(rx, ry, rw, rh, { url: resolvedLink });
+        });
+        if (rendered.footerLinkBox) {
+          const [rx, ry, rw, rh] = toMmRect(rendered.footerLinkBox, rendered.a4W, rendered.a4H);
+          safeLink(rx, ry, rw, rh, { url: resolvedLink });
+        }
+      }
+    }
+
+    // Attach the real Bill Photo page right after this bill group's QR pages (if available)
+    if (hasBillImg) {
+      doc.addPage();
+      pdfPageCount += 1;
+      attachedBillsCount += 1;
+
+      const asciiBill = String(group.billNo || group.lotId || '-').replace(/[^\x20-\x7E]/g, '') || '-';
+      const asciiDate = String(group.date || '-').replace(/[^\x20-\x7E]/g, '') || '-';
+
+      doc.setFillColor(30, 41, 59);
+      doc.rect(10, 10, 190, 22, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(13);
+      doc.text(`BILL ATTACHMENT | Bill: ${asciiBill}`, 14, 19);
+      doc.setFontSize(9.5);
+      doc.text(`Date: ${asciiDate} | QR Group: ${group.units.length} pcs (Pages ${groupStartPdfPage}-${groupStartPdfPage + groupTotalPages - 1})`, 14, 27);
+
+      // Back button link to the QR page of this bill group
+      doc.setFillColor(56, 189, 248);
+      doc.rect(152, 13, 44, 14, 'F');
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(9);
+      doc.text(`Back to QR (P.${groupStartPdfPage})`, 155, 22);
+      safeLink(152, 13, 44, 14, { pageNumber: groupStartPdfPage });
+
+      const fit = await getImageFitBoxMm(billImgData, 186, 248);
+      const imgX = 10 + (190 - fit.w) / 2;
+      try {
+        doc.addImage(billImgData, 'JPEG', imgX, 36, fit.w, fit.h, undefined, 'FAST');
+      } catch (e) {
+        doc.setTextColor(200, 0, 0);
+        doc.setFontSize(11);
+        doc.text('Error rendering attached bill image for ' + asciiBill, 15, 50);
+      }
+
+      if (isHttpLink) {
+        doc.setTextColor(3, 105, 161);
+        doc.setFontSize(8.5);
+        doc.text(`Link: ${resolvedLink}`, 12, 291);
+        safeLink(10, 286, 190, 8, { url: resolvedLink });
+      }
+    }
+  }
+
+  const safeBase = String(opts.fileBase || 'QR_A4').replace(/[^\w\-ก-๙]/g, '_');
+  const fileName = `${safeBase}_${new Date().toISOString().split('T')[0]}.pdf`;
+  doc.save(fileName);
+
+  showToast(`📄 ส่งออก PDF สำเร็จ! ${pdfPageCount} หน้า (${billGroups.length} กลุ่มบิล | แนบรูปบิล ${attachedBillsCount} บิล)`);
+  return { totalPages: pdfPageCount, billGroups: billGroups.length, attachedBills: attachedBillsCount };
+}
+
+function saveAllQRAsPdf() {
+  if (stockLots.length === 0) {
+    showToast('⚠️ ยังไม่มีรายการ QR ให้ส่งออกเป็น PDF');
+    return;
+  }
+  let lotIdx = stockLots.findIndex(l => l.id === selectedQRViewLotId);
+  if (lotIdx < 0) lotIdx = stockLots.length - 1;
+  const lot = stockLots[lotIdx];
+  const units = (lot && lot.units) || [];
+  if (units.length === 0) {
+    showToast('⚠️ ล็อตนี้ไม่มีรายการ QR');
+    return;
+  }
+  exportUnitsAsA4Pdf(units, {
+    fileBase: `QR_${lot.billNo || lot.id}_${units.length}pcs`
+  });
+}
+
+function exportAllStockLotsToPdf() {
+  if (!stockLots || stockLots.length === 0) {
+    showToast('⚠️ ยังไม่มีล็อตสต็อกให้ส่งออกเป็น PDF');
+    return;
+  }
+  const filterVal = (document.getElementById('stockLotFilterInput')?.value || '').trim().toLowerCase();
+  const matchedLots = stockLots.filter(lot => {
+    if (!filterVal) return true;
+    const hay = [
+      lot.billNo,
+      lot.date,
+      lot.vendorCustomer,
+      lot.note,
+      lot.actionType,
+      ...(lot.groups || []).map(g => `${g.model} ${g.color} ${g.wheel_size} ${g.costCode}`)
+    ].join(' ').toLowerCase();
+    return hay.includes(filterVal);
+  });
+
+  const allUnits = [];
+  matchedLots.forEach(lot => {
+    (lot.units || []).forEach(u => allUnits.push(u));
+  });
+  if (allUnits.length === 0) {
+    showToast('⚠️ ไม่พบรายการ QR ที่ตรงตามตัวกรอง');
+    return;
+  }
+
+  exportUnitsAsA4Pdf(allUnits, {
+    fileBase: `QR_AllLots_${matchedLots.length}bills_${allUnits.length}pcs`
+  });
+}
+
+function saveAllSnapshotQRsAsPdf(recIdx) {
+  const snap = records[recIdx] && records[recIdx].stockScanSnapshot;
+  if (!snap || !Array.isArray(snap.items)) {
+    showToast('⚠️ ไม่พบข้อมูลผลนับสต็อก');
+    return;
+  }
+  const units = snap.items.filter(it => it.qrPayload);
+  if (units.length === 0) {
+    showToast('⚠️ ผลนับนี้ไม่มีรหัส QR เดิมเก็บไว้ (บันทึกจากเวอร์ชันเก่า)');
+    return;
+  }
+  exportUnitsAsA4Pdf(units, {
+    fileBase: `QR_Snapshot_${snap.date || 'scan'}_${units.length}pcs`
+  });
 }
 
 // ==================== STOCK EDIT MODAL & REAL BILL IMAGE UPLOAD ====================
@@ -7089,7 +7449,7 @@ function deleteStockScanLog(scanIdx) {
   showToast('🗑️ ลบประวัติสแกนแล้ว');
 }
 
-// ==================== STOCK SNAPSHOT MODAL (BILL SUMMARY, ORIGINAL QR, A4 JPEG EXPORT, RESTORE) ====================
+// ==================== STOCK SNAPSHOT MODAL (BILL SUMMARY, ORIGINAL QR, A4 JPEG/PDF EXPORT, RESTORE) ====================
 function snapshotFmtBaht(n) {
   return (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 });
 }
