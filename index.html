@@ -5,14 +5,14 @@
 - [BLOCK:MAIN_ALERTS_AND_SUMMARY] : ศูนย์แจ้งเตือนความเสี่ยงทางกฎหมายและการ์ดสรุปยอดรายรับ-รายจ่าย-กำไรทางภาษี
 - [BLOCK:MAIN_TABLES_AND_TABS] : แถบสลับชุดข้อมูล ปุ่มเครื่องมือ ตารางบัญชีหลังบ้าน (รวมรหัสบิล) และตารางรายงานสรรพากร 6 คอลัมน์
 - [BLOCK:STOCK_MANAGEMENT_VIEW] : หน้าจัดการสต็อก สร้าง QR Code รายหน่วย พิมพ์/เซฟเป็นรูป JPEG เลือกความละเอียดได้ กล้องสแกนและอัปโหลดหลายรูปหลาย QR ธีมโกดัง/ส่งประกอบ ประวัติสแกน พร้อมปุ่มรีเซ็ตหน้านี้ ปุ่มล้างรายการสแกน และปุ่มล้างล็อตสต็อกทั้งหมด
-- [BLOCK:MODALS_AND_TOAST] : หน้าต่างป๊อปอัป (บันทึก/แก้ไขรายการ พร้อมกล่องสรุปผลนับสต็อก, ซิงค์บิลซ้ำ, แก้ไขสต็อก+แนบรูปบิล, ดูรูปบิลจริง, ดูรูปสลิป, จัดการรายชื่อผู้คีย์, หน้าต่างดูรายละเอียดผลนับสต็อกที่บันทึกไว้: สรุปบิลที่ยังมีสินค้า/QR เดิม/เซฟ JPG/กู้เป็นล็อต) และกล่องแจ้งเตือน Toast
+- [BLOCK:MODALS_AND_TOAST] : หน้าต่างป๊อปอัป (บันทึก/แก้ไขรายการ พร้อมโครงสร้างโหมดสแกนบิลสินค้าสำหรับรับสินค้าเข้า และกล่องสรุปผลนับสต็อก, ซิงค์บิลซ้ำ, ตรวจแก้บิล/ลิสต์สินค้าก่อนออก QR, แก้ไขสต็อก+แนบและก๊อปปี้รูปบิล, ดูรูปบิลจริง+ก๊อปปี้รูป, ดูรูปสลิป+ก๊อปปี้รูป, จัดการรายชื่อผู้คีย์, หน้าต่างดูรายละเอียดผลนับสต็อกที่บันทึกไว้) และกล่องแจ้งเตือน Toast
 - [BLOCK:SCRIPT_STATE_AND_STORAGE] : การจัดการ State เริ่มต้นระบบ สต็อก รหัสต้นทุน การสลับหน้า การบันทึก LocalStorage และตัววัดความจุพื้นที่
 - [BLOCK:SCRIPT_USER_AND_CLIPBOARD] : ระบบจัดการรายชื่อผู้คีย์ข้อมูล ฟังก์ชันคลิปบอร์ด พร้อมกลาง และพร้อมเฉพาะหน้าสต็อก
 - [BLOCK:SCRIPT_AI_IMPORT_AND_TAX] : ระบบนำเข้า JSON จาก AI พร้อมกลาง ตรวจเลขบิลซ้ำ Smart Merge เชื่อมรูปบิลจริง และตรรกะคำนวณภาษี-ความเสี่ยงทางกฎหมาย
 - [BLOCK:SCRIPT_RENDER_TABLES] : ระบบแสดงผลตารางชุดที่ 1 (รวมคอลัมน์รหัสบิล ปุ่มสรุปบิล/QR เดิม และชิปลิงก์บิลในช่องรายละเอียด) และชุดที่ 2 พร้อมสรุปยอดและรายการแจ้งเตือน
-- [BLOCK:SCRIPT_MODAL_AND_IMAGES] : การจัดการหน้าต่างบันทึก/แก้ไขรายการ (รวมรหัสบิล กล่องสรุปผลนับสต็อก และการคงค่า stockScanSnapshot) คอลัมน์เสริม การบีบอัดรูปภาพสลิป และตัวดูรูป
+- [BLOCK:SCRIPT_MODAL_AND_IMAGES] : การจัดการหน้าต่างบันทึก/แก้ไขรายการ (รวมรหัสบิล โหมดสแกนบิลสินค้าสำหรับรับสินค้าเข้า เชื่อมล็อตสต็อก/ตรวจแก้บิลก่อนออก QR/ดูลิสต์สินค้าและเซฟ QR แบบ A4 กล่องสรุปผลนับสต็อก และการคงค่า stockScanSnapshot/linkedStockLotId) คอลัมน์เสริม การบีบอัดรูปภาพสลิป และตัวดูรูป
 - [BLOCK:SCRIPT_EXCEL_AND_PDF] : ระบบนำเข้า/ส่งออกไฟล์ Excel (รวมชีตสต็อก) พร้อมชีต AI Guide และระบบส่งออก PDF รวมหลักฐานสลิป
-- [BLOCK:SCRIPT_STOCK_MANAGEMENT] : ระบบจัดการสต็อก การแตก QR รายหน่วย (ตัวหนังสือดำ/ไม่มีคำว่ารหัสต้นทุน) เซฟ JPEG ตามสเกล สแกนหลาย QR ในหลายรูป คัดแยกซ้ำ เทียบนับจริง ลิงก์รูปบิลจริง ดันเข้าบัญชีหลังบ้านภายหลัง บันทึกผลนับแบบ Snapshot (ข้อมูลครบ+QR เดิม+สรุปบิลที่ยังมีสินค้า) ล้าง/รีเซ็ตหน้าสต็อก และกู้ Snapshot เป็นล็อตสต็อก
+- [BLOCK:SCRIPT_STOCK_MANAGEMENT] : ระบบจัดการสต็อก ตัวกลางตรวจแก้บิลและลิสต์สินค้าก่อนออก QR (ใช้ร่วมกับโหมดแก้ไขรับสินค้าเข้าได้) การแตก QR รายหน่วย เซฟรูปแบบกระดาษ A4 แผ่นละ 9 รูปพร้อมลิสต์ข้อมูล QR ในแผ่น ก๊อปปี้รูปบิลเข้า Clipboard สแกนหลาย QR ในหลายรูป คัดแยกซ้ำ เทียบนับจริง ลิงก์รูปบิลจริง ดันเข้าบัญชีหลังบ้านภายหลัง บันทึกผลนับแบบ Snapshot และกู้ Snapshot เป็นล็อตสต็อก
 [/TOC] -->
 
 <!-- [BLOCK:HEAD_AND_STYLES] -->
@@ -857,9 +857,81 @@
           <input type="file" id="f_imageInput" accept="image/*" onchange="handleSlipImageUpload(event)" class="text-xs">
           <input type="text" id="f_rawInput" placeholder="ชื่อไฟล์หรือข้อความดิบอ้างอิง" class="flex-1 border rounded p-1.5 text-xs bg-white min-w-[140px]">
         </div>
-        <div id="modalImagePreviewBox" class="mt-2 hidden flex items-center gap-3">
+        <div id="modalImagePreviewBox" class="mt-2 hidden flex flex-wrap items-center gap-3">
           <img id="modalImagePreview" src="" class="h-16 w-16 object-cover rounded border">
+          <button type="button" onclick="typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(currentModalImageBase64 || document.getElementById('modalImagePreview').src)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold shadow-sm">
+            📋 ก๊อปปี้รูปให้ AI
+          </button>
           <button type="button" onclick="removeCurrentModalImage()" class="text-xs text-red-600 underline">ลบรูปภาพนี้</button>
+        </div>
+      </div>
+
+      <!-- Stock Bill Scan Mode Box (shown when type === 'รับสินค้าเข้า') -->
+      <div id="modalStockBillScanBox" class="hidden md:col-span-2 bg-sky-50 border-2 border-sky-400 rounded-xl p-3.5 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-2">
+          <div>
+            <h4 class="font-bold text-sky-900 text-sm">📦 โหมดสแกนบิลสินค้าเป็นรายการ &amp; ออก QR (เชื่อมกับระบบจัดการสต็อก)</h4>
+            <p class="text-[11px] text-slate-600">ก๊อปรูปบิล + คำสั่ง Prompt ไปให้ AI แยกสินค้า แล้วนำรหัส JSON มาแปลงเป็นบิลตรวจแก้ก่อนยืนยันออก QR</p>
+          </div>
+          <span id="mbs_lotStatusBadge" class="px-2.5 py-1 rounded-full font-bold bg-white border border-sky-300 text-sky-800">ยังไม่ได้ออก QR</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Left: Attached Bill Photo (side-by-side with Prompt) + Copy Image + AI Prompt -->
+          <div class="bg-white rounded-xl p-2.5 border border-sky-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-800">🧾 รูปบิลที่แนบไว้</span>
+              <button type="button" id="mbs_copyImgBtn" onclick="typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(currentModalImageBase64)" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] shadow-sm">
+                📋 ก๊อปปี้รูปบิล
+              </button>
+            </div>
+            <div id="mbs_billImgWrap" class="hidden flex items-center gap-2.5 bg-slate-50 p-2 rounded-lg border">
+              <img id="mbs_billImg" src="" class="h-24 w-24 object-contain rounded border bg-white cursor-pointer" onclick="typeof openStockBillViewer === 'function' && openStockBillViewer(document.getElementById('f_billNo')?.value || '', '')">
+              <div class="space-y-1.5 flex-1">
+                <div class="text-[11px] text-slate-600">กด "ก๊อปปี้รูปบิล" แล้วนำไปวางคู่กับ Prompt ในแชต AI ได้เลย</div>
+                <button type="button" onclick="typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(currentModalImageBase64)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-2 rounded-lg text-xs shadow">
+                  📋 ก๊อปปี้รูปบิลไปวางใน AI
+                </button>
+              </div>
+            </div>
+            <div id="mbs_noBillImgMsg" class="text-[11px] text-slate-400 bg-slate-50 p-2 rounded-lg border border-dashed text-center">
+              ยังไม่มีรูปบิลแนบในรายการนี้ (แนบรูปด้านบนเพื่อก๊อปปี้ส่งให้ AI ได้ทันที)
+            </div>
+
+            <div class="pt-1 border-t border-slate-100 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="font-bold text-sky-900">🤖 คำสั่ง Prompt โหมดสแกนบิลสินค้า</label>
+                <button type="button" onclick="copyText('mbs_promptInput', 'คัดลอก Prompt สแกนบิลสินค้าเรียบร้อย!')" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]">
+                  📋 ก๊อป Prompt
+                </button>
+              </div>
+              <textarea id="mbs_promptInput" rows="3" class="w-full border border-sky-300 rounded-lg p-2 text-[11px] bg-sky-50/40 text-slate-700 focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <!-- Right: Paste JSON -> Convert to Editable Bill Review -> Confirm & Generate QR -->
+          <div class="bg-white rounded-xl p-2.5 border border-indigo-200 flex flex-col justify-between space-y-2">
+            <div class="space-y-1.5">
+              <label class="font-bold text-indigo-900 block">📥 วางรหัส JSON ที่ AI คายออกมาที่นี่</label>
+              <textarea id="mbs_jsonInput" rows="5" placeholder='วาง JSON ที่ AI ตอบกลับตรงนี้ แล้วกด "แปลงเป็นบิล &amp; ตรวจแก้"' class="w-full border border-indigo-300 rounded-lg p-2 text-xs bg-indigo-50/30 text-slate-800 focus:outline-none"></textarea>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="pasteToInput('mbs_jsonInput')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border font-bold py-2 rounded-lg text-xs">
+                📥 วาง
+              </button>
+              <button type="button" onclick="clearInput('mbs_jsonInput')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-2 rounded-lg text-xs">
+                🧹 ล้าง
+              </button>
+              <button type="button" onclick="typeof parseModalBillScanJson === 'function' ? parseModalBillScanJson() : showToast('ฟีเจอร์สแกนบิลกำลังโหลด')" class="col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-2 rounded-lg text-xs shadow">
+                🔍 แปลงเป็นบิล &amp; ตรวจแก้
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated / Linked Product List & QR Actions for this Record -->
+        <div id="mbs_linkedLotBox" class="bg-white rounded-xl p-2.5 border border-sky-200 space-y-2">
+          <div class="text-slate-400 text-center py-2">ยังไม่มีลิสต์สินค้าจากการสแกนบิลในรายการนี้</div>
         </div>
       </div>
 
@@ -888,9 +960,14 @@
 <!-- MODAL 2: IMAGE VIEWER -->
 <div id="imageViewerModal" class="fixed inset-0 bg-black/85 z-50 hidden flex flex-col items-center justify-center p-4">
   <div class="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
-    <div class="p-3 bg-slate-900 text-white flex justify-between items-center">
-      <span id="viewerCaption" class="font-bold text-sm">หลักฐานอ้างอิง</span>
-      <button onclick="closeModal('imageViewerModal')" class="text-2xl font-bold px-2">&times;</button>
+    <div class="p-3 bg-slate-900 text-white flex justify-between items-center gap-2">
+      <span id="viewerCaption" class="font-bold text-sm truncate">หลักฐานอ้างอิง</span>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(document.getElementById('viewerImg').src)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
+          📋 ก๊อปปี้รูปให้ AI
+        </button>
+        <button onclick="closeModal('imageViewerModal')" class="text-2xl font-bold px-2">&times;</button>
+      </div>
     </div>
     <div class="p-4 flex justify-center bg-slate-100 max-h-[75vh] overflow-auto">
       <img id="viewerImg" src="" class="max-w-full max-h-[70vh] object-contain rounded shadow">
@@ -1076,8 +1153,11 @@
         </label>
         <input type="file" id="se_billImageInput" accept="image/*" onchange="typeof handleStockEditBillImage === 'function' && handleStockEditBillImage(event)" class="text-xs">
       </div>
-      <div id="se_billImagePreviewBox" class="hidden flex items-center gap-3 pt-1">
+      <div id="se_billImagePreviewBox" class="hidden flex flex-wrap items-center gap-3 pt-1">
         <img id="se_billImagePreview" src="" class="h-16 w-16 object-cover rounded border">
+        <button type="button" onclick="typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(currentStockEditBillImage || document.getElementById('se_billImagePreview').src)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold shadow-sm">
+          📋 ก๊อปปี้รูปบิลให้ AI
+        </button>
         <button type="button" onclick="typeof removeStockEditBillImage === 'function' && removeStockEditBillImage()" class="text-red-600 underline font-semibold">ลบรูปบิลนี้</button>
       </div>
     </div>
@@ -1125,7 +1205,10 @@
           <span>📷 แนบ/เปลี่ยนรูปบิล</span>
           <input type="file" id="bv_attachInput" accept="image/*" class="hidden" onchange="typeof handleBillViewerAttach === 'function' && handleBillViewerAttach(event)">
         </label>
-        <button type="button" id="bv_openAccountingBtn" onclick="typeof jumpToLinkedAccountingRecord === 'function' && jumpToLinkedAccountingRecord()" class="hidden btn-touch bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
+        <button type="button" id="bv_copyImgBtn" onclick="typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(document.getElementById('billViewerImg').src)" class="hidden btn-touch bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
+          📋 ก๊อปปี้รูปบิลให้ AI
+        </button>
+        <button type="button" id="bv_openAccountingBtn" onclick="typeof jumpToLinkedAccountingRecord === 'function' && jumpToLinkedAccountingRecord()" class="hidden btn-touch bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
           📊 เปิดรายการในบัญชีหลังบ้าน
         </button>
       </div>
@@ -1170,7 +1253,7 @@
         <option value="3">3x</option>
       </select>
       <button type="button" onclick="renderSnapshotQRPreview(activeSnapshotRecIdx)" class="btn-touch bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-xl text-xs shadow">🏷️ แสดง QR เดิมทั้งหมด</button>
-      <button type="button" onclick="saveAllSnapshotQRsAsImage(activeSnapshotRecIdx)" class="btn-touch bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-xl text-xs shadow">🖼️ เซฟ QR เดิมเป็นรูป (JPG)</button>
+      <button type="button" onclick="saveAllSnapshotQRsAsImage(activeSnapshotRecIdx)" class="btn-touch bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-xl text-xs shadow">🖼️ เซฟ QR เดิมเป็นรูป (A4)</button>
       <button type="button" onclick="restoreSnapshotToStockLot(activeSnapshotRecIdx)" class="btn-touch bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-2 rounded-xl text-xs shadow">📥 กู้เป็นล็อตสต็อก</button>
       <button type="button" onclick="closeModal('stockSnapshotModal')" class="btn-touch bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs ml-auto">ปิด</button>
     </div>
@@ -1178,8 +1261,87 @@
   </div>
 </div>
 
+<!-- MODAL 11: SHARED STOCK BILL REVIEW & EDIT LIST BEFORE QR GENERATION -->
+<div id="stockReviewModal" class="fixed inset-0 bg-slate-900/75 z-[72] hidden flex items-center justify-center p-3 overflow-y-auto">
+  <div class="bg-white rounded-2xl max-w-4xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-emerald-500">
+    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2.5">
+      <div>
+        <div class="flex items-center gap-2">
+          <h3 class="text-lg font-bold text-emerald-900">🧾 ตรวจเช็คและแก้ไขบิลสินค้าก่อนยืนยันออก QR</h3>
+          <span id="sr_queueBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"></span>
+        </div>
+        <p class="text-xs text-slate-600 mt-0.5">ตรวจสอบรุ่น ขนาดล้อ สี จำนวน และราคาทุน — แก้ไข เพิ่ม หรือลบแถวได้ก่อนกดยืนยันเจน QR Code</p>
+      </div>
+      <button type="button" onclick="typeof cancelStockReviewDraft === 'function' ? cancelStockReviewDraft() : closeModal('stockReviewModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-1">&times;</button>
+    </div>
+
+    <!-- Attached Bill Image Thumbnail + Copy Button (if any) -->
+    <div id="sr_billImgBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-wrap items-center gap-3">
+      <img id="sr_billImg" src="" class="h-20 w-20 object-contain rounded border bg-white">
+      <div class="text-xs space-y-1 flex-1">
+        <div class="font-bold text-slate-800">🧾 รูปบิลอ้างอิงที่แนบไว้ (เทียบตรวจรายการได้ทันที)</div>
+        <button type="button" onclick="typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(document.getElementById('sr_billImg').src)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-sm">
+          📋 ก๊อปปี้รูปบิลให้ AI
+        </button>
+      </div>
+    </div>
+
+    <!-- Bill Header Metadata -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+      <div>
+        <label class="font-bold block mb-1">เลขบิล (รหัสบิล)</label>
+        <input type="text" id="sr_billNo" class="w-full border rounded-lg p-2 font-mono bg-white" placeholder="เช่น INV-001">
+      </div>
+      <div>
+        <label class="font-bold block mb-1">วันที่</label>
+        <input type="date" id="sr_date" class="w-full border rounded-lg p-2 bg-white">
+      </div>
+      <div>
+        <label class="font-bold block mb-1">คู่ค้า / ร้านค้า</label>
+        <input type="text" id="sr_vendor" class="w-full border rounded-lg p-2 bg-white" placeholder="ชื่อร้านค้า/ซัพพลายเออร์">
+      </div>
+      <div>
+        <label class="font-bold block mb-1">ยอดเงินรวมบิล (บาท)</label>
+        <div class="flex gap-1">
+          <input type="number" step="0.01" id="sr_totalAmount" class="w-full border rounded-lg p-2 font-bold text-right bg-white">
+          <button type="button" onclick="typeof syncStockReviewTotalFromItems === 'function' && syncStockReviewTotalFromItems()" title="ดึงยอดรวมจากรายการสินค้า" class="bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold px-2 rounded-lg border border-sky-300 whitespace-nowrap">
+            🧮 คำนวณ
+          </button>
+        </div>
+      </div>
+      <div class="sm:col-span-2 lg:col-span-4">
+        <label class="font-bold block mb-1">หมายเหตุ / รายละเอียดบิล</label>
+        <input type="text" id="sr_note" class="w-full border rounded-lg p-2 bg-white" placeholder="สรุปรายละเอียดบิล">
+      </div>
+    </div>
+
+    <!-- Editable Items List -->
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-slate-800">
+          📋 รายการสินค้าในบิล (<span id="sr_itemCountLabel" class="text-emerald-700">0</span> รายการ | รวม <span id="sr_qtyTotalLabel" class="text-indigo-700">0</span> ชิ้น | มูลค่ารวม <span id="sr_calcTotalLabel" class="text-sky-700">0.00 ฿</span>)
+        </div>
+        <button type="button" onclick="typeof addStockReviewRow === 'function' && addStockReviewRow()" class="btn-touch bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow">
+          ➕ เพิ่มรายการสินค้า
+        </button>
+      </div>
+
+      <div id="sr_itemsContainer" class="max-h-[40vh] overflow-y-auto border rounded-xl divide-y divide-slate-200 bg-slate-50/70 p-2 space-y-2"></div>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t">
+      <button type="button" onclick="typeof cancelStockReviewDraft === 'function' && cancelStockReviewDraft()" class="btn-touch px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">
+        ยกเลิก / ข้ามบิลนี้
+      </button>
+      <button type="button" onclick="typeof confirmStockReviewAndGenerateQR === 'function' && confirmStockReviewAndGenerateQR()" class="btn-big px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+        ✅ ยืนยันบิล &amp; สร้าง QR Code รายหน่วย
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST NOTIFICATION -->
-<div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold border border-slate-700"></div>
+<div id="toastBox" class="fixed bottom-5 right-5 z-[80] hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold border border-slate-700"></div>
 <!-- [/BLOCK:MODALS_AND_TOAST] -->
 
 <!-- [BLOCK:SCRIPT_STATE_AND_STORAGE] -->
@@ -3287,6 +3449,7 @@ let multiSelectRows = new Set();
 let activeHeaderColKey = '';
 let activeHeaderCustomIdx = -1;
 let fullTextTargetRow = -1;
+let currentModalLinkedLotId = '';
 
 function modalEsc(str) {
   if (str === null || str === undefined) return '';
@@ -3405,10 +3568,279 @@ function onModalTypeChange() {
   } else if ((resolved === 'รายจ่าย' || resolved === 'รับสินค้าเข้า') && isNew && verSel.value === 'ไม่ต้องมีเอกสาร') {
     verSel.value = 'รอตรวจ';
   }
+
+  renderModalStockBillScanBox();
 }
 
 function onModalCustomTypeInput() {
   applyModalTheme(getResolvedModalType());
+  renderModalStockBillScanBox();
+}
+
+// ==================== STOCK BILL SCAN MODE INSIDE ENTRY MODAL ("รับสินค้าเข้า") ====================
+function findLinkedLotForEntryModal() {
+  if (!Array.isArray(stockLots)) return { lotIdx: -1, lot: null };
+
+  if (currentModalLinkedLotId) {
+    const byId = stockLots.findIndex(l => l.id === currentModalLinkedLotId);
+    if (byId >= 0) return { lotIdx: byId, lot: stockLots[byId] };
+  }
+
+  const idx = Number(document.getElementById('editIndex')?.value ?? -1);
+  if (idx >= 0 && records[idx]?.linkedStockLotId) {
+    const byRecId = stockLots.findIndex(l => l.id === records[idx].linkedStockLotId);
+    if (byRecId >= 0) return { lotIdx: byRecId, lot: stockLots[byRecId] };
+  }
+
+  const billNo = (document.getElementById('f_billNo')?.value || '').trim();
+  if (billNo && typeof findLinkedBillInfo === 'function') {
+    const info = findLinkedBillInfo(billNo, '');
+    if (info && info.lotIdx >= 0 && info.lot) {
+      return { lotIdx: info.lotIdx, lot: info.lot };
+    }
+  }
+
+  return { lotIdx: -1, lot: null };
+}
+
+function renderModalStockBillScanBox() {
+  const box = document.getElementById('modalStockBillScanBox');
+  if (!box) return;
+
+  const resolvedType = getResolvedModalType();
+  if (resolvedType !== 'รับสินค้าเข้า') {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+
+  const promptEl = document.getElementById('mbs_promptInput');
+  if (promptEl && typeof buildStockAIPromptText === 'function') {
+    promptEl.value = buildStockAIPromptText();
+  }
+
+  const { lotIdx, lot } = findLinkedLotForEntryModal();
+  if (lot && !currentModalLinkedLotId) {
+    currentModalLinkedLotId = lot.id;
+  }
+
+  // Show attached bill image side-by-side with AI Prompt + bind Copy Image buttons
+  const billImgToShow = currentModalImageBase64 || (lot && lot.billImageData) || '';
+  const copyBtn = document.getElementById('mbs_copyImgBtn');
+  const wrapEl = document.getElementById('mbs_billImgWrap');
+  const imgEl = document.getElementById('mbs_billImg');
+  const noImgEl = document.getElementById('mbs_noBillImgMsg');
+
+  if (billImgToShow) {
+    if (imgEl) {
+      imgEl.src = billImgToShow;
+      imgEl.onclick = () => {
+        if (typeof openStockBillViewer === 'function') {
+          openStockBillViewer(document.getElementById('f_billNo')?.value || (lot && lot.billNo) || '', (lot && lot.id) || '');
+        }
+      };
+    }
+    if (wrapEl) {
+      wrapEl.classList.remove('hidden');
+      const wrapCopyBtn = wrapEl.querySelector('button');
+      if (wrapCopyBtn) {
+        wrapCopyBtn.onclick = () => typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(billImgToShow);
+      }
+    }
+    if (noImgEl) noImgEl.classList.add('hidden');
+    if (copyBtn) {
+      copyBtn.classList.remove('hidden');
+      copyBtn.onclick = () => typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(billImgToShow);
+    }
+  } else {
+    if (imgEl) imgEl.src = '';
+    if (wrapEl) wrapEl.classList.add('hidden');
+    if (noImgEl) noImgEl.classList.remove('hidden');
+    if (copyBtn) copyBtn.classList.add('hidden');
+  }
+
+  // Update badge and render linked stock items list & QR actions
+  const badge = document.getElementById('mbs_lotStatusBadge');
+  const linkedBox = document.getElementById('mbs_linkedLotBox');
+  if (!linkedBox) return;
+
+  if (lotIdx >= 0 && lot) {
+    const unitCount = (lot.units || []).length;
+    if (badge) {
+      badge.textContent = `✅ ออก QR แล้ว (${unitCount} ชิ้น)`;
+      badge.className = 'px-2.5 py-1 rounded-full font-bold bg-emerald-100 border border-emerald-400 text-emerald-900';
+    }
+
+    const groups = Array.isArray(lot.groups) ? lot.groups : [];
+    const fmt = (n) => (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 });
+    const rowsHtml = groups.map((g, gIdx) => {
+      const q = Number(g.qty) || 0;
+      const c = Number(g.cost) || 0;
+      return `
+        <tr class="border-t border-slate-200 bg-white">
+          <td class="p-1.5 text-slate-500 font-bold">${gIdx + 1}</td>
+          <td class="p-1.5 font-semibold text-slate-900">${modalEsc(g.model || '-')}</td>
+          <td class="p-1.5 text-slate-700">${modalEsc(g.wheel_size || '-')}</td>
+          <td class="p-1.5 text-slate-700">${modalEsc(g.color || '-')}</td>
+          <td class="p-1.5 text-right font-bold text-indigo-800">${q}</td>
+          <td class="p-1.5 text-right text-slate-700">${fmt(c)}</td>
+          <td class="p-1.5 font-mono font-bold text-slate-900">${modalEsc(g.costCode || '-')}</td>
+          <td class="p-1.5 text-right font-bold text-sky-800">${fmt(q * c)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    linkedBox.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-sky-100">
+        <div>
+          <span class="font-bold text-sky-900">📋 ลิสต์สินค้าที่ออก QR แล้ว (บิล: ${modalEsc(lot.billNo || '-')} | ${unitCount} ชิ้น | รวม ${fmt(lot.totalAmount)} ฿)</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="typeof openStockEditModal === 'function' && openStockEditModal(${lotIdx})" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-1.5 rounded-lg text-[11px]">
+            ✏️ แก้ไขลิสต์ / รูปบิล
+          </button>
+          <button type="button" onclick="openLinkedStockLotInStockPage(${lotIdx})" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow-sm">
+            🏷️ ดู/พิมพ์ QR (${unitCount})
+          </button>
+          <button type="button" onclick="saveLinkedStockLotA4FromModal(${lotIdx})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow-sm">
+            🖼️ เซฟ QR แบบ A4 (JPG)
+          </button>
+        </div>
+      </div>
+      <div class="overflow-x-auto max-h-48 border border-slate-200 rounded-lg">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead class="bg-slate-100 text-slate-700 font-bold">
+            <tr>
+              <th class="p-1.5">#</th>
+              <th class="p-1.5">รุ่นสินค้า</th>
+              <th class="p-1.5">ล้อ</th>
+              <th class="p-1.5">สี</th>
+              <th class="p-1.5 text-right">จำนวน</th>
+              <th class="p-1.5 text-right">ทุน/ชิ้น</th>
+              <th class="p-1.5">รหัสทุน</th>
+              <th class="p-1.5 text-right">รวม (฿)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml || '<tr><td colspan="8" class="p-3 text-center text-slate-400">ไม่มีรายการสินค้า</td></tr>'}</tbody>
+        </table>
+      </div>
+    `;
+  } else {
+    if (badge) {
+      badge.textContent = '⏳ ยังไม่ได้ออก QR';
+      badge.className = 'px-2.5 py-1 rounded-full font-bold bg-white border border-sky-300 text-sky-800';
+    }
+    linkedBox.innerHTML = `<div class="text-slate-500 text-center py-2 text-xs">ยังไม่มีลิสต์สินค้าจากการสแกนบิลในรายการนี้ — ก๊อปรูปบิล + Prompt ไปให้ AI แล้ววางรหัส JSON ด้านบนเพื่อแปลงเป็นบิลตรวจแก้ก่อนยืนยันออก QR ได้เลย</div>`;
+  }
+}
+
+function parseModalBillScanJson() {
+  const inp = document.getElementById('mbs_jsonInput');
+  const raw = (inp ? inp.value : '').trim();
+  if (!raw) {
+    showToast('⚠️ กรุณาวางรหัส JSON ที่ได้จาก AI ในช่องสแกนบิลก่อน');
+    return;
+  }
+
+  if (typeof parseStockAIItemsToDrafts !== 'function' || typeof openStockReviewModal !== 'function') {
+    showToast('⚠️ ระบบตรวจแก้บิลสินค้ายังไม่พร้อมใช้งาน');
+    return;
+  }
+
+  try {
+    const fallbackMeta = {
+      billNo: (document.getElementById('f_billNo')?.value || '').trim(),
+      date: document.getElementById('f_transDate')?.value || '',
+      vendorCustomer: (document.getElementById('f_vendor')?.value || '').trim(),
+      description: (document.getElementById('f_desc')?.value || '').trim(),
+      billImageData: currentModalImageBase64 || ''
+    };
+    const drafts = parseStockAIItemsToDrafts(raw, fallbackMeta);
+
+    openStockReviewModal(drafts, {
+      sourceContext: 'accounting_modal',
+      billImageData: currentModalImageBase64 || '',
+      onLotCreated: (createdLot) => {
+        if (!createdLot) return;
+        currentModalLinkedLotId = createdLot.id;
+
+        const editIdx = Number(document.getElementById('editIndex')?.value ?? -1);
+        if (editIdx >= 0 && records[editIdx]) {
+          records[editIdx].linkedStockLotId = createdLot.id;
+          if (!records[editIdx].billNo && createdLot.billNo) {
+            records[editIdx].billNo = createdLot.billNo;
+          }
+        }
+
+        const billInp = document.getElementById('f_billNo');
+        if (billInp && !billInp.value.trim() && createdLot.billNo) {
+          billInp.value = createdLot.billNo;
+        }
+        const dateInp = document.getElementById('f_transDate');
+        if (dateInp && !dateInp.value && createdLot.date) {
+          dateInp.value = createdLot.date;
+        }
+        const vendInp = document.getElementById('f_vendor');
+        if (vendInp && !vendInp.value.trim() && createdLot.vendorCustomer) {
+          vendInp.value = createdLot.vendorCustomer;
+        }
+        const descInp = document.getElementById('f_desc');
+        if (descInp && !descInp.value.trim()) {
+          const itemSummary = (createdLot.groups || []).map(g => `${g.model}(${g.color}x${g.qty})`).join(', ');
+          descInp.value = createdLot.note || (itemSummary ? `รับสินค้าเข้า: ${itemSummary}` : '');
+        }
+        const amtInp = document.getElementById('f_amount');
+        if (amtInp && !(Number(amtInp.value) > 0) && Number(createdLot.totalAmount) > 0) {
+          amtInp.value = Number(createdLot.totalAmount).toFixed(2);
+        }
+
+        if (inp) inp.value = '';
+        saveState();
+        renderAll();
+        renderModalStockBillScanBox();
+        showToast(`📦 สร้างล็อต & QR ${(createdLot.units || []).length} ชิ้น และผูกรายการเรียบร้อยแล้ว`);
+      }
+    });
+  } catch (err) {
+    alert('❌ รูปแบบรหัส JSON ไม่ถูกต้อง กรุณาตรวจสอบว่าก๊อปโค้ด JSON จาก AI มาครบหรือไม่\nรายละเอียด: ' + err.message);
+  }
+}
+
+function openLinkedStockLotInStockPage(lotIdx) {
+  if (!stockLots[lotIdx]) return;
+  if (typeof selectedQRViewLotId !== 'undefined') {
+    selectedQRViewLotId = stockLots[lotIdx].id;
+  }
+  closeModal('entryModal');
+  if (typeof switchMainPage === 'function') switchMainPage('stock');
+  if (typeof selectLotForQRView === 'function') selectLotForQRView(lotIdx);
+}
+
+function saveLinkedStockLotA4FromModal(lotIdx) {
+  const lot = stockLots[lotIdx];
+  const units = (lot && lot.units) || [];
+  if (units.length === 0) {
+    showToast('⚠️ ล็อตนี้ไม่มีรายการ QR ให้บันทึก');
+    return;
+  }
+  if (typeof exportUnitsAsA4Sheets === 'function') {
+    const res = exportUnitsAsA4Sheets(
+      units,
+      `บิล: ${lot.billNo || '-'} | วันที่: ${lot.date || '-'}`,
+      `QR_${lot.billNo || lot.id}_${units.length}pcs`
+    );
+    showToast(`🖼️ บันทึกรูป A4 (${res.scale}x) จำนวน ${res.totalPages} แผ่น (แผ่นละ 9 QR + ลิสต์ข้อมูล) เรียบร้อย!`);
+  }
+}
+
+function syncEntryBillImageToLinkedLot(recObj) {
+  if (!recObj || !recObj.imageData || !Array.isArray(stockLots)) return;
+  const lotIdx = recObj.linkedStockLotId
+    ? stockLots.findIndex(l => l.id === recObj.linkedStockLotId)
+    : (recObj.billNo ? stockLots.findIndex(l => String(l.billNo || '').trim().toLowerCase() === recObj.billNo.trim().toLowerCase()) : -1);
+  if (lotIdx >= 0 && stockLots[lotIdx] && !stockLots[lotIdx].billImageData) {
+    stockLots[lotIdx].billImageData = recObj.imageData;
+  }
 }
 
 function openModalVendorSuggest() {
@@ -3479,6 +3911,32 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') navigateEditModal(1);
 });
 
+// Keep #mbs_linkedLotBox reactive when billNo changes or #stockEditModal closes
+document.addEventListener('DOMContentLoaded', () => {
+  const billInp = document.getElementById('f_billNo');
+  if (billInp) {
+    billInp.addEventListener('input', () => {
+      const entryModal = document.getElementById('entryModal');
+      if (entryModal && !entryModal.classList.contains('hidden') && getResolvedModalType() === 'รับสินค้าเข้า') {
+        renderModalStockBillScanBox();
+      }
+    });
+  }
+
+  const stockEditModalEl = document.getElementById('stockEditModal');
+  if (stockEditModalEl && typeof MutationObserver !== 'undefined') {
+    const observer = new MutationObserver(() => {
+      if (stockEditModalEl.classList.contains('hidden')) {
+        const entryModal = document.getElementById('entryModal');
+        if (entryModal && !entryModal.classList.contains('hidden') && getResolvedModalType() === 'รับสินค้าเข้า') {
+          renderModalStockBillScanBox();
+        }
+      }
+    });
+    observer.observe(stockEditModalEl, { attributes: true, attributeFilter: ['class'] });
+  }
+});
+
 // ==================== MODAL & MANUAL ENTRY / EDIT ====================
 function updateModalNavControls(idx) {
   const prevBtn = document.getElementById('modalPrevBtn');
@@ -3531,6 +3989,7 @@ function openManualEntryModal() {
   document.getElementById('modalTitle').textContent = '➕ เพิ่มรายการบัญชีใหม่';
   document.getElementById('editIndex').value = -1;
   document.getElementById('modalMissingAlert').classList.add('hidden');
+  currentModalLinkedLotId = '';
 
   populateModalSelectOptions('รายจ่าย', 'มีใบเสร็จ', 'รอตรวจ');
   document.getElementById('f_transDate').value = todayStr;
@@ -3542,6 +4001,8 @@ function openManualEntryModal() {
   document.getElementById('f_amount').value = '';
   document.getElementById('f_desc').value = '';
   document.getElementById('f_rawInput').value = '';
+  const mbsJson = document.getElementById('mbs_jsonInput');
+  if (mbsJson) mbsJson.value = '';
   currentModalImageBase64 = '';
   document.getElementById('modalImagePreviewBox').classList.add('hidden');
 
@@ -3554,6 +4015,7 @@ function openManualEntryModal() {
   applyModalTheme('รายจ่าย');
   updateModalNavControls(-1);
   renderModalCustomColumns({});
+  renderModalStockBillScanBox();
   document.getElementById('entryModal').classList.remove('hidden');
 }
 
@@ -3562,6 +4024,7 @@ function openEditModal(idx, missingFields = [], isDuplicate = false) {
   if (!r) return;
   document.getElementById('modalTitle').textContent = `✏️ แก้ไขรายการ REF-${String(idx + 1).padStart(3, '0')}`;
   document.getElementById('editIndex').value = idx;
+  currentModalLinkedLotId = r.linkedStockLotId || '';
 
   const alertBox = document.getElementById('modalMissingAlert');
   if (missingFields.length > 0 || isDuplicate) {
@@ -3587,6 +4050,8 @@ function openEditModal(idx, missingFields = [], isDuplicate = false) {
   document.getElementById('f_amount').value = r.amount || '';
   document.getElementById('f_desc').value = r.description || '';
   document.getElementById('f_rawInput').value = r.rawInput || '';
+  const mbsJson = document.getElementById('mbs_jsonInput');
+  if (mbsJson) mbsJson.value = '';
 
   currentModalImageBase64 = r.imageData || '';
   if (currentModalImageBase64) {
@@ -3600,6 +4065,7 @@ function openEditModal(idx, missingFields = [], isDuplicate = false) {
   updateModalNavControls(idx);
   renderModalCustomColumns(r.customData || {});
   renderModalStockSnapshotBox(idx);
+  renderModalStockBillScanBox();
   document.getElementById('entryModal').classList.remove('hidden');
 }
 
@@ -3647,9 +4113,13 @@ function buildRecordFromModalForm(skipMissing, existingIdx) {
     customData
   };
 
-  // Preserve stock-count snapshot (original QR payloads + bill summary) when editing an existing record
+  // Preserve stock-count snapshot and linked stock lot ID when editing/saving
   if (existingIdx >= 0 && records[existingIdx]?.stockScanSnapshot) {
     recObj.stockScanSnapshot = records[existingIdx].stockScanSnapshot;
+  }
+  const linkedId = currentModalLinkedLotId || (existingIdx >= 0 && records[existingIdx]?.linkedStockLotId) || '';
+  if (linkedId) {
+    recObj.linkedStockLotId = linkedId;
   }
 
   calculateTaxColumns(recObj);
@@ -3665,6 +4135,7 @@ function navigateEditModal(delta) {
   if (JSON.stringify(records[idx]) !== JSON.stringify(updated)) {
     pushHistory();
     records[idx] = updated;
+    syncEntryBillImageToLinkedLot(updated);
     registerTaxonomyFromRecord(updated);
     if (typeof syncAIPrompt === 'function') syncAIPrompt();
     saveState();
@@ -3678,7 +4149,7 @@ function saveEntryDraft() {
   const recObj = buildRecordFromModalForm(false, idx);
 
   if (recObj.billNo && typeof findDuplicateBillMatch === 'function') {
-    const match = findDuplicateBillMatch(recObj.billNo, idx, '');
+    const match = findDuplicateBillMatch(recObj.billNo, idx, recObj.linkedStockLotId || '');
     if (match) {
       openBillSyncModal({
         mode: 'modal_edit',
@@ -3702,11 +4173,13 @@ function saveEntryDraft() {
     document.getElementById('modalTitle').textContent = `✏️ แก้ไขรายการ REF-${String(targetIdx + 1).padStart(3, '0')}`;
   }
 
+  syncEntryBillImageToLinkedLot(recObj);
   registerTaxonomyFromRecord(recObj);
   if (typeof syncAIPrompt === 'function') syncAIPrompt();
   saveState();
   renderAll();
   updateModalNavControls(targetIdx);
+  renderModalStockBillScanBox();
   showToast('💾 บันทึกร่างลง Local เรียบร้อยแล้ว (แก้ไขต่อได้)');
 }
 
@@ -3715,7 +4188,7 @@ function saveEntryFromModal(skipMissing) {
   const recObj = buildRecordFromModalForm(skipMissing, idx);
 
   if (recObj.billNo && typeof findDuplicateBillMatch === 'function') {
-    const match = findDuplicateBillMatch(recObj.billNo, idx, '');
+    const match = findDuplicateBillMatch(recObj.billNo, idx, recObj.linkedStockLotId || '');
     if (match) {
       openBillSyncModal({
         mode: 'modal_edit',
@@ -3735,6 +4208,7 @@ function saveEntryFromModal(skipMissing) {
     records.push(recObj);
   }
 
+  syncEntryBillImageToLinkedLot(recObj);
   registerTaxonomyFromRecord(recObj);
   if (typeof syncAIPrompt === 'function') syncAIPrompt();
   saveState();
@@ -4118,6 +4592,7 @@ function handleSlipImageUpload(event) {
     currentModalImageBase64 = base64;
     document.getElementById('modalImagePreview').src = currentModalImageBase64;
     document.getElementById('modalImagePreviewBox').classList.remove('hidden');
+    renderModalStockBillScanBox();
   });
   event.target.value = '';
 }
@@ -4140,6 +4615,7 @@ function handleQuickRowPhoto(event, rowIdx) {
 function removeCurrentModalImage() {
   currentModalImageBase64 = '';
   document.getElementById('modalImagePreviewBox').classList.add('hidden');
+  renderModalStockBillScanBox();
 }
 
 function viewSlipImage(idx) {
@@ -4411,7 +4887,7 @@ function exportEvidencePDF() {
 
 <!-- [BLOCK:SCRIPT_STOCK_MANAGEMENT] -->
 <script>
-// ==================== STOCK MANAGEMENT, UNIT QR GENERATOR (BLACK/COMPACT/JPEG) & MULTI-QR SCANNER ====================
+// ==================== STOCK MANAGEMENT, UNIT QR GENERATOR (A4 9-UP + MANIFEST), COPY IMAGE & SHARED REVIEW ENGINE ====================
 let selectedQRViewLotId = '';
 let pendingStockAIQueue = [];
 let html5QrScannerInstance = null;
@@ -4420,6 +4896,13 @@ let lastScanCoolDownMap = {};
 let currentStockEditBillImage = '';
 let activeBillViewerContext = null;
 let activeSnapshotRecIdx = -1;
+let stockReviewState = {
+  drafts: [],
+  currentIdx: 0,
+  sourceContext: 'stock',
+  billImageData: '',
+  onLotCreated: null
+};
 let currentScanSession = {
   location: 'warehouse',
   uniqueMap: {},
@@ -4427,6 +4910,50 @@ let currentScanSession = {
   duplicateCount: 0,
   totalRawScans: 0
 };
+
+// ==================== COPY IMAGE TO CLIPBOARD (FOR AI CHAT PASTE) ====================
+async function copyImageDataUrlToClipboard(dataUrl) {
+  if (!dataUrl || String(dataUrl).trim() === '' || String(dataUrl) === window.location.href) {
+    showToast('⚠️ ยังไม่มีรูปภาพสำหรับก๊อปปี้');
+    return false;
+  }
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof window.ClipboardItem === 'undefined') {
+      throw new Error('เบราว์เซอร์หรือโหมดที่เปิดอยู่ไม่รองรับการเขียนรูปลงคลิปบอร์ดอัตโนมัติ');
+    }
+
+    const pngBlob = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || img.width || 1;
+          canvas.height = img.naturalHeight || img.height || 1;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('ไม่สามารถแปลงรูปเป็น PNG ได้'));
+          }, 'image/png');
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.onerror = () => reject(new Error('ไม่สามารถโหลดรูปภาพสำหรับก๊อปปี้'));
+      img.src = dataUrl;
+    });
+
+    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngBlob })]);
+    showToast('📋 ก๊อปปี้รูปบิลเข้าคลิปบอร์ดแล้ว! นำไปวาง (Paste) ในแชต AI ได้เลย');
+    return true;
+  } catch (err) {
+    showToast('⚠️ เบราว์เซอร์บล็อกการก๊อปปี้รูปอัตโนมัติ กรุณากดค้างที่รูปแล้วเลือก Copy Image');
+    return false;
+  }
+}
 
 function renderStockPage() {
   renderStockLots();
@@ -4478,6 +5005,7 @@ function openStockBillViewer(billNo, lotId = '') {
   const imgEl = document.getElementById('billViewerImg');
   const emptyBox = document.getElementById('billViewerEmptyBox');
   const openAccBtn = document.getElementById('bv_openAccountingBtn');
+  const copyImgBtn = document.getElementById('bv_copyImgBtn');
 
   if (titleEl) {
     titleEl.textContent = `🧾 รูปบิลจริง | เลขบิล: ${info.billNo || '-'} ${info.lotId ? `(${info.lotId})` : ''}`;
@@ -4496,9 +5024,12 @@ function openStockBillViewer(billNo, lotId = '') {
     if (imgEl) imgEl.src = info.imageData;
     if (imgWrap) imgWrap.classList.remove('hidden');
     if (emptyBox) emptyBox.classList.add('hidden');
+    if (copyImgBtn) copyImgBtn.classList.remove('hidden');
   } else {
+    if (imgEl) imgEl.src = '';
     if (imgWrap) imgWrap.classList.add('hidden');
     if (emptyBox) emptyBox.classList.remove('hidden');
+    if (copyImgBtn) copyImgBtn.classList.add('hidden');
   }
 
   if (openAccBtn) {
@@ -4653,6 +5184,359 @@ function normalizeStockAIItems(parsed) {
   return parsed;
 }
 
+// ==================== SHARED STOCK DRAFT & EDITABLE BILL REVIEW ENGINE ====================
+function parseStockAIItemsToDrafts(rawText, fallbackMeta = {}) {
+  const rawParsed = extractAIJsonPayload(rawText);
+  const normalized = normalizeStockAIItems(rawParsed);
+  if (!normalized || normalized.length === 0) {
+    throw new Error('ไม่พบรายการข้อมูลใน JSON');
+  }
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  return normalized.map(item => {
+    const rawItems = (Array.isArray(item.stock_items) && item.stock_items.length > 0)
+      ? item.stock_items
+      : [{
+          model: item.model || item.description || 'สินค้าตามบิล',
+          wheel_size: item.wheel_size || item.wheelSize || '-',
+          color: item.color || 'มาตรฐาน',
+          qty: item.qty || 1,
+          cost: parseNumericClean(item.cost ?? item.amount ?? 0)
+        }];
+
+    const cleanItems = rawItems.map(g => ({
+      action_type: 'รับเข้า',
+      model: (g.model || g.name || g.product || 'ไม่ระบุรุ่น').toString().trim(),
+      wheel_size: (g.wheel_size || g.wheelSize || g.size || '-').toString().trim(),
+      color: (g.color || 'ไม่ระบุสี').toString().trim(),
+      qty: Math.max(1, parseInt(parseNumericClean(g.qty ?? g.quantity ?? g.count ?? 1), 10) || 1),
+      cost: parseNumericClean(g.cost ?? g.unit_cost ?? g.price ?? 0)
+    }));
+
+    const calcTotal = cleanItems.reduce((s, it) => s + (it.qty * it.cost), 0);
+    const parsedAmt = parseNumericClean(item.amount);
+    const billNo = (item.bill_no || item.billNo || item.invoice_no || fallbackMeta.billNo || '').toString().trim();
+    const transDate = (item.transaction_date || item.date || fallbackMeta.date || todayStr).toString().trim();
+    const vendor = (item.vendor_customer || item.vendor || fallbackMeta.vendorCustomer || '').toString().trim();
+    const desc = (item.description || fallbackMeta.description || '').toString().trim();
+
+    return {
+      bill_no: billNo,
+      transaction_date: transDate,
+      type: item.type || 'รับสินค้าเข้า',
+      category: item.category || 'ต้นทุนสินค้า',
+      vendor_customer: vendor,
+      description: desc,
+      evidence_status: item.evidence_status || 'มีใบเสร็จ',
+      amount: parsedAmt > 0 ? parsedAmt : calcTotal,
+      billImageData: item.billImageData || fallbackMeta.billImageData || '',
+      stock_items: cleanItems
+    };
+  });
+}
+
+function openStockReviewModal(drafts, options = {}) {
+  if (!Array.isArray(drafts) || drafts.length === 0) {
+    showToast('⚠️ ไม่มีรายการสินค้าให้ตรวจสอบ');
+    return;
+  }
+  stockReviewState = {
+    drafts: drafts.map(d => ({
+      ...d,
+      stock_items: (d.stock_items || []).map(it => ({ ...it }))
+    })),
+    currentIdx: 0,
+    sourceContext: options.sourceContext || 'stock',
+    billImageData: options.billImageData || '',
+    onLotCreated: typeof options.onLotCreated === 'function' ? options.onLotCreated : null
+  };
+  loadCurrentStockReviewDraft();
+  const modal = document.getElementById('stockReviewModal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function getCurrentStockReviewDraft() {
+  return stockReviewState.drafts[stockReviewState.currentIdx] || null;
+}
+
+function loadCurrentStockReviewDraft() {
+  const draft = getCurrentStockReviewDraft();
+  if (!draft) {
+    closeModal('stockReviewModal');
+    return;
+  }
+
+  const badge = document.getElementById('sr_queueBadge');
+  if (badge) {
+    badge.textContent = `บิลที่ ${stockReviewState.currentIdx + 1} / ${stockReviewState.drafts.length}`;
+  }
+
+  document.getElementById('sr_billNo').value = draft.bill_no || '';
+  document.getElementById('sr_date').value = draft.transaction_date || '';
+  document.getElementById('sr_vendor').value = draft.vendor_customer || '';
+  document.getElementById('sr_totalAmount').value = Number(draft.amount) || 0;
+  document.getElementById('sr_note').value = draft.description || '';
+
+  const billImg = draft.billImageData || stockReviewState.billImageData || (draft.bill_no ? (findLinkedBillInfo(draft.bill_no, '') || {}).imageData : '');
+  const imgBox = document.getElementById('sr_billImgBox');
+  const imgEl = document.getElementById('sr_billImg');
+  if (billImg && imgBox && imgEl) {
+    imgEl.src = billImg;
+    imgBox.classList.remove('hidden');
+  } else if (imgBox) {
+    if (imgEl) imgEl.src = '';
+    imgBox.classList.add('hidden');
+  }
+
+  renderStockReviewItems();
+}
+
+function renderStockReviewItems() {
+  const draft = getCurrentStockReviewDraft();
+  const container = document.getElementById('sr_itemsContainer');
+  if (!draft || !container) return;
+
+  const items = draft.stock_items || [];
+  if (items.length === 0) {
+    container.innerHTML = '<div class="text-center text-slate-400 py-6 text-xs">ยังไม่มีรายการสินค้า — กด "➕ เพิ่มรายการสินค้า" ด้านบน</div>';
+    recalcStockReviewSummary();
+    return;
+  }
+
+  container.innerHTML = items.map((it, idx) => `
+    <div class="bg-white rounded-lg p-2.5 border border-slate-200 shadow-sm space-y-1.5 text-xs">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-bold text-emerald-800">รายการที่ #${idx + 1}</span>
+        <div class="flex items-center gap-2">
+          <span id="sr_rowSub_${idx}" class="font-bold text-slate-700">รวม: ${((Number(it.qty) || 0) * (Number(it.cost) || 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</span>
+          <button type="button" onclick="removeStockReviewRow(${idx})" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-2 py-1 rounded text-[11px]">🗑️ ลบ</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+        <div class="col-span-2">
+          <label class="text-[10px] font-bold text-slate-500 block">รุ่นสินค้า</label>
+          <input type="text" value="${escapeHtml(it.model)}" oninput="updateStockReviewField(${idx}, 'model', this.value)" class="w-full border rounded px-2 py-1.5 text-xs font-semibold">
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 block">ขนาดล้อ</label>
+          <input type="text" value="${escapeHtml(it.wheel_size)}" oninput="updateStockReviewField(${idx}, 'wheel_size', this.value)" class="w-full border rounded px-2 py-1.5 text-xs">
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 block">สี</label>
+          <input type="text" value="${escapeHtml(it.color)}" oninput="updateStockReviewField(${idx}, 'color', this.value)" class="w-full border rounded px-2 py-1.5 text-xs">
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 block">จำนวน (ชิ้น)</label>
+          <input type="number" min="1" step="1" value="${Number(it.qty) || 1}" oninput="updateStockReviewField(${idx}, 'qty', this.value)" class="w-full border rounded px-2 py-1.5 text-xs font-bold text-right">
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 block">ต้นทุน/ชิ้น (฿)</label>
+          <input type="number" min="0" step="0.01" value="${Number(it.cost) || 0}" oninput="updateStockReviewField(${idx}, 'cost', this.value)" class="w-full border rounded px-2 py-1.5 text-xs font-bold text-right text-sky-800">
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  recalcStockReviewSummary();
+}
+
+function updateStockReviewField(rowIdx, key, rawVal) {
+  const draft = getCurrentStockReviewDraft();
+  if (!draft || !draft.stock_items[rowIdx]) return;
+  const item = draft.stock_items[rowIdx];
+
+  if (key === 'qty') {
+    item.qty = Math.max(1, parseInt(parseNumericClean(rawVal), 10) || 1);
+  } else if (key === 'cost') {
+    item.cost = parseNumericClean(rawVal);
+  } else {
+    item[key] = String(rawVal);
+  }
+
+  const subEl = document.getElementById(`sr_rowSub_${rowIdx}`);
+  if (subEl) {
+    subEl.textContent = `รวม: ${(item.qty * item.cost).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
+  }
+  recalcStockReviewSummary();
+}
+
+function recalcStockReviewSummary() {
+  const draft = getCurrentStockReviewDraft();
+  if (!draft) return 0;
+  const items = draft.stock_items || [];
+  let totalQty = 0;
+  let totalVal = 0;
+  items.forEach(it => {
+    const q = Math.max(1, parseInt(it.qty, 10) || 1);
+    const c = Number(it.cost) || 0;
+    totalQty += q;
+    totalVal += q * c;
+  });
+
+  const cEl = document.getElementById('sr_itemCountLabel');
+  const qEl = document.getElementById('sr_qtyTotalLabel');
+  const vEl = document.getElementById('sr_calcTotalLabel');
+  if (cEl) cEl.textContent = items.length;
+  if (qEl) qEl.textContent = totalQty;
+  if (vEl) vEl.textContent = totalVal.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' ฿';
+  return totalVal;
+}
+
+function syncStockReviewTotalFromItems() {
+  const val = recalcStockReviewSummary();
+  const inp = document.getElementById('sr_totalAmount');
+  if (inp) inp.value = val.toFixed(2);
+  showToast('🧮 คำนวณยอดรวมบิลจากรายการสินค้าแล้ว');
+}
+
+function addStockReviewRow() {
+  const draft = getCurrentStockReviewDraft();
+  if (!draft) return;
+  draft.stock_items.push({
+    action_type: 'รับเข้า',
+    model: 'รุ่นใหม่',
+    wheel_size: '-',
+    color: 'ไม่ระบุสี',
+    qty: 1,
+    cost: 0
+  });
+  renderStockReviewItems();
+}
+
+function removeStockReviewRow(rowIdx) {
+  const draft = getCurrentStockReviewDraft();
+  if (!draft) return;
+  draft.stock_items.splice(rowIdx, 1);
+  renderStockReviewItems();
+}
+
+function cancelStockReviewDraft() {
+  stockReviewState.currentIdx += 1;
+  if (stockReviewState.currentIdx < stockReviewState.drafts.length) {
+    loadCurrentStockReviewDraft();
+    return;
+  }
+  closeModal('stockReviewModal');
+  showToast('ปิดหน้าต่างตรวจแก้บิลสินค้าแล้ว');
+}
+
+function advanceStockReviewQueue() {
+  stockReviewState.currentIdx += 1;
+  if (stockReviewState.currentIdx < stockReviewState.drafts.length) {
+    loadCurrentStockReviewDraft();
+  } else {
+    closeModal('stockReviewModal');
+    saveState();
+    renderAll();
+    renderStockPage();
+    showToast('✅ ดำเนินการตรวจแก้บิลและสร้าง QR Code เรียบร้อยแล้ว');
+  }
+}
+
+function confirmStockReviewAndGenerateQR() {
+  const draft = getCurrentStockReviewDraft();
+  if (!draft) return;
+  if (!Array.isArray(draft.stock_items) || draft.stock_items.length === 0) {
+    showToast('⚠️ กรุณาเพิ่มสินค้าอย่างน้อย 1 รายการก่อนยืนยันออก QR');
+    return;
+  }
+
+  const cleanBill = document.getElementById('sr_billNo').value.trim();
+  const dateVal = document.getElementById('sr_date').value;
+  const vendor = document.getElementById('sr_vendor').value.trim();
+  const totalAmt = parseNumericClean(document.getElementById('sr_totalAmount').value);
+  const note = document.getElementById('sr_note').value.trim();
+  const billImg = draft.billImageData || stockReviewState.billImageData || '';
+
+  const finalizedDraft = {
+    ...draft,
+    bill_no: cleanBill,
+    transaction_date: dateVal,
+    vendor_customer: vendor,
+    amount: totalAmt,
+    description: note,
+    billImageData: billImg,
+    stock_items: draft.stock_items.map(it => ({
+      action_type: 'รับเข้า',
+      model: (it.model || 'ไม่ระบุรุ่น').trim(),
+      wheel_size: (it.wheel_size || '-').trim(),
+      color: (it.color || 'ไม่ระบุสี').trim(),
+      qty: Math.max(1, parseInt(it.qty, 10) || 1),
+      cost: Number(it.cost) || 0
+    }))
+  };
+
+  pushHistory();
+
+  // If invoked from Accounting Edit Modal (or custom callback), delegate post-lot-creation hook
+  if (stockReviewState.onLotCreated) {
+    const createdLot = createStockLotFromAIItem(finalizedDraft, cleanBill, 'รับเข้า', { linkedToAccounting: true });
+    if (createdLot) {
+      selectedQRViewLotId = createdLot.id;
+      try {
+        stockReviewState.onLotCreated(createdLot, finalizedDraft);
+      } catch (e) {}
+    }
+    advanceStockReviewQueue();
+    return;
+  }
+
+  // Standard Stock Management Flow
+  const createdLot = createStockLotFromAIItem(finalizedDraft, cleanBill, 'รับเข้า', { linkedToAccounting: false });
+  if (!createdLot) {
+    advanceStockReviewQueue();
+    return;
+  }
+  selectedQRViewLotId = createdLot.id;
+  saveState();
+  renderStockPage();
+
+  const accRecord = buildAccountingRecordFromStockLot(createdLot, finalizedDraft);
+  const autoAsk = document.getElementById('stockAutoAskAccounting') ? document.getElementById('stockAutoAskAccounting').checked : true;
+
+  const match = cleanBill ? findDuplicateBillMatch(cleanBill, -1, createdLot.id) : null;
+  if (match) {
+    closeModal('stockReviewModal');
+    openBillSyncModal({
+      mode: 'stock_to_acc',
+      newRecord: accRecord,
+      match,
+      onDone: () => {
+        createdLot.linkedToAccounting = true;
+        saveState();
+        renderStockPage();
+        if (stockReviewState.currentIdx + 1 < stockReviewState.drafts.length) {
+          stockReviewState.currentIdx += 1;
+          loadCurrentStockReviewDraft();
+          document.getElementById('stockReviewModal').classList.remove('hidden');
+        }
+      }
+    });
+    return;
+  }
+
+  if (autoAsk) {
+    const wantSaveAcc = confirm(
+      `📦 ยืนยันบิลและสร้าง QR ${createdLot.units.length} ชิ้นเรียบร้อย!\n` +
+      `เลขบิล: ${cleanBill || '-'} | ยอดเงิน: ${Number(accRecord.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท\n\n` +
+      `ต้องการบันทึกรายการนี้เข้า "บัญชีหลังบ้าน" ตอนนี้เลยหรือไม่?\n(กด "ยกเลิก" เพื่อเก็บไว้ฝั่งสต็อกก่อน แล้วกดปุ่ม "📊 ดันเข้าบัญชีหลังบ้าน" ในภายหลังได้)`
+    );
+    if (wantSaveAcc) {
+      records.push(accRecord);
+      registerTaxonomyFromRecord(accRecord);
+      createdLot.linkedToAccounting = true;
+      if (typeof syncAIPrompt === 'function') syncAIPrompt();
+      saveState();
+      renderAll();
+      showToast('📊 บันทึกเข้าบัญชีหลังบ้านและสร้าง QR เรียบร้อยแล้ว');
+    } else {
+      showToast('📦 เก็บไว้เฉพาะฝั่งสต็อกแล้ว (สามารถกดดันเข้าบัญชีภายหลังได้)');
+    }
+  }
+
+  advanceStockReviewQueue();
+}
+
 // ==================== STOCK AI IMPORT & ASK-FIRST ACCOUNTING FLOW ====================
 function buildAccountingRecordFromStockLot(lot, aiItem = null) {
   const todayStr = new Date().toISOString().split('T')[0];
@@ -4693,16 +5577,9 @@ function processStockAIJson() {
   }
 
   try {
-    const rawParsed = extractAIJsonPayload(raw);
-    const normalized = normalizeStockAIItems(rawParsed);
-    if (!normalized || normalized.length === 0) {
-      throw new Error('ไม่พบรายการข้อมูลใน JSON');
-    }
-
-    pushHistory();
-    pendingStockAIQueue = normalized;
+    const drafts = parseStockAIItemsToDrafts(raw);
     if (inputEl) inputEl.value = '';
-    processNextStockAIItem();
+    openStockReviewModal(drafts, { sourceContext: 'stock' });
   } catch (err) {
     alert('❌ รูปแบบรหัส JSON สต็อกไม่ถูกต้อง กรุณาตรวจสอบว่าก๊อปโค้ด JSON จาก AI มาครบหรือไม่\nรายละเอียด: ' + err.message);
   }
@@ -4744,7 +5621,6 @@ function processNextStockAIItem() {
   const accRecord = buildAccountingRecordFromStockLot(createdLot, item);
   const autoAsk = document.getElementById('stockAutoAskAccounting') ? document.getElementById('stockAutoAskAccounting').checked : true;
 
-  // Check duplicate bill number across Accounting & other Stock lots
   const match = billNo ? findDuplicateBillMatch(billNo, -1, createdLot.id) : null;
   if (match) {
     openBillSyncModal({
@@ -4783,7 +5659,7 @@ function processNextStockAIItem() {
   processNextStockAIItem();
 }
 
-// ==================== STOCK LOTS LIST, QR STICKER (BLACK/COMPACT) & JPEG EXPORT ====================
+// ==================== STOCK LOTS LIST, QR STICKER (BLACK/COMPACT) & A4 9-UP JPEG EXPORT ====================
 function renderStockLots() {
   const container = document.getElementById('stockLotsContainer');
   const statsEl = document.getElementById('stockTotalStats');
@@ -5094,6 +5970,147 @@ function saveSingleQRAsImage(lotIdx, uIdx) {
   showToast(`🖼️ บันทึกรูป JPEG (${scale}x) "${unit.unitCode}" เรียบร้อย`);
 }
 
+// ==================== A4 SHEET EXPORT (9 QR CARDS/PAGE + REMAINING-SPACE QR MANIFEST) ====================
+function exportUnitsAsA4Sheets(units, titlePrefix, fileBase) {
+  if (!Array.isArray(units) || units.length === 0) {
+    showToast('⚠️ ไม่มีรายการ QR ให้บันทึกเป็นรูปภาพ');
+    return 0;
+  }
+
+  const scale = getQRExportScale();
+  const PER_PAGE = 9;
+  const totalPages = Math.ceil(units.length / PER_PAGE);
+
+  // Exact A4 portrait proportion (940 x 1329 @ 1x)
+  const A4_W = 940;
+  const A4_H = 1329;
+  const cardW = 280;
+  const cardH = 284;
+  const gapX = 18;
+  const gapY = 14;
+  const padX = Math.round((A4_W - (3 * cardW + 2 * gapX)) / 2);
+  const padY = 22;
+  const headerH = 38;
+  const safeBase = String(fileBase || 'QR_A4').replace(/[^\w\-ก-๙]/g, '_');
+
+  for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+    const startIdx = pageIdx * PER_PAGE;
+    const chunk = units.slice(startIdx, startIdx + PER_PAGE);
+
+    const out = document.createElement('canvas');
+    out.width = A4_W * scale;
+    out.height = A4_H * scale;
+    const ctx = out.getContext('2d');
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, A4_W, A4_H);
+
+    // Sheet Header
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 16px Sarabun, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${titlePrefix} — แผ่นที่ ${pageIdx + 1}/${totalPages}`, padX, padY + 18, A4_W - padX * 2 - 220);
+
+    ctx.font = 'bold 13px Sarabun, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`QR ในแผ่นนี้: ${chunk.length} รูป (รวมทั้งหมด ${units.length} รูป)`, A4_W - padX, padY + 18);
+    ctx.textAlign = 'left';
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padX, padY + 28);
+    ctx.lineTo(A4_W - padX, padY + 28);
+    ctx.stroke();
+
+    // Draw up to 9 QR cards (3 columns x up to 3 rows)
+    chunk.forEach((u, i) => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const x = padX + col * (cardW + gapX);
+      const y = padY + headerH + row * (cardH + gapY);
+      drawStickerCardOnSheet(ctx, u, scale, x, y, cardW, cardH);
+    });
+
+    // Remaining space at the bottom of the A4 sheet: list every QR code on this page
+    const rowsUsed = Math.ceil(chunk.length / 3);
+    const gridBottomY = padY + headerH + rowsUsed * cardH + Math.max(0, rowsUsed - 1) * gapY;
+    const boxX = padX;
+    const boxY = gridBottomY + 16;
+    const boxW = A4_W - padX * 2;
+    const boxH = Math.max(80, A4_H - boxY - 20);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+    // Manifest Box Title Bar
+    const barH = 30;
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(boxX, boxY, boxW, barH);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px Sarabun, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`📋 ข้อมูล QR Code ทั้งหมดในกระดาษ A4 แผ่นที่ ${pageIdx + 1}/${totalPages} (${chunk.length} รายการ)`, boxX + 12, boxY + 20);
+
+    // Table Rows for the 1..9 QRs on this A4 sheet
+    const listStartY = boxY + barH + 6;
+    const availListH = boxH - barH - 12;
+    const rowH = Math.min(34, Math.max(24, Math.floor(availListH / Math.max(1, chunk.length))));
+
+    chunk.forEach((u, i) => {
+      const ry = listStartY + i * rowH;
+      if (i % 2 === 0) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(boxX + 4, ry, boxW - 8, rowH - 2);
+      }
+
+      const textY = ry + Math.round(rowH * 0.66);
+      const seqNum = startIdx + i + 1;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px Sarabun, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`#${seqNum}`, boxX + 10, textY, 34);
+
+      ctx.font = '12px Sarabun, sans-serif';
+      ctx.fillText(`${u.date || '-'}`, boxX + 48, textY, 82);
+
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(`บิล:${u.billNo || '-'}`, boxX + 134, textY, 125);
+
+      ctx.font = 'bold 12px Sarabun, sans-serif';
+      const specText = `${u.model || '-'} | ล้อ:${u.wheelSize || '-'} | สี:${u.color || '-'}`;
+      ctx.fillText(specText, boxX + 266, textY, boxW - 490);
+
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(`${u.unitCode || '-'}`, boxX + boxW - 214, textY, 118);
+
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(`รหัส:${u.costCode || '-'}`, boxX + boxW - 10, textY, 92);
+      ctx.textAlign = 'left';
+    });
+
+    const pageSuffix = totalPages > 1 ? `_A4_Page${pageIdx + 1}of${totalPages}` : '_A4';
+    const filename = `${safeBase}${pageSuffix}_${scale}x.jpg`;
+    const dataUrl = out.toDataURL('image/jpeg', 0.95);
+    setTimeout(() => {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }, pageIdx * 280);
+  }
+
+  return { totalPages, scale };
+}
+
 function saveAllQRAsImage() {
   if (stockLots.length === 0) {
     showToast('⚠️ ยังไม่มีรายการ QR ให้บันทึกเป็นรูปภาพ');
@@ -5108,42 +6125,12 @@ function saveAllQRAsImage() {
     return;
   }
 
-  const scale = getQRExportScale();
-  const cols = Math.min(3, units.length);
-  const rows = Math.ceil(units.length / cols);
-  const cardW = 280;
-  const cardH = 284;
-  const gap = 14;
-  const pad = 18;
-  const headerH = 38;
-
-  const baseW = pad * 2 + cols * cardW + (cols - 1) * gap;
-  const baseH = pad * 2 + headerH + rows * cardH + (rows - 1) * gap;
-
-  const out = document.createElement('canvas');
-  out.width = baseW * scale;
-  out.height = baseH * scale;
-  const ctx = out.getContext('2d');
-  ctx.scale(scale, scale);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, baseW, baseH);
-
-  ctx.fillStyle = '#000000';
-  ctx.font = 'bold 16px Sarabun, sans-serif';
-  ctx.fillText(`บิล: ${lot.billNo || '-'} | วันที่: ${lot.date || '-'} (${units.length} หน่วย)`, pad, pad + 20);
-
-  units.forEach((u, uIdx) => {
-    const col = uIdx % cols;
-    const row = Math.floor(uIdx / cols);
-    const x = pad + col * (cardW + gap);
-    const y = pad + headerH + row * (cardH + gap);
-    drawStickerCardOnSheet(ctx, u, scale, x, y, cardW, cardH);
-  });
-
-  const safeBill = String(lot.billNo || lot.id).replace(/[^\w\-ก-๙]/g, '_');
-  triggerCanvasJpegDownload(out, `QR_All_${safeBill}_${units.length}pcs_${scale}x.jpg`);
-  showToast(`🖼️ บันทึกรูป JPEG (${scale}x) ทั้งล็อต ${units.length} ใบเรียบร้อย!`);
+  const res = exportUnitsAsA4Sheets(
+    units,
+    `บิล: ${lot.billNo || '-'} | วันที่: ${lot.date || '-'}`,
+    `QR_${lot.billNo || lot.id}_${units.length}pcs`
+  );
+  showToast(`🖼️ บันทึกรูป A4 (${res.scale}x) จำนวน ${res.totalPages} แผ่น (แผ่นละ 9 QR + ลิสต์ข้อมูล) เรียบร้อย!`);
 }
 
 // ==================== STOCK EDIT MODAL & REAL BILL IMAGE UPLOAD ====================
@@ -6102,7 +7089,7 @@ function deleteStockScanLog(scanIdx) {
   showToast('🗑️ ลบประวัติสแกนแล้ว');
 }
 
-// ==================== STOCK SNAPSHOT MODAL (BILL SUMMARY, ORIGINAL QR, JPEG EXPORT, RESTORE) ====================
+// ==================== STOCK SNAPSHOT MODAL (BILL SUMMARY, ORIGINAL QR, A4 JPEG EXPORT, RESTORE) ====================
 function snapshotFmtBaht(n) {
   return (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 });
 }
@@ -6233,42 +7220,30 @@ function renderSnapshotQRPreview(recIdx) {
 }
 
 function exportSnapshotUnitsToJpeg(units, headerText, fileBase) {
-  const scale = getQRExportScale();
-  const single = units.length === 1;
-  const cols = single ? 1 : Math.min(3, units.length);
-  const rows = Math.ceil(units.length / cols);
-  const cardW = 280;
-  const cardH = 284;
-  const gap = 14;
-  const pad = single ? 14 : 18;
-  const headerH = single ? 0 : 38;
+  // Single sticker export uses compact 1-card canvas; sheet export uses A4 (9 cards/page + manifest)
+  if (units.length === 1 && !headerText) {
+    const scale = getQRExportScale();
+    const cardW = 280;
+    const cardH = 284;
+    const pad = 14;
+    const baseW = cardW + pad * 2;
+    const baseH = cardH + pad * 2;
 
-  const baseW = pad * 2 + cols * cardW + (cols - 1) * gap;
-  const baseH = pad * 2 + headerH + rows * cardH + (rows - 1) * gap;
+    const out = document.createElement('canvas');
+    out.width = baseW * scale;
+    out.height = baseH * scale;
+    const ctx = out.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, baseW, baseH);
+    drawStickerCardOnSheet(ctx, units[0], scale, pad, pad, cardW, cardH);
 
-  const out = document.createElement('canvas');
-  out.width = baseW * scale;
-  out.height = baseH * scale;
-  const ctx = out.getContext('2d');
-  ctx.scale(scale, scale);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, baseW, baseH);
-
-  if (!single) {
-    ctx.fillStyle = '#000000';
-    ctx.font = 'bold 16px Sarabun, sans-serif';
-    ctx.fillText(headerText, pad, pad + 20);
+    const safeBase = String(fileBase).replace(/[^\w\-ก-๙]/g, '_');
+    triggerCanvasJpegDownload(out, `${safeBase}_${scale}x.jpg`);
+    return { scale, totalPages: 1 };
   }
 
-  units.forEach((u, idx) => {
-    const col = idx % cols;
-    const row = Math.floor(idx / cols);
-    drawStickerCardOnSheet(ctx, u, scale, pad + col * (cardW + gap), pad + headerH + row * (cardH + gap), cardW, cardH);
-  });
-
-  const safeBase = String(fileBase).replace(/[^\w\-ก-๙]/g, '_');
-  triggerCanvasJpegDownload(out, `${safeBase}_${scale}x.jpg`);
-  return scale;
+  return exportUnitsAsA4Sheets(units, headerText || 'QR Code', fileBase);
 }
 
 function saveSnapshotSingleQR(recIdx, itemIdx) {
@@ -6278,8 +7253,8 @@ function saveSnapshotSingleQR(recIdx, itemIdx) {
     showToast('⚠️ ไม่พบรหัส QR เดิมของรายการนี้');
     return;
   }
-  const scale = exportSnapshotUnitsToJpeg([it], '', `QR_${it.billNo || 'QR'}_${it.unitCode || itemIdx + 1}`);
-  showToast(`🖼️ บันทึกรูป JPEG (${scale}x) "${it.unitCode}" เรียบร้อย`);
+  const res = exportSnapshotUnitsToJpeg([it], '', `QR_${it.billNo || 'QR'}_${it.unitCode || itemIdx + 1}`);
+  showToast(`🖼️ บันทึกรูป JPEG (${res.scale}x) "${it.unitCode}" เรียบร้อย`);
 }
 
 function saveAllSnapshotQRsAsImage(recIdx) {
@@ -6293,12 +7268,12 @@ function saveAllSnapshotQRsAsImage(recIdx) {
     showToast('⚠️ ผลนับนี้ไม่มีรหัส QR เดิมเก็บไว้ (บันทึกจากเวอร์ชันเก่า)');
     return;
   }
-  const scale = exportSnapshotUnitsToJpeg(
+  const res = exportUnitsAsA4Sheets(
     units,
-    `QR เดิมจากผลนับสต็อก ${snap.date || '-'} [${snap.location || '-'}] (${units.length} ชิ้น)`,
+    `ผลนับสต็อก ${snap.date || '-'} [${snap.location || '-'}]`,
     `QR_Snapshot_${snap.date || 'scan'}_${units.length}pcs`
   );
-  showToast(`🖼️ บันทึกรูป JPEG (${scale}x) QR เดิมทั้งหมด ${units.length} ใบเรียบร้อย!`);
+  showToast(`🖼️ บันทึกรูป A4 (${res.scale}x) จำนวน ${res.totalPages} แผ่น (${units.length} QR + ลิสต์ข้อมูล) เรียบร้อย!`);
 }
 
 function restoreSnapshotToStockLot(recIdx) {
