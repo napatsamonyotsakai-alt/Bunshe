@@ -9322,3 +9322,287 @@ function restoreSnapshotToStockLot(recIdx) {
 </body>
 </html>
 <!-- [/BLOCK:SCRIPT_STOCK_MANAGEMENT] -->
+
+<!-- [BLOCK:SCRIPT_MULTI_IMAGE_GALLERY] -->
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const uniq = (...a) => collectUniqueBillImages(...a);
+  const front = (list, p) => p ? [p, ...list.filter(x => x !== p)] : [...list];
+  const shown = id => !$(id).classList.contains('hidden');
+  const toggle = (el, on) => el && el.classList.toggle('hidden', !on);
+  const make = (tag, cls, parent) => {
+    const e = document.createElement(tag);
+    e.className = cls;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const box = (id, parent) => $(id) || Object.assign(make('div', 'w-full flex flex-wrap justify-center gap-2 p-1', parent), { id });
+  const button = (parent, text, cls, fn) => {
+    const b = make('button', 'px-1.5 py-0.5 rounded text-xs font-bold ' + cls, parent);
+    b.type = 'button';
+    b.textContent = text;
+    b.onclick = e => { e.stopPropagation(); fn(); };
+    return b;
+  };
+
+  // รูปหลักคือดัชนีแรกเสมอ
+  function thumbs(el, imgs, { view, star, del }) {
+    el.innerHTML = '';
+    imgs.forEach((src, i) => {
+      const card = make('div', 'p-1 rounded-lg border-2 bg-white text-center ' + (i ? 'border-slate-200' : 'border-amber-400'), el);
+      const im = make('img', 'h-16 w-16 object-cover rounded cursor-pointer mx-auto', card);
+      im.src = src;
+      im.onclick = () => view(i);
+      const bar = make('div', 'flex justify-center gap-1 mt-1', card);
+      if (star) button(bar, i ? '☆' : '⭐ หลัก', 'bg-amber-100 text-amber-900', () => star(i));
+      if (del) {
+        button(bar, '📋', 'bg-indigo-100', () => copyImageDataUrlToClipboard(src));
+        button(bar, '×', 'bg-red-100 text-red-700', () => del(i));
+      }
+    });
+  }
+
+  // ตัวดูรูปเต็ม
+  window.openFullImageGalleryViewer = (imgs, start = 0, caption = '', primary = imgs[0]) => {
+    if (!imgs.length) return;
+    const main = $('viewerImg');
+    const strip = box('viewerThumbsStrip', main.parentElement.parentElement);
+    const go = i => {
+      main.src = imgs[i];
+      $('viewerCaption').textContent = `${imgs[i] === primary ? '⭐ รูปหลัก | ' : ''}${caption} (${i + 1}/${imgs.length})`;
+    };
+    thumbs(strip, imgs.length > 1 ? imgs : [], { view: go });
+    go(start);
+    $('imageViewerModal').style.zIndex = 85;
+    $('imageViewerModal').classList.remove('hidden');
+  };
+  viewSlipImage = idx => {
+    const r = records[idx];
+    if (r) openFullImageGalleryViewer(front(uniq(r.billImages, r.imageData), r.imageData), 0, `REF-${String(idx + 1).padStart(3, '0')} | ${r.vendorCustomer || '-'}`);
+  };
+  const baseTable = renderTable1;
+  renderTable1 = () => {
+    baseTable();
+    document.querySelectorAll('#tableBody1 button[onclick^="viewSlipImage"]').forEach(b => {
+      const r = records[Number(b.getAttribute('onclick').match(/\d+/)[0])];
+      const n = uniq(r.billImages, r.imageData).length;
+      if (n > 1) b.append(` · ${n} รูป`);
+    });
+  };
+
+  // หน้าบันทึก/แก้ไขรายการ
+  let removed = new Set(), opened = '';
+  $('f_imageInput').multiple = true;
+  const preview = $('modalImagePreviewBox');
+  preview.querySelector('[onclick^="removeCurrentModalImage"]').classList.add('hidden');
+  $('modalImagePreview').classList.add('hidden');
+  const viewEntry = i => openFullImageGalleryViewer(currentModalBillImages, i, 'รูปแนบในรายการ');
+  const snapshot = () => JSON.stringify(buildRecordFromModalForm(false, Number($('editIndex').value)));
+  function show() {
+    currentModalImageBase64 = currentModalBillImages[0] || '';
+    toggle(preview, currentModalImageBase64);
+    thumbs(box('modalImagesGallery', preview), currentModalBillImages, {
+      view: viewEntry,
+      star: i => { currentModalBillImages = front(currentModalBillImages, currentModalBillImages[i]); show(); },
+      del: removeAt
+    });
+    renderModalStockBillScanBox();
+  }
+  function removeAt(i) {
+    removed.add(currentModalBillImages[i]);
+    currentModalBillImages.splice(i, 1);
+    show();
+  }
+  removeCurrentModalImage = () => removeAt(0);
+
+  const baseScan = renderModalStockBillScanBox;
+  renderModalStockBillScanBox = () => {
+    baseScan();
+    const wrap = $('mbs_billImgWrap');
+    if (!wrap || !shown('modalStockBillScanBox')) return;
+    const first = currentModalBillImages[0];
+    if (!first && !removed.size) return;
+    toggle(wrap, first);
+    toggle($('mbs_noBillImgMsg'), !first);
+    toggle($('mbs_copyImgBtn'), first);
+    toggle($('mbs_billImgCount'), false);
+    $('mbs_billImg').src = first || '';
+    $('mbs_billImg').onclick = () => viewEntry(0);
+    const copy = () => copyImageDataUrlToClipboard(first);
+    $('mbs_copyImgBtn').onclick = copy;
+    wrap.querySelector('button').onclick = copy;
+    thumbs(box('mbs_billThumbsStrip', wrap.parentElement), currentModalBillImages, { view: viewEntry });
+  };
+
+  const baseNew = openManualEntryModal;
+  openManualEntryModal = () => { removed = new Set(); baseNew(); show(); };
+  const baseEdit = openEditModal;
+  openEditModal = (idx, ...rest) => {
+    const r = records[idx];
+    if (!r) return;
+    removed = new Set();
+    baseEdit(idx, ...rest);
+    const { lot } = findLinkedLotForEntryModal();
+    currentModalBillImages = front(uniq(r.billImages, r.imageData, lot && lot.billImages, lot && lot.billImageData), r.imageData);
+    show();
+    opened = snapshot();
+  };
+
+  handleSlipImageUpload = async event => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    const isBill = getResolvedModalType() === 'รับสินค้าเข้า';
+    const draft = currentModalBillImages;
+    let bytes = 0;
+    for (const f of files) {
+      const src = await new Promise(res => compressImageFile(f, res, { isBill }));
+      if (draft !== currentModalBillImages) return;
+      if (draft.includes(src)) continue;
+      if (!canStoreAdditionalDataUrl(src, bytes).ok) break;
+      bytes += src.length;
+      draft.push(src);
+      removed.delete(src);
+      $('f_rawInput').value = f.name;
+    }
+    show();
+  };
+
+  const baseBuild = buildRecordFromModalForm;
+  buildRecordFromModalForm = (skip, idx) => {
+    const rec = baseBuild(skip, idx);
+    rec.billImages = [...currentModalBillImages];
+    rec.imageData = rec.billImages[0] || '';
+    return rec;
+  };
+
+  syncEntryBillImageToLinkedLot = rec => {
+    const bill = String(rec.billNo || '').trim().toLowerCase();
+    const lot = stockLots.find(l => rec.linkedStockLotId ? l.id === rec.linkedStockLotId : bill && String(l.billNo || '').trim().toLowerCase() === bill);
+    if (!lot) return;
+    const mine = uniq(rec.billImages, rec.imageData);
+    const gone = shown('entryModal') ? removed : new Set();
+    if (!mine.length && !gone.size) return;
+    const all = uniq(lot.billImages, lot.billImageData, mine).filter(x => mine.includes(x) || !gone.has(x));
+    lot.billImages = front(all, rec.imageData);
+    lot.billImageData = lot.billImages[0] || '';
+  };
+
+  const baseNav = navigateEditModal;
+  navigateEditModal = delta => {
+    const idx = Number($('editIndex').value), next = idx + delta;
+    if (shown('imageViewerModal') || idx < 0 || next < 0 || next >= records.length) return;
+    if (snapshot() !== opened && confirm('มีการแก้ไขที่ยังไม่บันทึก\nตกลง = บันทึกแล้วเลื่อน\nยกเลิก = ทิ้งการแก้ไขแล้วเลื่อน')) baseNav(delta);
+    else openEditModal(next);
+  };
+
+  // หน้าแก้ไขล็อตสต็อก
+  $('se_billImagePreview').classList.add('hidden');
+  renderStockEditBillGallery = () => {
+    const imgs = currentStockEditBillImages;
+    currentStockEditBillImage = imgs[0] || '';
+    toggle($('se_billImagePreviewBox'), imgs.length);
+    thumbs($('se_billImagesGallery'), imgs, {
+      view: i => openFullImageGalleryViewer(imgs, i, 'รูปบิลจริง'),
+      star: i => { currentStockEditBillImages = front(imgs, imgs[i]); renderStockEditBillGallery(); },
+      del: removeStockEditBillImageAt
+    });
+  };
+  let stockBefore = [];
+  const baseStockOpen = openStockEditModal;
+  openStockEditModal = i => {
+    baseStockOpen(i);
+    stockBefore = [...currentStockEditBillImages];
+  };
+  const baseStockSave = saveStockEditModal;
+  saveStockEditModal = sync => {
+    const i = Number($('stockEditLotIndex').value), lot = stockLots[i];
+    if (!lot) return;
+    baseStockSave(false);
+    if (shown('stockEditModal')) return;
+    const now = lot.billImages;
+    const gone = stockBefore.filter(x => !now.includes(x));
+    records.filter(r => r.linkedStockLotId === lot.id || (lot.billNo && r.billNo === lot.billNo)).forEach(r => {
+      const old = uniq(r.billImages, r.imageData);
+      if (!old.length) return;
+      r.billImages = uniq(now, old.filter(x => !gone.includes(x)));
+      r.imageData = r.billImages[0] || '';
+    });
+    saveState();
+    renderAll();
+    if (sync) sendStockLotToAccounting(i);
+  };
+
+  // หน้าดูรูปบิลจริง
+  let draft = [], dirty = false;
+  const main = $('billViewerImg');
+  const saveBtn = button($('bv_openAccountingBtn').parentElement, '💾 บันทึกรูปบิล', 'bg-emerald-600 text-white', () => saveBillViewerChanges());
+  const view = i => openFullImageGalleryViewer(draft, i, 'รูปบิลจริง');
+  function paint(focus = 0) {
+    main.src = draft[focus] || '';
+    main.onclick = () => view(focus);
+    toggle($('billViewerImgWrap'), draft.length);
+    toggle($('billViewerEmptyBox'), !draft.length);
+    toggle($('bv_copyImgBtn'), draft.length);
+    toggle($('bv_multiImgList'), false);
+    toggle(saveBtn, dirty);
+    saveBtn.textContent = '💾 บันทึกรูปบิล (ยังไม่บันทึก)';
+    // แตะรูปย่อเพื่อดูรูปเต็ม
+    thumbs(box('bv_thumbsGallery', main.parentElement.parentElement), draft, {
+      view: i => { paint(i); view(i); },
+      star: i => { draft = front(draft, draft[i]); dirty = true; paint(); },
+      del: i => { draft.splice(i, 1); dirty = true; paint(); }
+    });
+  }
+  const baseViewer = openStockBillViewer;
+  openStockBillViewer = (billNo, lotId = '') => {
+    baseViewer(billNo, lotId);
+    const c = activeBillViewerContext;
+    const lot = stockLots[c.lotIdx], rec = records[c.recordIdx];
+    draft = front(c.images || [], (lot && lot.billImageData) || (rec && rec.imageData));
+    dirty = false;
+    paint();
+  };
+  handleBillViewerAttach = async event => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    const c = activeBillViewerContext;
+    if (!c || (!stockLots[c.lotIdx] && !records[c.recordIdx])) return showToast('⚠️ ไม่พบล็อตหรือรายการบัญชีของบิลนี้');
+    const target = draft;
+    let bytes = 0;
+    for (const f of files) {
+      const src = await new Promise(res => compressImageFile(f, res, { isBill: true }));
+      if (c !== activeBillViewerContext || target !== draft) return;
+      if (draft.includes(src)) continue;
+      if (!canStoreAdditionalDataUrl(src, bytes).ok) break;
+      bytes += src.length;
+      draft.push(src);
+      dirty = true;
+    }
+    paint();
+  };
+  window.saveBillViewerChanges = () => {
+    const c = activeBillViewerContext, lot = stockLots[c.lotIdx], rec = records[c.recordIdx];
+    pushHistory();
+    if (lot) { lot.billImages = [...draft]; lot.billImageData = draft[0] || ''; }
+    if (rec) { rec.billImages = [...draft]; rec.imageData = draft[0] || ''; }
+    dirty = false;
+    saveState();
+    renderAll();
+    renderStockPage();
+    openStockBillViewer(c.billNo, c.lotId);
+    showToast('💾 บันทึกรูปบิลแล้ว');
+  };
+  const baseClose = closeModal;
+  closeModal = id => {
+    if (id === 'billViewerModal' && dirty) {
+      if (!confirm('ปิดโดยไม่บันทึกการแก้ไขรูปบิลหรือไม่?')) return;
+      dirty = false;
+    }
+    baseClose(id);
+  };
+
+  renderAll();
+})();
+</script>
+<!-- [/BLOCK:SCRIPT_MULTI_IMAGE_GALLERY] -->
