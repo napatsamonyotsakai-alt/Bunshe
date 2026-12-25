@@ -1,6 +1,6 @@
 <!-- [TOC]
 - [BLOCK:HEAD_AND_STYLES] : โครงสร้างหัวเอกสาร เมตาแท็ก ไลบรารีภายนอก (Tailwind, SheetJS, jsPDF, qrcode-generator, html5-qrcode, jsQR, Sarabun) และสไตล์ CSS (รวม print-color-adjust และ .qr-tape-zone สำหรับติดสก๊อตเทป)
-- [BLOCK:HEADER_TOPBAR] : แถบเมนูด้านบน (ไม่ตรึงค้าง) สลับหน้าบัญชี/สต็อก เลือกผู้คีย์ข้อมูล ตัววัดพื้นที่จัดเก็บ ปุ่มคำสั่งด่วน และแบนเนอร์แจ้งเตือนพื้นที่
+- [BLOCK:HEADER_TOPBAR] : แถบลอยบนสุดขนาดเล็ก (Undo, Redo, เซฟลงเว็บ, เซฟ-โหลด Excel พร้อมแถบเปลี่ยนสีแดงเมื่อยังไม่เซฟ Excel) และแถบเมนูหลักด้านบน (ไม่ตรึงค้าง) สลับหน้าบัญชี/สต็อก เลือกผู้คีย์ข้อมูล ตัววัดพื้นที่จัดเก็บ ปุ่มคำสั่งด่วน และแบนเนอร์แจ้งเตือนพื้นที่
 - [BLOCK:MAIN_AI_WORKSPACE] : ส่วนหลักและศูนย์สั่งงาน AI พร้อมกลาง (กล่องคำสั่งและกล่องวาง JSON พร้อมปุ่ม ก๊อป/วาง/ล้าง)
 - [BLOCK:MAIN_ALERTS_AND_SUMMARY] : ศูนย์แจ้งเตือนความเสี่ยงทางกฎหมายและการ์ดสรุปยอดรายรับ-รายจ่าย-กำไรทางภาษี
 - [BLOCK:MAIN_TABLES_AND_TABS] : แถบสลับชุดข้อมูล ปุ่มเครื่องมือ ตารางบัญชีหลังบ้าน (รวมรหัสบิล) และตารางรายงานสรรพากร 6 คอลัมน์
@@ -30,7 +30,30 @@
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: 'Sarabun', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Sarabun', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; padding-top: 44px; }
+  @media (max-width: 640px) {
+    body { padding-top: 66px; }
+  }
+  /* Top Floating Mini Quick Bar */
+  #floatingQuickBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    backdrop-filter: blur(6px);
+  }
+  .floating-bar-clean {
+    background-color: rgba(15, 23, 42, 0.94);
+    border-bottom: 1.5px solid rgba(16, 185, 129, 0.55);
+    color: #ffffff;
+  }
+  .floating-bar-dirty {
+    background-color: #dc2626;
+    border-bottom: 2px solid #991b1b;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+  }
   .tab-active { border-bottom: 4px solid #2563eb; color: #1e40af; font-weight: 700; background-color: #eff6ff; }
   .btn-touch { min-height: 48px; touch-action: manipulation; }
   .btn-big { min-height: 56px; font-size: 1.05rem; font-weight: 700; touch-action: manipulation; }
@@ -226,7 +249,10 @@
     user-select: none;
   }
   @media print {
-    header, #accountingMainView, #stockWorkspaceSection, #stockScannerSection, #stockLotsListSection, .no-print {
+    body {
+      padding-top: 0 !important;
+    }
+    #floatingQuickBar, header, #accountingMainView, #stockWorkspaceSection, #stockScannerSection, #stockLotsListSection, .no-print {
       display: none !important;
     }
     #stockPageView {
@@ -260,6 +286,31 @@
 <!-- [/BLOCK:HEAD_AND_STYLES] -->
 
 <!-- [BLOCK:HEADER_TOPBAR] -->
+<!-- FLOATING TOP MINI BAR: Undo, Redo, Save Web (Local), Save Excel, Load Excel + Dirty Red Indicator -->
+<div id="floatingQuickBar" class="floating-bar-clean px-2 py-1 shadow-md transition-colors duration-200">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-1.5 text-xs">
+    <button id="floatingUndoBtn" onclick="undoAction()" disabled title="ย้อนกลับ (Undo)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold border border-white/20">
+      ↩️ Undo
+    </button>
+    <button id="floatingRedoBtn" onclick="redoAction()" disabled title="ทำซ้ำ (Redo)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold border border-white/20">
+      ↪️ Redo
+    </button>
+    <button id="floatingSaveWebBtn" onclick="manualSaveAll()" title="บันทึกข้อมูลลงเว็บ (Local Storage)" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold border border-white/20">
+      💾 เซฟลงเว็บ
+    </button>
+    <button id="floatingSaveExcelBtn" onclick="exportToExcel()" title="บันทึกเป็นไฟล์ Excel (เซฟของโปรแกรมบัญชีร้าน.xlsx)" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold border border-white/20">
+      📊 เซฟลง Excel
+    </button>
+    <label title="โหลดไฟล์ Excel เข้าสู่โปรแกรม" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold border border-white/20 cursor-pointer inline-flex items-center gap-1">
+      <span>📂 โหลด Excel</span>
+      <input type="file" id="floatingExcelUploadInput" accept=".xlsx, .xls" class="hidden" onchange="importFromExcel(event)">
+    </label>
+    <span id="floatingExcelStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/25 border border-white/25 whitespace-nowrap">
+      ✅ เซฟ Excel แล้ว
+    </span>
+  </div>
+</div>
+
 <!-- TOP BAR: Page Navigation, User Selector, Storage Meter, Quick Excel & AI Audit (Not Sticky) -->
 <header class="bg-slate-900 text-white shadow-lg">
   <div class="max-w-7xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -1405,6 +1456,7 @@ const STORAGE_KEY_CUSTOM_COLS = 'ai_tax_acc_custom_cols_v1';
 const STORAGE_KEY_TAXONOMY = 'ai_tax_acc_taxonomy_v1';
 const STORAGE_KEY_STOCK_LOTS = 'ai_tax_acc_stock_lots_v1';
 const STORAGE_KEY_STOCK_SCANS = 'ai_tax_acc_stock_scans_v1';
+const STORAGE_KEY_EXCEL_DIRTY = 'ai_tax_acc_excel_dirty_v1';
 
 const DEFAULT_TAXONOMY = {
   types: ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', 'โอนระหว่างบัญชี', '-'],
@@ -1421,6 +1473,7 @@ let customColumns = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_COLS) || 
 let stockLots = JSON.parse(localStorage.getItem(STORAGE_KEY_STOCK_LOTS) || '[]');
 let stockScans = JSON.parse(localStorage.getItem(STORAGE_KEY_STOCK_SCANS) || '[]');
 let activeMainPage = 'accounting';
+let isExcelDirty = localStorage.getItem(STORAGE_KEY_EXCEL_DIRTY) === '1';
 
 let storedTax = {};
 try {
@@ -1484,7 +1537,28 @@ window.onload = () => {
   renderAll();
   if (typeof renderStockPage === 'function') renderStockPage();
   updateHistoryButtons();
+  updateFloatingBarState();
 };
+
+function setExcelDirty(dirty) {
+  isExcelDirty = Boolean(dirty);
+  try {
+    localStorage.setItem(STORAGE_KEY_EXCEL_DIRTY, isExcelDirty ? '1' : '0');
+  } catch (e) {}
+  updateFloatingBarState();
+}
+
+function updateFloatingBarState() {
+  const bar = document.getElementById('floatingQuickBar');
+  const badge = document.getElementById('floatingExcelStatusBadge');
+  if (bar) {
+    bar.classList.remove('floating-bar-clean', 'floating-bar-dirty');
+    bar.classList.add(isExcelDirty ? 'floating-bar-dirty' : 'floating-bar-clean');
+  }
+  if (badge) {
+    badge.textContent = isExcelDirty ? '🔴 ยังไม่เซฟลง Excel' : '✅ เซฟ Excel แล้ว';
+  }
+}
 
 function switchMainPage(page) {
   activeMainPage = page === 'stock' ? 'stock' : 'accounting';
@@ -1568,8 +1642,12 @@ function pushHistory() {
 function updateHistoryButtons() {
   const undoBtn = document.getElementById('undoBtn');
   const redoBtn = document.getElementById('redoBtn');
+  const fUndoBtn = document.getElementById('floatingUndoBtn');
+  const fRedoBtn = document.getElementById('floatingRedoBtn');
   if (undoBtn) undoBtn.disabled = undoStack.length === 0;
   if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+  if (fUndoBtn) fUndoBtn.disabled = undoStack.length === 0;
+  if (fRedoBtn) fRedoBtn.disabled = redoStack.length === 0;
 }
 
 function undoAction() {
@@ -1799,7 +1877,7 @@ function updateLastSavedBadge() {
   badge.textContent = `เซฟ Local ${hh}:${mm}:${ss}`;
 }
 
-function saveState() {
+function saveState(options = {}) {
   try {
     localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
     localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
@@ -1808,6 +1886,13 @@ function saveState() {
     localStorage.setItem(STORAGE_KEY_TAXONOMY, JSON.stringify(taxonomy));
     localStorage.setItem(STORAGE_KEY_STOCK_LOTS, JSON.stringify(stockLots));
     localStorage.setItem(STORAGE_KEY_STOCK_SCANS, JSON.stringify(stockScans));
+    if (typeof options.forceExcelDirty === 'boolean') {
+      setExcelDirty(options.forceExcelDirty);
+    } else if (options.markExcelDirty !== false) {
+      setExcelDirty(true);
+    } else {
+      updateFloatingBarState();
+    }
     updateStorageMeter();
     updateLastSavedBadge();
   } catch (e) {
@@ -1819,8 +1904,8 @@ function manualSaveAll() {
   syncTaxonomyFromAllRecords();
   if (typeof syncAIPrompt === 'function') syncAIPrompt();
   if (typeof syncStockAIPrompt === 'function') syncStockAIPrompt();
-  saveState();
-  showToast('✅ บันทึกลง Local Storage เรียบร้อยแล้ว');
+  saveState({ markExcelDirty: false });
+  showToast('✅ บันทึกลงเว็บ (Local Storage) เรียบร้อยแล้ว');
 }
 
 function deleteAllRecords() {
@@ -5224,9 +5309,10 @@ function exportToExcel() {
     XLSX.utils.book_append_sheet(wb, ws4, '4_สต็อกสินค้า_Stock_Lots');
   }
 
-  const fileName = `บัญชี_AI_สรรพากร_${new Date().toISOString().split('T')[0]}.xlsx`;
+  const fileName = 'เซฟของโปรแกรมบัญชีร้าน.xlsx';
   XLSX.writeFile(wb, fileName);
-  showToast('💾 ดาวน์โหลดไฟล์ Excel เรียบร้อยแล้ว!');
+  if (typeof setExcelDirty === 'function') setExcelDirty(false);
+  showToast('💾 ดาวน์โหลดไฟล์ "เซฟของโปรแกรมบัญชีร้าน.xlsx" เรียบร้อยแล้ว!');
 }
 
 function importFromExcel(event) {
@@ -5298,7 +5384,8 @@ function importFromExcel(event) {
         return rec;
       });
 
-      if (confirm(`พบข้อมูล ${importedRecords.length} รายการใน Excel ต้องการนำมาแทนที่ข้อมูลเดิม (กด ตกลง) หรือ ต่อท้ายข้อมูลเดิม (กด ยกเลิก)?`)) {
+      const isReplace = confirm(`พบข้อมูล ${importedRecords.length} รายการใน Excel ต้องการนำมาแทนที่ข้อมูลเดิม (กด ตกลง) หรือ ต่อท้ายข้อมูลเดิม (กด ยกเลิก)?`);
+      if (isReplace) {
         records = importedRecords;
       } else {
         records = records.concat(importedRecords);
@@ -5306,7 +5393,8 @@ function importFromExcel(event) {
 
       syncTaxonomyFromAllRecords();
       if (typeof syncAIPrompt === 'function') syncAIPrompt();
-      saveState();
+      saveState({ markExcelDirty: !isReplace });
+      if (isReplace && typeof setExcelDirty === 'function') setExcelDirty(false);
       renderAll();
       showToast(`📂 โหลดข้อมูลจาก Excel สำเร็จ (${importedRecords.length} รายการ)`);
     } catch (err) {
