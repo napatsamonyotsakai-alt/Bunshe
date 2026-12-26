@@ -1,122 +1,21 @@
-<!-- [TOC_MAP]
-MODE: TOC-Only — อ่านเฉพาะสารบัญนี้ก่อน แล้วค่อยเปิดอ่าน/แก้เฉพาะช่วง >>> [SEC:ID] ... <<< [SEC:ID] ที่เกี่ยวข้อง
-MARKER: ใน <script> ใช้ "// >>> [SEC:ID]" / "// <<< [SEC:ID]"; นอก script ใช้ข้อความ ">>> [SEC:ID]" เดียวกันแต่ห่อด้วยคอมเมนต์ HTML (เพราะ // จะกลายเป็นข้อความบนหน้าเว็บ); SLOT ใน CSS ห่อด้วยคอมเมนต์ CSS; ห้ามพิมพ์ตัวปิดคอมเมนต์ HTML ภายใน TOC_MAP นี้เด็ดขาด
-GREP: grep -n ">>> \[SEC:ID\]\|<<< \[SEC:ID\]" test.html  |  แทรกฟีเจอร์ใหม่ที่ ">>> [SLOT:NAME]" แล้วเพิ่มแถวใหม่ในตารางนี้
-RULES: (1) ห้ามอ่าน/เขียนตัวแปรข้าม SEC ที่ไม่ได้ประกาศใน DEPS/EXPOSE  (2) ผูก event/timer ได้เฉพาะใน SEC ที่ประกาศไว้ใน SIDE_EFFECTS  (3) แก้ SEC ใดต้องอัปเดตแถวของ SEC นั้นให้ตรง
-LEGEND: DEPS = SEC_ต้นทาง{ตัวแปร;ฟังก์ชัน()}  (W)=เขียนข้าม SEC  (OVR)=ครอบ/แทนที่ฟังก์ชันของ SEC อื่น  DOM@SEC=อ้าง element id ที่ SEC นั้นเป็นเจ้าของ | OWNS ของ JS = vars{state ระดับบนสุด} fns×จำนวนฟังก์ชัน | EXPOSE = สัญลักษณ์/DOM id ที่ SEC อื่นใช้
-NOTE: ทุกสคริปต์เป็น classic <script> แชร์ global scope เดียวกัน ลำดับโหลดตามลำดับไฟล์; <main#accountingMainView> เปิดใน MAIN_AI_WORKSPACE ปิดใน MAIN_TABLES_AND_TABS; <section#stockPageView> เปิดใน STOCK_VIEW_AI_WORKSPACE ปิดใน STOCK_VIEW_QR_STICKERS
-SLOTS: HEAD_EXTRA_LIBS CSS_EXTRA_RULES TOPBAR_AFTER ACCOUNTING_EXTRA_SECTION STOCK_VIEW_EXTRA_SECTION MODALS_EXTRA STATE_EXTRA USER_CLIPBOARD_EXTRA AI_IMPORT_TAX_EXTRA RENDER_EXTRA MODAL_IMAGES_EXTRA EXCEL_PDF_EXTRA STOCK_MANAGEMENT_EXTRA GALLERY_EXTRA
+<!-- [TOC]
+- [BLOCK:HEAD_AND_STYLES] : โครงสร้างหัวเอกสาร เมตาแท็ก ไลบรารีภายนอก (Tailwind, SheetJS, jsPDF, qrcode-generator, html5-qrcode, jsQR, Sarabun) และสไตล์ CSS (รวม print-color-adjust และ .qr-tape-zone สำหรับติดสก๊อตเทป)
+- [BLOCK:HEADER_TOPBAR] : แถบลอยบนสุดขนาดเล็ก (Undo, Redo, เซฟลงเว็บ, เซฟ-โหลด Excel พร้อมแถบเปลี่ยนสีแดงเมื่อยังไม่เซฟ Excel) และแถบเมนูหลักด้านบน (ไม่ตรึงค้าง) สลับหน้าบัญชี/สต็อก เลือกผู้คีย์ข้อมูล ตัววัดพื้นที่จัดเก็บ ปุ่มคำสั่งด่วน และแบนเนอร์แจ้งเตือนพื้นที่
+- [BLOCK:MAIN_AI_WORKSPACE] : ส่วนหลักและศูนย์สั่งงาน AI พร้อมกลาง (กล่องคำสั่งและกล่องวาง JSON พร้อมปุ่ม ก๊อป/วาง/ล้าง)
+- [BLOCK:MAIN_ALERTS_AND_SUMMARY] : ศูนย์แจ้งเตือนความเสี่ยงทางกฎหมายและการ์ดสรุปยอดรายรับ-รายจ่าย-กำไรทางภาษี
+- [BLOCK:MAIN_TABLES_AND_TABS] : แถบสลับชุดข้อมูล ปุ่มเครื่องมือ ตารางบัญชีหลังบ้าน (รวมรหัสบิล) และตารางรายงานสรรพากร 6 คอลัมน์
+- [BLOCK:STOCK_MANAGEMENT_VIEW] : หน้าจัดการสต็อก สร้าง QR Code รายหน่วย พิมพ์/เซฟเป็นรูป A4 (เซตปุ่มโหลด 1 ปุ่ม 1 รูป + ปุ่มล้าง) และส่งออกเป็น PDF แยกตามบิล (เรียง บิลดิบ -> ลิสต์รายการ -> QR เว้นที่ติดสก๊อตเทปด้านบน) แถบเลือกสีกรอบ QR ตามกลุ่มสี/แยกใบ กล้องสแกนและอัปโหลดหลายรูปหลาย QR ธีมโกดัง/ส่งประกอบ (สแกนเท่ากับมีอยู่แค่นั้น) ประวัติสแกน พร้อมปุ่มรีเซ็ตหน้านี้ ปุ่มล้างรายการสแกน และปุ่มล้างล็อตสต็อกทั้งหมด
+- [BLOCK:MODALS_AND_TOAST] : หน้าต่างป๊อปอัป (บันทึก/แก้ไขรายการ พร้อมโหมดสแกนบิลสินค้า เซตปุ่มโหลด A4 และกล่องสรุปผลนับสต็อก, ซิงค์บิลซ้ำ, ตรวจแก้บิล/ลิสต์สินค้าก่อนออก QR, แก้ไขสต็อก+แนบหลายรูปบิลและก๊อปปี้รูป, ดูรูปบิลจริงหลายรูป+ก๊อปปี้รูป, ดูรูปสลิป+ก๊อปปี้รูป, จัดการรายชื่อผู้คีย์, หน้าต่างดูรายละเอียดผลนับสต็อกที่บันทึกไว้พร้อมปุ่มเซฟ JPG/PDF แยกตามบิลและเซตปุ่มโหลด) และกล่องแจ้งเตือน Toast
+- [BLOCK:SCRIPT_STATE_AND_STORAGE] : การจัดการ State เริ่มต้นระบบ สต็อก รหัสต้นทุน การสลับหน้า คำนวณต้นทุนสินค้าแบบรวมยอดล่าสุดแยกจุด (โกดัง + ส่งประกอบ) การบันทึก LocalStorage และตัววัดความจุพื้นที่
+- [BLOCK:SCRIPT_USER_AND_CLIPBOARD] : ระบบจัดการรายชื่อผู้คีย์ข้อมูล ฟังก์ชันคลิปบอร์ด พร้อมกลาง พร้อมหน้าสต็อก/โหมดสแกนบิล และพร้อมตรวจบัญชี (อัปเดตรองรับสีกรอบ QR, bill_no, จุดตรวจนับแยกโกดัง/ส่งประกอบ และ Snapshot ครบ)
+- [BLOCK:SCRIPT_AI_IMPORT_AND_TAX] : ระบบนำเข้า JSON จาก AI พร้อมกลาง ตัวแปลงสีกรอบ QR (resolveColorToHex/getUnitFrameColor) ตรวจเลขบิลซ้ำ Smart Merge เชื่อมรูปบิลจริงหลายรูป (billImages[]) และตรรกะคำนวณภาษี-ความเสี่ยงทางกฎหมาย
+- [BLOCK:SCRIPT_RENDER_TABLES] : ระบบแสดงผลตารางชุดที่ 1 (รวมคอลัมน์รหัสบิล ปุ่มสรุปบิล/QR เดิม และชิปลิงก์บิลในช่องรายละเอียด) และชุดที่ 2 พร้อมสรุปยอด (แยกโกดัง + ส่งประกอบ) และรายการแจ้งเตือน
+- [BLOCK:SCRIPT_MODAL_AND_IMAGES] : การจัดการหน้าต่างบันทึก/แก้ไขรายการ (รวมรหัสบิล โหมดสแกนบิลสินค้า เชื่อมล็อตสต็อก/ตรวจแก้บิลก่อนออก QR/เซตปุ่มโหลด A4 JPG/PDF กล่องสรุปผลนับสต็อก และการคงค่า stockScanSnapshot/linkedStockLotId) รองรับหลายรูปบิลดิบ (billImages[]) ใน entryModal คอลัมน์เสริม การบีบอัดรูปภาพสลิป และตัวดูรูป
+- [BLOCK:SCRIPT_EXCEL_AND_PDF] : ระบบนำเข้า/ส่งออกไฟล์ Excel (รวมชีตสต็อกและ Frame_Color) พร้อมชีต AI Guide และระบบส่งออก PDF รวมหลักฐานสลิป
+- [BLOCK:SCRIPT_STOCK_MANAGEMENT] : ระบบจัดการสต็อก ตัวกลางตรวจแก้บิลและลิสต์สินค้าก่อนออก QR การแตก QR รายหน่วย ตัวเรนเดอร์แผ่น A4 3 ช่วง (รูปบิลดิบจริงหรือแผ่นแจ้งเตือนไม่มีรูปพร้อมเลขบิล -> ลิสต์รายการแบ่งหลายแผ่น -> แผ่น QR ไม่เกิน 9 ช่อง เว้นที่สก๊อตเทปด้านบน) ใช้ร่วมกับ Export รูป A4 และ PDF แยกตามบิล (ห้ามปนข้ามบิล) จัดการหลายรูปบิลใน stockEditModal/billViewerModal ก๊อปปี้รูปบิลเข้า Clipboard สแกนหลาย QR ในหลายรูป คัดแยกซ้ำ เทียบนับจริง หน้าสแกนแสดงยอดรวมโกดัง+ส่งประกอบ และบันทึกยอด 0 ชิ้นได้เมื่อยืนยัน ลิงก์รูปบิลจริง ดันเข้าบัญชีหลังบ้านภายหลัง บันทึกผลนับแบบ Snapshot และกู้ Snapshot เป็นล็อตสต็อก
+[/TOC] -->
 
-## [BLOCK:HEAD_AND_STYLES]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:HEAD_META_LIBS] (DOCTYPE, meta, title, CDN libs (Tailwind, SheetJS, jsPDF, qrcode-generator, html5-qrcode, jsQR), Sarabun font) | markup | - | - | loads external CDN scripts/fonts
-[SEC:CSS_STYLES] (<style> ทั้งหมด (quick bar สถานะ dirty, ตาราง sticky, row tint, print-color-adjust, .qr-tape-zone) + ปิด </head> เปิด <body>) | CSS rules | - | CSS classes (global) | global CSS rules
-
-## [BLOCK:HEADER_TOPBAR]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:FLOATING_QUICKBAR] (แถบลอยบนสุด Undo/Redo/เซฟเว็บ/เซฟ-โหลด Excel (เปลี่ยนแดงเมื่อยังไม่เซฟ Excel)) | DOM#{floatingExcelStatusBadge,floatingExcelUploadInput,floatingQuickBar,floatingRedoBtn,floatingSaveExcelBtn,floatingSaveWebBtn,floatingUndoBtn} | STATE_INIT{manualSaveAll(),redoAction(),undoAction()} EXCEL_IO{exportToExcel(),importFromExcel()} | DOM#{4/7 ids} -> STATE_INIT | inline on*-handlers×5
-[SEC:TOPBAR_NAV] (แถบเมนูหลัก สลับหน้าบัญชี/สต็อก เลือกผู้คีย์ ตัววัดพื้นที่ ปุ่มด่วน แบนเนอร์เตือนพื้นที่) | DOM#{activeUserSelect,excelUploadInput,lastSavedBadge,navBtnAccounting,navBtnStock,redoBtn,storageAlertBanner,storageBar,storageLabel,storageMB,undoBtn} | STATE_INIT{manualSaveAll(),redoAction(),switchMainPage(),undoAction()} USER_MGMT{changeActiveUser(),openUserModal()} AI_AUDIT_PROMPT{copyAuditPrompt()} EXCEL_IO{exportToExcel(),importFromExcel()} | DOM#{10/11 ids} -> STATE_INIT,STORAGE_METER,USER_MGMT | inline on*-handlers×10
-
-## [BLOCK:MAIN_AI_WORKSPACE]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:MAIN_AI_WORKSPACE] (เปิด <main#accountingMainView> + ศูนย์สั่งงาน AI (กล่องคำสั่ง/กล่องวาง JSON ก๊อป/วาง/ล้าง)) | DOM#{accountingMainView,aiPromptTemplate,aiResponseInput} | CLIPBOARD_AI_PROMPTS{clearInput(),copyText(),pasteToInput(),resetPromptTemplate()} AI_JSON_PARSE_CHECK{processAIJson()} | DOM#{3/3 ids} -> STATE_INIT,CLIPBOARD_AI_PROMPTS,AI_JSON_PARSE_CHECK | inline on*-handlers×8
-
-## [BLOCK:MAIN_ALERTS_AND_SUMMARY]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:LEGAL_ALERT_PANEL] (ศูนย์แจ้งเตือนความเสี่ยงทางกฎหมาย) | DOM#{alertCount,legalAlertList,legalAlertPanel} | RENDER_TABLES{toggleAlertDetails()} | DOM#{3/3 ids} -> RENDER_TABLES | inline on*-handlers×1
-[SEC:SUMMARY_CARDS] (การ์ดสรุปรายรับ-รายจ่าย-กำไรทางภาษี) | DOM#{sumDeductible,sumIncome,sumNetTaxProfit,sumNonDeductible,sumStockCOGS,sumStockDetail} | - | DOM#{6/6 ids} -> RENDER_TABLES | -
-
-## [BLOCK:MAIN_TABLES_AND_TABS]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:MAIN_TABLES_AND_TABS] (แถบสลับชุดข้อมูล toolbar ตารางบัญชีหลังบ้าน (รหัสบิล) ตารางสรรพากร 6 คอลัมน์ + ปิด </main>) | DOM#{customColsHeaderContainer,multiSelectBtn,multiSelectCancelBtn,tabBtn1,tabBtn2,tableBody1,tableBody2,tableFoot2,viewTab1,viewTab2} | STATE_INIT{deleteAllRecords()} RENDER_TABLES{cancelMultiSelectMode(),toggleMultiSelectMode()} ENTRY_MODAL_CRUD{addCustomColumnPrompt(),openManualEntryModal(),sortRecordsByDate(),switchTab()} HEADER_OPTIONS_CTRL{openHeaderManagerModal()} PDF_EVIDENCE{exportEvidencePDF()} | DOM#{10/10 ids} -> RENDER_TABLES,ENTRY_MODAL_CRUD,MULTI_IMAGE_GALLERY | inline on*-handlers×24
-
-## [BLOCK:STOCK_MANAGEMENT_VIEW]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:STOCK_VIEW_AI_WORKSPACE] (เปิด <section#stockPageView> + กล่อง AI รับสินค้าเข้า/สร้าง QR) | DOM#{stockAutoAskAccounting,stockPageView,stockPromptTemplate,stockResponseInput,stockWorkspaceSection} | STATE_INIT{showToast()} CLIPBOARD_AI_PROMPTS{clearInput(),copyText(),pasteToInput(),resetStockPromptTemplate()} STOCK_AI_IMPORT_FLOW{processStockAIJson()} STOCK_RESET{resetStockPageWorkspace()} | DOM#{4/5 ids} -> STATE_INIT,CLIPBOARD_AI_PROMPTS,STOCK_REVIEW_ENGINE,STOCK_AI_IMPORT_FLOW,STOCK_RESET | inline on*-handlers×9
-[SEC:STOCK_VIEW_SCANNER] (กล้องสแกน/อัปโหลดหลายรูปหลาย QR ธีมโกดัง/ส่งประกอบ เทียบนับจริง ประวัติสแกน ปุ่มล้าง/รีเซ็ต) | DOM#{scanCalcCOGSValue,scanCalcRemainingValue,scanCalcStockInTotal,scannerCountDiffAlert,scannerDuplicateCount,scannerFileProgress,scannerIncludeCOGSNote,scannerLocationBadge,scannerLocationSelect,scannerManualCountInput,scannerManualQRInput,scannerQRFileInput,scannerReaderContainer,scannerSaveMode,scannerScannedValue,scannerUniqueCount,scannerUniqueList,stockScanLogsContainer,stockScannerSection,toggleScannerBtn} | STATE_INIT{showToast()} QR_SCANNER{addManualQRScan(),clearCurrentScanSession(),onScannerLocationChange(),scanQRFromFile(),toggleQRScanner(),updateScannerCountComparison()} SCAN_SNAPSHOT{saveScanResultToAccounting()} | DOM#{19/20 ids} -> STOCK_RESET,QR_SCANNER,SCAN_SNAPSHOT | inline on*-handlers×8
-[SEC:STOCK_VIEW_LOTS_LIST] (รายการล็อต/บิลสต็อก + ปุ่มล้างล็อตทั้งหมด) | DOM#{qrExportScaleSelectTop,stockLotFilterInput,stockLotsContainer,stockLotsListSection,stockTotalStats} | STATE_INIT{showToast()} STOCK_LOTS_LIST{renderStockLots()} A4_JPEG_EXPORT{saveAllQRAsImage()} QR_PDF_EXPORT{exportAllStockLotsToPdf(),saveAllQRAsPdf()} STOCK_RESET{clearAllStockLots()} | DOM#{4/5 ids} -> STOCK_LOTS_LIST,QR_COLOR_CTRL,QR_PDF_EXPORT,STOCK_RESET | inline on*-handlers×7
-[SEC:STOCK_VIEW_QR_STICKERS] (พรีวิว QR รายหน่วย แถบสีกรอบ ปุ่มพิมพ์/JPG A4/PDF แยกบิล + ปิด </section>) | DOM#{qrExportScaleSelect,stockQRColorGroupBar,stockQRExportButtonsBox,stockQRGrid,stockQRPrintArea,stockSelectedQRLabel} | A4_JPEG_EXPORT{saveAllQRAsImage()} QR_PDF_EXPORT{saveAllQRAsPdf()} | DOM#{5/6 ids} -> COPY_IMAGE_CLIPBOARD,STOCK_LOTS_LIST,QR_COLOR_CTRL,STOCK_RESET | inline on*-handlers×4
-
-## [BLOCK:MODALS_AND_TOAST]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:MODAL_ENTRY] (Modal 1 บันทึก/แก้ไขรายการ + โหมดสแกนบิลสินค้า + ชุดปุ่มโหลด A4 + กล่องสรุปผลนับ) | DOM#{editIndex,entryForm,entryModal,entryModalCard,entryModalHeader,f_amount,f_billNo,f_cameraInput,f_category,f_desc,f_evidence,f_imageInput,f_rawInput,f_recDate,f_transDate,f_type,f_type_custom,f_vendor,f_verified,mbs_billImg,mbs_billImgWrap,mbs_copyImgBtn,mbs_exportButtonsBox,mbs_jsonInput,mbs_linkedLotBox,mbs_lotStatusBadge,mbs_noBillImgMsg,mbs_promptInput,modalCategorySuggest,modalCustomColumnsContainer,modalImagePreview,modalImagePreviewBox,modalMissingAlert,modalMissingText,modalNextBtn,modalPrevBtn,modalRecordCounter,modalStockBillScanBox,modalStockSnapshotBox,modalTitle,modalVendorSuggest} | STATE_INIT{currentModalImageBase64(),showToast()} CLIPBOARD_AI_PROMPTS{clearInput(),copyText(),pasteToInput()} MODAL_SELECTS_THEME{onModalCustomTypeInput(),onModalTypeChange()} ENTRY_STOCK_SCAN_MODE{openModalCategorySuggest(),openModalVendorSuggest(),parseModalBillScanJson()} ENTRY_MODAL_CRUD{closeModal(),navigateEditModal(),saveEntryDraft(),saveEntryFromModal()} QUOTA_IMAGE_VIEWER{handleSlipImageUpload(),removeCurrentModalImage()} COPY_IMAGE_CLIPBOARD{copyImageDataUrlToClipboard()} REAL_BILL_VIEWER{openStockBillViewer()} | DOM#{39/41 ids} -> BILL_SYNC_MERGE_BRIDGE,MODAL_SELECTS_THEME,ENTRY_STOCK_SCAN_MODE,ENTRY_MODAL_CRUD,QUOTA_IMAGE_VIEWER,QR_COLOR_CTRL,SNAPSHOT_MODAL,MULTI_IMAGE_GALLERY | inline on*-handlers×24
-[SEC:MODAL_IMAGE_VIEWER] (Modal 2 ดูรูปสลิป + ก๊อปปี้รูป) | DOM#{imageViewerModal,viewerCaption,viewerImg} | ENTRY_MODAL_CRUD{closeModal()} COPY_IMAGE_CLIPBOARD{copyImageDataUrlToClipboard()} | DOM#{3/3 ids} -> QUOTA_IMAGE_VIEWER,MULTI_IMAGE_GALLERY | inline on*-handlers×2
-[SEC:MODAL_USER_MGMT] (Modal 3 จัดการรายชื่อผู้คีย์) | DOM#{newUserNameInput,userListContainer,userModal} | USER_MGMT{addNewUser()} ENTRY_MODAL_CRUD{closeModal()} | DOM#{3/3 ids} -> USER_MGMT | inline on*-handlers×2
-[SEC:MODAL_CELL_READER] (Modal 4 อ่านข้อความเต็มในเซลล์) | DOM#{cellFullTextBody,cellFullTextEditBtn,cellFullTextModal,cellFullTextTitle} | ENTRY_MODAL_CRUD{closeModal()} CELL_READER_CTRL{copyFullTextModalContent(),editFromFullTextModal()} | DOM#{4/4 ids} -> CELL_READER_CTRL | inline on*-handlers×4
-[SEC:MODAL_HEADER_OPTIONS] (Modal 5 ตัวเลือกหัวตาราง/คอลัมน์เสริม) | DOM#{deleteCurrentCustomColBtn,headerCustomColActions,headerManagerDesc,headerManagerList,headerManagerListSection,headerManagerModal,headerManagerTitle,headerNewOptionInput} | ENTRY_MODAL_CRUD{closeModal()} HEADER_OPTIONS_CTRL{addCustomColumnFromHeaderModal(),addHeaderManagerOption(),deleteCurrentCustomColumn()} | DOM#{7/8 ids} -> HEADER_OPTIONS_CTRL | inline on*-handlers×5
-[SEC:MODAL_BATCH_EDIT] (Modal 6 แก้หลายเซลล์พร้อมกัน) | DOM#{multiEditInputWrap,multiEditModal,multiEditSubtext,multiEditTitle} | ENTRY_MODAL_CRUD{closeModal()} BATCH_EDIT_CTRL{applyMultiEdit()} | DOM#{4/4 ids} -> BATCH_EDIT_CTRL | inline on*-handlers×3
-[SEC:MODAL_BILL_SYNC] (Modal 7 ซิงค์บิลซ้ำ / Smart Merge) | DOM#{billSyncDiffBody,billSyncModal,billSyncSubtitle} | BILL_SYNC_MERGE_BRIDGE{confirmBillSync()} ENTRY_MODAL_CRUD{closeModal()} | DOM#{3/3 ids} -> BILL_SYNC_MERGE_BRIDGE | inline on*-handlers×5
-[SEC:MODAL_STOCK_EDIT] (Modal 8 แก้ล็อตสต็อก แนบหลายรูปบิล ซิงค์บัญชี) | DOM#{se_actionType,se_billCameraInput,se_billImageInput,se_billImagePreview,se_billImagePreviewBox,se_billImagesGallery,se_billNo,se_date,se_itemsJson,se_note,se_totalAmount,se_vendor,stockEditLotIndex,stockEditModal} | ENTRY_MODAL_CRUD{closeModal()} STOCK_CORE{currentStockEditBillImage()} COPY_IMAGE_CLIPBOARD{copyImageDataUrlToClipboard()} STOCK_EDIT_MODAL{handleStockEditBillImage(),removeStockEditBillImage(),saveStockEditModal()} | DOM#{12/14 ids} -> ENTRY_STOCK_SCAN_MODE,STOCK_EDIT_MODAL,MULTI_IMAGE_GALLERY | inline on*-handlers×8
-[SEC:MODAL_BILL_VIEWER] (Modal 9 ดูรูปบิลจริงหลายรูป + ลิงก์บัญชี) | DOM#{billViewerEmptyBox,billViewerImg,billViewerImgWrap,billViewerLinkStatus,billViewerModal,billViewerTitle,bv_attachInput,bv_copyImgBtn,bv_multiImgList,bv_openAccountingBtn} | ENTRY_MODAL_CRUD{closeModal()} COPY_IMAGE_CLIPBOARD{copyImageDataUrlToClipboard()} REAL_BILL_VIEWER{handleBillViewerAttach(),jumpToLinkedAccountingRecord()} | DOM#{9/10 ids} -> REAL_BILL_VIEWER,MULTI_IMAGE_GALLERY | inline on*-handlers×5
-[SEC:MODAL_STOCK_SNAPSHOT] (Modal 10 รายละเอียดผลนับ Snapshot + JPG/PDF + กู้ล็อต) | DOM#{ssm_billCount,ssm_bills,ssm_exportButtonsBox,ssm_itemCount,ssm_items,ssm_qrGrid,ssm_scaleSelect,ssm_summary,ssm_title,stockSnapshotModal} | ENTRY_MODAL_CRUD{closeModal()} STOCK_CORE{activeSnapshotRecIdx()} QR_PDF_EXPORT{saveAllSnapshotQRsAsPdf()} SNAPSHOT_MODAL{renderSnapshotQRPreview(),restoreSnapshotToStockLot(),saveAllSnapshotQRsAsImage()} | DOM#{9/10 ids} -> REAL_BILL_VIEWER,SNAPSHOT_MODAL | inline on*-handlers×7
-[SEC:MODAL_STOCK_REVIEW] (Modal 11 ตรวจแก้บิล/ลิสต์สินค้าก่อนออก QR) | DOM#{sr_billImg,sr_billImgBox,sr_billNo,sr_calcTotalLabel,sr_date,sr_itemCountLabel,sr_itemsContainer,sr_note,sr_qtyTotalLabel,sr_queueBadge,sr_totalAmount,sr_vendor,stockReviewModal} | ENTRY_MODAL_CRUD{closeModal()} COPY_IMAGE_CLIPBOARD{copyImageDataUrlToClipboard()} STOCK_REVIEW_ENGINE{addStockReviewRow(),cancelStockReviewDraft(),confirmStockReviewAndGenerateQR(),syncStockReviewTotalFromItems()} | DOM#{13/13 ids} -> STOCK_REVIEW_ENGINE | inline on*-handlers×6
-[SEC:TOAST] (กล่อง Toast) | DOM#{toastBox} | - | DOM#{1/1 ids} -> STATE_INIT | -
-
-## [BLOCK:SCRIPT_STATE_AND_STORAGE]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:STATE_INIT] (State/คีย์ LocalStorage สต็อก รหัสต้นทุน สลับหน้า ต้นทุนรวมแยกจุด (โกดัง+ส่งประกอบ) undo/redo saveState) | vars{DEFAULT_TAXONOMY,MAX_HISTORY,STORAGE_KEY_ACTIVE_USER,STORAGE_KEY_CUSTOM_COLS,STORAGE_KEY_EXCEL_DIRTY,STORAGE_KEY_RECORDS,STORAGE_KEY_STOCK_LOTS,STORAGE_KEY_STOCK_SCANS,STORAGE_KEY_TAXONOMY,STORAGE_KEY_USERS,activeMainPage,activeUser,currentModalImageBase64,currentPendingMissingFields,customColumns,isExcelDirty,pendingAIQueue,records,redoStack,stockLots,stockScans,storedTax,taxonomy,undoStack,users} fns×21 | STORAGE_METER{updateStorageMeter()} USER_MGMT{renderUserDropdown()} CLIPBOARD_AI_PROMPTS{syncAIPrompt(),syncStockAIPrompt()} RENDER_TABLES{renderAll()} COPY_IMAGE_CLIPBOARD{renderStockPage()} DOM@FLOATING_QUICKBAR,TOPBAR_NAV,MAIN_AI_WORKSPACE,STOCK_VIEW_AI_WORKSPACE,TOAST | vars{STORAGE_KEY_RECORDS,STORAGE_KEY_STOCK_LOTS,STORAGE_KEY_STOCK_SCANS,STORAGE_KEY_TAXONOMY,STORAGE_KEY_USERS,activeUser,currentModalImageBase64,customColumns,pendingAIQueue,records,stockLots,stockScans,taxonomy,users} calculateStockCOGS(),deleteAllRecords(),detectStockCountLocation(),encodeCostCipher(),getKnownVendors(),manualSaveAll(),pushHistory(),redoAction(),registerTaxonomyFromRecord(),saveState(),setExcelDirty(),showToast(),switchMainPage(),syncTaxonomyFromAllRecords(),undoAction() | on*-prop=window.onload setTimeout×1 localStorage:write dialogs(confirm/alert) top-level control-flow on load
-[SEC:STORAGE_METER] (ตัววัดพื้นที่ LocalStorage เตือน 70%/80%) | fns×1 | STATE_INIT{STORAGE_KEY_RECORDS,STORAGE_KEY_STOCK_LOTS,STORAGE_KEY_STOCK_SCANS,STORAGE_KEY_TAXONOMY,STORAGE_KEY_USERS} DOM@TOPBAR_NAV | updateStorageMeter() | localStorage:read
-
-## [BLOCK:SCRIPT_USER_AND_CLIPBOARD]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:USER_MGMT] (รายชื่อผู้คีย์ข้อมูล) | fns×6 | STATE_INIT{activeUser(W),users(W);saveState(),showToast()} DOM@TOPBAR_NAV,MODAL_USER_MGMT | addNewUser(),changeActiveUser(),openUserModal(),renderUserDropdown() | -
-[SEC:CLIPBOARD_AI_PROMPTS] (คลิปบอร์ด + พร้อมท์กลาง/สต็อก/สแกนบิล (สีกรอบ QR, bill_no, จุดตรวจนับ, Snapshot)) | fns×9 | STATE_INIT{taxonomy;getKnownVendors(),showToast()} DOM@MAIN_AI_WORKSPACE,STOCK_VIEW_AI_WORKSPACE | buildStockAIPromptText(),clearInput(),copyText(),pasteToInput(),resetPromptTemplate(),resetStockPromptTemplate(),syncAIPrompt(),syncStockAIPrompt() | clipboard
-[SEC:AI_AUDIT_PROMPT] (สร้างพร้อมท์ตรวจบัญชี) | fns×1 | STATE_INIT{records;detectStockCountLocation(),showToast()} | copyAuditPrompt() | clipboard dialogs(confirm/alert)
-
-## [BLOCK:SCRIPT_AI_IMPORT_AND_TAX]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:BILL_SYNC_MERGE_BRIDGE] (ตรวจบิลซ้ำ Smart Merge resolveColorToHex/getUnitFrameColor billImages[] สะพานสต็อก) | vars{activeBillSyncContext} fns×15 | STATE_INIT{activeUser,pendingAIQueue,records(W),stockLots(W);encodeCostCipher(),pushHistory(),registerTaxonomyFromRecord(),saveState(),showToast()} CLIPBOARD_AI_PROMPTS{syncAIPrompt(),syncStockAIPrompt()} AI_JSON_PARSE_CHECK{processNextAIItem()} TAX_LEGAL_LOGIC{calculateTaxColumns()} RENDER_TABLES{renderAll()} ENTRY_MODAL_CRUD{closeModal()} COPY_IMAGE_CLIPBOARD{renderStockPage()} DOM@MODAL_ENTRY,MODAL_BILL_SYNC | buildBillDeepLink(),collectUniqueBillImages(),confirmBillSync(),createStockLotFromAIItem(),decodeCostCipher(),findDuplicateBillMatch(),findLinkedBillInfo(),getUnitFrameColor(),openBillSyncModal(),parseNumericClean(),resolveColorToHex() | dialogs(confirm/alert)
-[SEC:AI_JSON_PARSE_CHECK] (นำเข้า JSON จาก AI ตรวจซ้ำ/ข้อมูลขาด) | fns×2 | STATE_INIT{activeUser,customColumns(W),pendingAIQueue(W),records(W);pushHistory(),registerTaxonomyFromRecord(),saveState(),showToast()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} BILL_SYNC_MERGE_BRIDGE{collectUniqueBillImages(),createStockLotFromAIItem(),findDuplicateBillMatch(),openBillSyncModal(),parseNumericClean()} TAX_LEGAL_LOGIC{calculateTaxColumns()} RENDER_TABLES{renderAll()} ENTRY_MODAL_CRUD{openEditModal()} COPY_IMAGE_CLIPBOARD{renderStockPage()} AI_JSON_EXTRACTOR{extractAIJsonPayload()} DOM@MAIN_AI_WORKSPACE | processAIJson(),processNextAIItem() | dialogs(confirm/alert)
-[SEC:TAX_LEGAL_LOGIC] (คำนวณภาษีและความเสี่ยงทางกฎหมาย) | fns×3 | - | calculateTaxColumns(),evaluateRecordWarnings(),getBusinessDaysDiff() | -
-
-## [BLOCK:SCRIPT_RENDER_TABLES]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:RENDER_TABLES] (เรนเดอร์ตาราง 1/2 การเลือก แก้ในเซลล์ สรุปยอด แจ้งเตือน) | vars{activeInlinePopover,fullTextClickTimer} fns×15 | STATE_INIT{customColumns,records,taxonomy;calculateStockCOGS(),getKnownVendors(),pushHistory(),registerTaxonomyFromRecord(),saveState(),showToast()} STORAGE_METER{updateStorageMeter()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} BILL_SYNC_MERGE_BRIDGE{findDuplicateBillMatch(),openBillSyncModal()} TAX_LEGAL_LOGIC{calculateTaxColumns(),evaluateRecordWarnings(),getBusinessDaysDiff()} SELECTION_STATE{multiSelectCol(W),multiSelectCustomIdx(W),multiSelectMode(W),multiSelectRows,selectedCellKey(W),selectedRowIdx(W)} ENTRY_MODAL_CRUD{deleteRecord(),openEditModal()} CELL_READER_CTRL{openCellFullTextModal()} HEADER_OPTIONS_CTRL{openHeaderManagerModal()} BATCH_EDIT_CTRL{openMultiEditModal()} QUOTA_IMAGE_VIEWER{handleQuickRowPhoto(),viewSlipImage()} REAL_BILL_VIEWER{openStockBillViewer()} SNAPSHOT_MODAL{openStockSnapshotModal()} DOM@LEGAL_ALERT_PANEL,SUMMARY_CARDS,MAIN_TABLES_AND_TABS | cancelMultiSelectMode(),escapeHtml(),renderAll(),renderTable1(),toggleAlertDetails(),toggleMultiSelectMode(),updateMultiSelectUI() | addEventListener[customInp:blur,customInp:click,customInp:dblclick,customInp:keydown,div:mousedown,input:blur,input:change,input:click,input:dblclick,input:focus,input:input,input:keydown] setTimeout×1 dialogs(confirm/alert)
-
-## [BLOCK:SCRIPT_MODAL_AND_IMAGES]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:SELECTION_STATE] (state การเลือกหลายเซลล์/หลายแถว) | vars{activeHeaderColKey,activeHeaderCustomIdx,currentModalBillImages,currentModalLinkedLotId,fullTextTargetRow,multiSelectCol,multiSelectCustomIdx,multiSelectMode,multiSelectRows,selectedCellKey,selectedRowIdx} fns×1 | - | vars{activeHeaderColKey,activeHeaderCustomIdx,currentModalBillImages,currentModalLinkedLotId,fullTextTargetRow,multiSelectCol,multiSelectCustomIdx,multiSelectMode,multiSelectRows,selectedCellKey,selectedRowIdx} modalEsc() | -
-[SEC:MODAL_SELECTS_THEME] (select/combobox/ธีมใน modal) | fns×5 | STATE_INIT{taxonomy} SELECTION_STATE{modalEsc()} ENTRY_STOCK_SCAN_MODE{renderModalStockBillScanBox()} DOM@MODAL_ENTRY | applyModalTheme(),getResolvedModalType(),onModalCustomTypeInput(),onModalTypeChange(),populateModalSelectOptions() | -
-[SEC:ENTRY_STOCK_SCAN_MODE] (โหมดสแกนบิลสินค้า (รับสินค้าเข้า) ใน entryModal) | fns×11 | STATE_INIT{currentModalImageBase64,records(W),stockLots,taxonomy;getKnownVendors(),saveState(),showToast(),switchMainPage()} CLIPBOARD_AI_PROMPTS{buildStockAIPromptText()} BILL_SYNC_MERGE_BRIDGE{collectUniqueBillImages(),findLinkedBillInfo(),resolveColorToHex()} RENDER_TABLES{renderAll()} SELECTION_STATE{currentModalBillImages,currentModalLinkedLotId(W);modalEsc()} MODAL_SELECTS_THEME{getResolvedModalType()} ENTRY_MODAL_CRUD{closeModal(),navigateEditModal()} STOCK_CORE{selectedQRViewLotId(W)} COPY_IMAGE_CLIPBOARD{copyImageDataUrlToClipboard()} REAL_BILL_VIEWER{openStockBillViewer()} STOCK_REVIEW_ENGINE{openStockReviewModal(),parseStockAIItemsToDrafts()} STOCK_LOTS_LIST{selectLotForQRView()} A4_JPEG_EXPORT{exportUnitsAsA4Sheets()} QR_PDF_EXPORT{exportUnitsAsA4Pdf()} STOCK_EDIT_MODAL{openStockEditModal()} DOM@MODAL_ENTRY,MODAL_STOCK_EDIT | findLinkedLotForEntryModal(),openModalCategorySuggest(),openModalVendorSuggest(),parseModalBillScanJson(),renderModalStockBillScanBox(),syncEntryBillImageToLinkedLot() | addEventListener[billInp:input,document:DOMContentLoaded,document:click,document:keydown] on*-prop=.onclick dialogs(confirm/alert) runs-on-load:document.addEventListener()
-[SEC:ENTRY_MODAL_CRUD] (เปิด/บันทึก/แก้ไขรายการ คงค่า stockScanSnapshot/linkedStockLotId) | fns×14 | STATE_INIT{activeUser,currentModalImageBase64(W),customColumns(W),pendingAIQueue,records(W);pushHistory(),registerTaxonomyFromRecord(),saveState(),showToast()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} BILL_SYNC_MERGE_BRIDGE{collectUniqueBillImages(),findDuplicateBillMatch(),openBillSyncModal()} AI_JSON_PARSE_CHECK{processNextAIItem()} TAX_LEGAL_LOGIC{calculateTaxColumns()} RENDER_TABLES{renderAll()} SELECTION_STATE{currentModalBillImages(W),currentModalLinkedLotId(W);modalEsc()} MODAL_SELECTS_THEME{applyModalTheme(),getResolvedModalType(),populateModalSelectOptions()} ENTRY_STOCK_SCAN_MODE{renderModalStockBillScanBox(),syncEntryBillImageToLinkedLot()} REAL_BILL_VIEWER{openStockBillViewer()} SNAPSHOT_MODAL{openStockSnapshotModal()} DOM@MAIN_TABLES_AND_TABS,MODAL_ENTRY | addCustomColumnPrompt(),buildRecordFromModalForm(),closeModal(),deleteRecord(),navigateEditModal(),openEditModal(),openManualEntryModal(),saveEntryDraft(),saveEntryFromModal(),sortRecordsByDate(),switchTab() | dialogs(confirm/alert)
-[SEC:CELL_READER_CTRL] (ตัวควบคุม Modal อ่านเซลล์) | fns×3 | STATE_INIT{records;showToast()} SELECTION_STATE{fullTextTargetRow(W)} ENTRY_MODAL_CRUD{closeModal(),openEditModal()} DOM@MODAL_CELL_READER | copyFullTextModalContent(),editFromFullTextModal(),openCellFullTextModal() | clipboard
-[SEC:HEADER_OPTIONS_CTRL] (ตัวควบคุมหัวตาราง/คอลัมน์เสริม) | fns×7 | STATE_INIT{activeUser(W),customColumns(W),taxonomy,users;pushHistory(),saveState(),showToast()} USER_MGMT{renderUserDropdown()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} RENDER_TABLES{renderAll()} SELECTION_STATE{activeHeaderColKey(W),activeHeaderCustomIdx(W);modalEsc()} ENTRY_MODAL_CRUD{addCustomColumnPrompt(),closeModal()} DOM@MODAL_HEADER_OPTIONS | addCustomColumnFromHeaderModal(),addHeaderManagerOption(),deleteCurrentCustomColumn(),openHeaderManagerModal() | dialogs(confirm/alert)
-[SEC:BATCH_EDIT_CTRL] (ตัวควบคุมแก้หลายเซลล์) | fns×2 | STATE_INIT{customColumns,records,taxonomy,users;getKnownVendors(),pushHistory(),registerTaxonomyFromRecord(),saveState(),showToast()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} TAX_LEGAL_LOGIC{calculateTaxColumns()} RENDER_TABLES{renderAll(),updateMultiSelectUI()} SELECTION_STATE{multiSelectCol(W),multiSelectCustomIdx(W),multiSelectMode(W),multiSelectRows;modalEsc()} ENTRY_MODAL_CRUD{closeModal()} DOM@MODAL_BATCH_EDIT,BATCH_EDIT_CTRL | applyMultiEdit(),openMultiEditModal() | -
-[SEC:QUOTA_IMAGE_VIEWER] (กันพื้นที่เต็ม บีบอัดรูป กล้อง ตัวดูรูป) | fns×7 | STATE_INIT{STORAGE_KEY_RECORDS,STORAGE_KEY_STOCK_LOTS,STORAGE_KEY_STOCK_SCANS,STORAGE_KEY_TAXONOMY,STORAGE_KEY_USERS,currentModalImageBase64(W),records(W);pushHistory(),saveState(),showToast()} BILL_SYNC_MERGE_BRIDGE{collectUniqueBillImages()} RENDER_TABLES{renderAll()} SELECTION_STATE{currentModalBillImages(W)} MODAL_SELECTS_THEME{getResolvedModalType()} ENTRY_STOCK_SCAN_MODE{renderModalStockBillScanBox(),syncEntryBillImageToLinkedLot()} DOM@MODAL_ENTRY,MODAL_IMAGE_VIEWER | canStoreAdditionalDataUrl(),compressImageFile(),handleQuickRowPhoto(),handleSlipImageUpload(),removeCurrentModalImage(),viewSlipImage() | on*-prop=.onload localStorage:read
-
-## [BLOCK:SCRIPT_EXCEL_AND_PDF]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:EXCEL_IO] (นำเข้า/ส่งออก Excel (ชีตสต็อก Frame_Color AI Guide)) | fns×2 | STATE_INIT{activeUser,customColumns(W),records(W),stockLots;pushHistory(),saveState(),setExcelDirty(),showToast(),syncTaxonomyFromAllRecords()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} BILL_SYNC_MERGE_BRIDGE{getUnitFrameColor()} TAX_LEGAL_LOGIC{calculateTaxColumns()} RENDER_TABLES{renderAll()} | exportToExcel(),importFromExcel() | on*-prop=.onload dialogs(confirm/alert)
-[SEC:PDF_EVIDENCE] (ส่งออก PDF หลักฐานสลิป) | fns×1 | STATE_INIT{records;showToast()} | exportEvidencePDF() | file-download dialogs(confirm/alert)
-
-## [BLOCK:SCRIPT_STOCK_MANAGEMENT]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:STOCK_CORE] (แกนสต็อก/QR รายหน่วย) | vars{A4_PAGE_H,A4_PAGE_W,QR_CARD_H,QR_CARD_W,QR_PER_PAGE,QR_TAPE_H,activeBillViewerContext,activeSnapshotRecIdx,currentScanSession,currentStockEditBillImage,currentStockEditBillImages,html5QrScannerInstance,imageExportSetsMap,isQRScannerRunning,lastScanCoolDownMap,pendingStockAIQueue,selectedQRViewLotId,stockReviewState,stockReviewSyncSameColor} fns×2 | STATE_INIT{showToast()} BILL_SYNC_MERGE_BRIDGE{findLinkedBillInfo()} | vars{A4_PAGE_H,A4_PAGE_W,QR_CARD_H,QR_CARD_W,QR_PER_PAGE,QR_TAPE_H,activeBillViewerContext,activeSnapshotRecIdx,currentScanSession,currentStockEditBillImage,currentStockEditBillImages,html5QrScannerInstance,imageExportSetsMap,isQRScannerRunning,lastScanCoolDownMap,pendingStockAIQueue,selectedQRViewLotId,stockReviewState,stockReviewSyncSameColor} disposeCanvas(),resolveSafeA4ExportScale() | -
-[SEC:A4_EXPORT_BUTTONSET] (ชุดปุ่มโหลด A4 (1 ปุ่ม 1 รูป + ล้าง)) | fns×3 | STATE_INIT{showToast()} RENDER_TABLES{escapeHtml()} STOCK_CORE{imageExportSetsMap(W)} | clearImageExportButtonSet(),renderImageExportButtonSet() | file-download
-[SEC:COPY_IMAGE_CLIPBOARD] (ก๊อปปี้รูปเข้า Clipboard) | fns×2 | STATE_INIT{stockLots;showToast()} STOCK_CORE{selectedQRViewLotId(W);disposeCanvas()} A4_EXPORT_BUTTONSET{clearImageExportButtonSet()} STOCK_LOTS_LIST{renderStockLots()} QR_COLOR_CTRL{renderStockQRGrid()} QR_SCANNER{onScannerLocationChange(),renderScannerSession(),updateScanAccountingPreview()} SCAN_SNAPSHOT{renderStockScanLogs()} DOM@STOCK_VIEW_QR_STICKERS | copyImageDataUrlToClipboard(),renderStockPage() | on*-prop=.onerror,.onload clipboard
-[SEC:DEEPLINK_HANDLER] (deep-link #bill=) | fns×1 | REAL_BILL_VIEWER{openStockBillViewer()} | - | addEventListener[window:hashchange] setTimeout×1 location.hash runs-on-load:setTimeout(),window.addEventListener()
-[SEC:REAL_BILL_VIEWER] (ตัวดูรูปบิลจริงหลายรูป + ลิงก์บัญชี) | fns×4 | STATE_INIT{records,stockLots;pushHistory(),saveState(),showToast(),switchMainPage()} BILL_SYNC_MERGE_BRIDGE{collectUniqueBillImages(),findLinkedBillInfo()} RENDER_TABLES{renderAll()} ENTRY_MODAL_CRUD{closeModal(),openEditModal()} QUOTA_IMAGE_VIEWER{canStoreAdditionalDataUrl(),compressImageFile()} STOCK_CORE{activeBillViewerContext(W)} COPY_IMAGE_CLIPBOARD{copyImageDataUrlToClipboard(),renderStockPage()} DOM@MODAL_BILL_VIEWER,MODAL_STOCK_SNAPSHOT | handleBillViewerAttach(),jumpToLinkedAccountingRecord(),openStockBillViewer() | addEventListener[copyB:click,delB:click] localStorage:read dialogs(confirm/alert)
-[SEC:AI_JSON_EXTRACTOR] (ตัวดึง/normalize JSON จาก AI) | fns×2 | STATE_INIT{records} BILL_SYNC_MERGE_BRIDGE{parseNumericClean()} | extractAIJsonPayload(),normalizeStockAIItems() | -
-[SEC:STOCK_REVIEW_ENGINE] (ร่างสต็อกกลาง + ตรวจแก้บิลก่อนออก QR) | fns×14 | STATE_INIT{records(W);pushHistory(),registerTaxonomyFromRecord(),saveState(),showToast()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} BILL_SYNC_MERGE_BRIDGE{createStockLotFromAIItem(),findDuplicateBillMatch(),findLinkedBillInfo(),openBillSyncModal(),parseNumericClean(),resolveColorToHex()} RENDER_TABLES{escapeHtml(),renderAll()} ENTRY_MODAL_CRUD{closeModal()} STOCK_CORE{selectedQRViewLotId(W),stockReviewState(W),stockReviewSyncSameColor(W)} COPY_IMAGE_CLIPBOARD{renderStockPage()} AI_JSON_EXTRACTOR{extractAIJsonPayload(),normalizeStockAIItems()} STOCK_AI_IMPORT_FLOW{buildAccountingRecordFromStockLot()} DOM@STOCK_VIEW_AI_WORKSPACE,MODAL_STOCK_REVIEW | addStockReviewRow(),cancelStockReviewDraft(),confirmStockReviewAndGenerateQR(),openStockReviewModal(),parseStockAIItemsToDrafts(),syncStockReviewTotalFromItems() | dialogs(confirm/alert)
-[SEC:STOCK_AI_IMPORT_FLOW] (นำเข้าสต็อกจาก AI + ถามก่อนลงบัญชี) | fns×3 | STATE_INIT{activeUser,records(W);registerTaxonomyFromRecord(),saveState(),showToast()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} BILL_SYNC_MERGE_BRIDGE{collectUniqueBillImages(),createStockLotFromAIItem(),findDuplicateBillMatch(),findLinkedBillInfo(),openBillSyncModal(),parseNumericClean()} TAX_LEGAL_LOGIC{calculateTaxColumns()} RENDER_TABLES{renderAll()} STOCK_CORE{pendingStockAIQueue(W),selectedQRViewLotId(W)} COPY_IMAGE_CLIPBOARD{renderStockPage()} STOCK_REVIEW_ENGINE{openStockReviewModal(),parseStockAIItemsToDrafts()} DOM@STOCK_VIEW_AI_WORKSPACE | buildAccountingRecordFromStockLot(),processStockAIJson() | dialogs(confirm/alert)
-[SEC:STOCK_LOTS_LIST] (รายการล็อต แถบกลุ่มสี สติกเกอร์ QR) | fns×3 | STATE_INIT{stockLots} BILL_SYNC_MERGE_BRIDGE{findLinkedBillInfo(),resolveColorToHex()} RENDER_TABLES{escapeHtml()} STOCK_CORE{selectedQRViewLotId(W)} A4_EXPORT_BUTTONSET{clearImageExportButtonSet()} REAL_BILL_VIEWER{openStockBillViewer()} QR_COLOR_CTRL{renderStockQRGrid()} STOCK_EDIT_MODAL{deleteStockLot(),openStockEditModal(),sendStockLotToAccounting()} DOM@STOCK_VIEW_LOTS_LIST,STOCK_VIEW_QR_STICKERS | drawQRToCanvas(),renderStockLots(),selectLotForQRView() | -
-[SEC:QR_COLOR_CTRL] (สีกรอบ QR ตามกลุ่ม/รายใบ) | fns×14 | STATE_INIT{stockLots;pushHistory(),saveState(),showToast()} BILL_SYNC_MERGE_BRIDGE{getUnitFrameColor(),resolveColorToHex()} RENDER_TABLES{escapeHtml()} ENTRY_STOCK_SCAN_MODE{renderModalStockBillScanBox()} STOCK_CORE{QR_CARD_H,QR_CARD_W,QR_TAPE_H;disposeCanvas()} REAL_BILL_VIEWER{openStockBillViewer()} STOCK_LOTS_LIST{drawQRToCanvas(),renderStockLots()} DOM@STOCK_VIEW_LOTS_LIST,STOCK_VIEW_QR_STICKERS,MODAL_ENTRY | drawStickerCardOnSheet(),getQRExportScale(),renderStockQRGrid(),triggerCanvasJpegDownload(),triggerDataUrlDownload() | file-download
-[SEC:A4_RENDERER] (เรนเดอร์ A4 3 ช่วง (บิลดิบ/แผ่นแจ้งไม่มีรูป -> ลิสต์ -> QR ≤9 ช่อง เว้นเทป)) | fns×9 | STATE_INIT{stockLots} BILL_SYNC_MERGE_BRIDGE{findLinkedBillInfo(),getUnitFrameColor()} STOCK_CORE{A4_PAGE_H,A4_PAGE_W,QR_CARD_H,QR_CARD_W,QR_PER_PAGE;disposeCanvas()} QR_COLOR_CTRL{drawStickerCardOnSheet(),getQRExportScale()} | buildBillGroupA4Pages(),nextFrameYield() | on*-prop=.onerror,.onload setTimeout×1
-[SEC:A4_JPEG_EXPORT] (ส่งออก JPG A4) | fns×2 | STATE_INIT{stockLots;showToast()} STOCK_CORE{selectedQRViewLotId;resolveSafeA4ExportScale()} A4_EXPORT_BUTTONSET{clearImageExportButtonSet(),renderImageExportButtonSet()} QR_COLOR_CTRL{getQRExportScale(),triggerDataUrlDownload()} A4_RENDERER{buildBillGroupA4Pages()} QR_PDF_EXPORT{groupUnitsByBill()} | exportUnitsAsA4Sheets(),saveAllQRAsImage() | dialogs(confirm/alert)
-[SEC:QR_PDF_EXPORT] (PDF แยกตามบิล (ห้ามปนข้ามบิล)) | fns×6 | STATE_INIT{records,stockLots;showToast()} BILL_SYNC_MERGE_BRIDGE{buildBillDeepLink()} STOCK_CORE{selectedQRViewLotId;resolveSafeA4ExportScale()} QR_COLOR_CTRL{getQRExportScale()} A4_RENDERER{buildBillGroupA4Pages(),nextFrameYield()} DOM@STOCK_VIEW_LOTS_LIST | exportAllStockLotsToPdf(),exportUnitsAsA4Pdf(),groupUnitsByBill(),saveAllQRAsPdf(),saveAllSnapshotQRsAsPdf() | on*-prop=.onerror,.onload file-download dialogs(confirm/alert)
-[SEC:STOCK_EDIT_MODAL] (stockEditModal + อัปโหลดหลายรูปบิล) | fns×9 | STATE_INIT{records(W),stockLots(W);encodeCostCipher(),pushHistory(),registerTaxonomyFromRecord(),saveState(),showToast()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} BILL_SYNC_MERGE_BRIDGE{buildBillDeepLink(),collectUniqueBillImages(),findDuplicateBillMatch(),findLinkedBillInfo(),openBillSyncModal(),parseNumericClean(),resolveColorToHex()} RENDER_TABLES{renderAll()} ENTRY_MODAL_CRUD{closeModal()} QUOTA_IMAGE_VIEWER{canStoreAdditionalDataUrl(),compressImageFile()} STOCK_CORE{currentStockEditBillImage(W),currentStockEditBillImages(W),selectedQRViewLotId(W)} COPY_IMAGE_CLIPBOARD{copyImageDataUrlToClipboard(),renderStockPage()} STOCK_AI_IMPORT_FLOW{buildAccountingRecordFromStockLot()} DOM@MODAL_STOCK_EDIT | deleteStockLot(),handleStockEditBillImage(),openStockEditModal(),removeStockEditBillImage(),removeStockEditBillImageAt(),renderStockEditBillGallery(),saveStockEditModal(),sendStockLotToAccounting() | addEventListener[del:click,im:click] localStorage:read dialogs(confirm/alert)
-[SEC:STOCK_RESET] (ล้างล็อตทั้งหมด/รีเซ็ตหน้าสต็อก) | fns×2 | STATE_INIT{stockLots(W),stockScans(W);pushHistory(),saveState(),showToast()} CLIPBOARD_AI_PROMPTS{resetStockPromptTemplate()} STOCK_CORE{selectedQRViewLotId(W)} A4_EXPORT_BUTTONSET{clearImageExportButtonSet()} COPY_IMAGE_CLIPBOARD{renderStockPage()} QR_SCANNER{clearCurrentScanSession()} DOM@STOCK_VIEW_AI_WORKSPACE,STOCK_VIEW_SCANNER,STOCK_VIEW_LOTS_LIST,STOCK_VIEW_QR_STICKERS | clearAllStockLots(),resetStockPageWorkspace() | dialogs(confirm/alert)
-[SEC:QR_SCANNER] (กล้องสแกน ถอดหลาย QR หลายรูป คัดซ้ำ เทียบนับ บันทึก 0 ชิ้น) | fns×14 | STATE_INIT{records,stockLots,stockScans;calculateStockCOGS(),showToast()} BILL_SYNC_MERGE_BRIDGE{decodeCostCipher(),resolveColorToHex()} RENDER_TABLES{escapeHtml()} STOCK_CORE{currentScanSession(W),html5QrScannerInstance(W),isQRScannerRunning(W),lastScanCoolDownMap(W);disposeCanvas()} REAL_BILL_VIEWER{openStockBillViewer()} DOM@STOCK_VIEW_SCANNER | addManualQRScan(),clearCurrentScanSession(),getUniqueScannedStats(),onScannerLocationChange(),renderScannerSession(),scanQRFromFile(),toggleQRScanner(),updateScanAccountingPreview(),updateScannerCountComparison() | on*-prop=.onerror,.onload camera dialogs(confirm/alert)
-[SEC:SCAN_SNAPSHOT] (บันทึกผลนับแบบ Snapshot) | fns×7 | STATE_INIT{activeUser,records(W),stockScans(W);calculateStockCOGS(),pushHistory(),registerTaxonomyFromRecord(),saveState(),showToast()} CLIPBOARD_AI_PROMPTS{syncAIPrompt()} BILL_SYNC_MERGE_BRIDGE{buildBillDeepLink(),resolveColorToHex()} TAX_LEGAL_LOGIC{calculateTaxColumns()} RENDER_TABLES{escapeHtml(),renderAll()} STOCK_CORE{currentScanSession} COPY_IMAGE_CLIPBOARD{renderStockPage()} QR_SCANNER{getUniqueScannedStats(),updateScanAccountingPreview()} DOM@STOCK_VIEW_SCANNER | renderStockScanLogs(),saveScanResultToAccounting() | dialogs(confirm/alert)
-[SEC:SNAPSHOT_MODAL] (Modal Snapshot: สรุปบิล QR เดิม JPG/PDF กู้เป็นล็อต) | fns×8 | STATE_INIT{records,stockLots(W);pushHistory(),saveState(),showToast(),switchMainPage()} BILL_SYNC_MERGE_BRIDGE{findLinkedBillInfo(),getUnitFrameColor(),resolveColorToHex()} RENDER_TABLES{escapeHtml()} ENTRY_MODAL_CRUD{closeModal()} STOCK_CORE{QR_CARD_H,QR_CARD_W,activeSnapshotRecIdx(W),selectedQRViewLotId(W);disposeCanvas()} A4_EXPORT_BUTTONSET{clearImageExportButtonSet()} COPY_IMAGE_CLIPBOARD{renderStockPage()} REAL_BILL_VIEWER{openStockBillViewer()} STOCK_LOTS_LIST{drawQRToCanvas()} QR_COLOR_CTRL{drawStickerCardOnSheet(),getQRExportScale(),triggerCanvasJpegDownload()} A4_JPEG_EXPORT{exportUnitsAsA4Sheets()} DOM@MODAL_ENTRY,MODAL_STOCK_SNAPSHOT | openStockSnapshotModal(),renderSnapshotQRPreview(),restoreSnapshotToStockLot(),saveAllSnapshotQRsAsImage() | dialogs(confirm/alert)
-
-## [BLOCK:SCRIPT_MULTI_IMAGE_GALLERY]
-ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
-[SEC:MULTI_IMAGE_GALLERY] (IIFE แกลเลอรีหลายรูปบิล (ครอบ closeModal, window.saveBillViewerChanges ฯลฯ)) | fns×2 | STATE_INIT{currentModalImageBase64(W),records,stockLots;pushHistory(),saveState(),showToast()} BILL_SYNC_MERGE_BRIDGE{collectUniqueBillImages()} RENDER_TABLES{renderAll(),renderTable1()(OVR)} SELECTION_STATE{currentModalBillImages(W)} MODAL_SELECTS_THEME{getResolvedModalType()} ENTRY_STOCK_SCAN_MODE{findLinkedLotForEntryModal(),renderModalStockBillScanBox()(OVR),syncEntryBillImageToLinkedLot()(OVR)} ENTRY_MODAL_CRUD{buildRecordFromModalForm()(OVR),closeModal()(OVR),navigateEditModal()(OVR),openEditModal()(OVR),openManualEntryModal()(OVR)} QUOTA_IMAGE_VIEWER{canStoreAdditionalDataUrl(),compressImageFile(),handleSlipImageUpload()(OVR),removeCurrentModalImage()(OVR),viewSlipImage()(OVR)} STOCK_CORE{activeBillViewerContext,currentStockEditBillImage(W),currentStockEditBillImages(W)} COPY_IMAGE_CLIPBOARD{copyImageDataUrlToClipboard(),renderStockPage()} REAL_BILL_VIEWER{handleBillViewerAttach()(OVR),openStockBillViewer()(OVR)} STOCK_EDIT_MODAL{openStockEditModal()(OVR),removeStockEditBillImageAt(),renderStockEditBillGallery()(OVR),saveStockEditModal()(OVR),sendStockLotToAccounting()} DOM@MAIN_TABLES_AND_TABS,MODAL_ENTRY,MODAL_IMAGE_VIEWER,MODAL_STOCK_EDIT,MODAL_BILL_VIEWER | openFullImageGalleryViewer(),saveBillViewerChanges() | on*-prop=.onclick dialogs(confirm/alert) OVERRIDES fn:buildRecordFromModalForm,closeModal,handleBillViewerAttach,handleSlipImageUpload,navigateEditModal,openEditModal,openManualEntryModal,openStockBillViewer,openStockEditModal,removeCurrentModalImage,renderModalStockBillScanBox,renderStockEditBillGallery,renderTable1,saveStockEditModal,syncEntryBillImageToLinkedLot,viewSlipImage IIFE runs-on-load
-
-[/TOC_MAP] -->
 <!-- [BLOCK:HEAD_AND_STYLES] -->
-<!-- >>> [SEC:HEAD_META_LIBS] -->
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -130,9 +29,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- <<< [SEC:HEAD_META_LIBS] -->
-<!-- >>> [SLOT:HEAD_EXTRA_LIBS] -->
-<!-- >>> [SEC:CSS_STYLES] -->
 <style>
   body { font-family: 'Sarabun', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; padding-top: 44px; }
   @media (max-width: 640px) {
@@ -384,15 +280,12 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
       color: #94a3b8 !important;
     }
   }
-/* >>> [SLOT:CSS_EXTRA_RULES] */
 </style>
 </head>
 <body class="text-slate-800 pb-20">
-<!-- <<< [SEC:CSS_STYLES] -->
 <!-- [/BLOCK:HEAD_AND_STYLES] -->
 
 <!-- [BLOCK:HEADER_TOPBAR] -->
-<!-- >>> [SEC:FLOATING_QUICKBAR] -->
 <!-- FLOATING TOP MINI BAR: Undo, Redo, Save Web (Local), Save Excel, Load Excel + Dirty Red Indicator -->
 <div id="floatingQuickBar" class="floating-bar-clean px-2 py-1 shadow-md transition-colors duration-200">
   <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-1.5 text-xs">
@@ -418,8 +311,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:FLOATING_QUICKBAR] -->
-<!-- >>> [SEC:TOPBAR_NAV] -->
 <!-- TOP BAR: Page Navigation, User Selector, Storage Meter, Quick Excel & AI Audit (Not Sticky) -->
 <header class="bg-slate-900 text-white shadow-lg">
   <div class="max-w-7xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -484,12 +375,9 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
     ⚠️ แจ้งเตือนขนาดไฟล์! ข้อมูลรูปภาพใกล้เต็มความจุเบราว์เซอร์แล้ว กรุณา "เซฟเป็น Excel" และ "ส่งออก PDF หลักฐาน" จากนั้นล้างรูปเก่าออก
   </div>
 </header>
-<!-- <<< [SEC:TOPBAR_NAV] -->
-<!-- >>> [SLOT:TOPBAR_AFTER] -->
 <!-- [/BLOCK:HEADER_TOPBAR] -->
 
 <!-- [BLOCK:MAIN_AI_WORKSPACE] -->
-<!-- >>> [SEC:MAIN_AI_WORKSPACE] -->
 <!-- MAIN CONTAINER -->
 <main id="accountingMainView" class="max-w-7xl mx-auto px-3 pt-4 space-y-4">
 
@@ -552,11 +440,9 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
       </div>
     </div>
   </section>
-<!-- <<< [SEC:MAIN_AI_WORKSPACE] -->
 <!-- [/BLOCK:MAIN_AI_WORKSPACE] -->
 
 <!-- [BLOCK:MAIN_ALERTS_AND_SUMMARY] -->
-<!-- >>> [SEC:LEGAL_ALERT_PANEL] -->
   <!-- SECTION 2: LEGAL & COMPLIANCE ALERTS PANEL -->
   <section id="legalAlertPanel" class="hidden bg-white rounded-2xl shadow-sm border-2 border-red-300 p-4">
     <div class="flex items-center justify-between mb-2">
@@ -568,8 +454,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
     <div id="legalAlertList" class="space-y-2 max-h-48 overflow-y-auto text-sm"></div>
   </section>
 
-<!-- <<< [SEC:LEGAL_ALERT_PANEL] -->
-<!-- >>> [SEC:SUMMARY_CARDS] -->
   <!-- SECTION 3: SUMMARY CARDS & TABS -->
   <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
     <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
@@ -594,11 +478,9 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
       <div id="sumStockDetail" class="text-[11px] text-slate-600 mt-1">ยังไม่มีรายการตรวจนับสต๊อก</div>
     </div>
   </section>
-<!-- <<< [SEC:SUMMARY_CARDS] -->
 <!-- [/BLOCK:MAIN_ALERTS_AND_SUMMARY] -->
 
 <!-- [BLOCK:MAIN_TABLES_AND_TABS] -->
-<!-- >>> [SEC:MAIN_TABLES_AND_TABS] -->
   <!-- TABS & TOOLBAR -->
   <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
     <div class="flex flex-wrap items-center justify-between border-b border-slate-200 bg-slate-50 px-2">
@@ -692,13 +574,10 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
       </div>
     </div>
   </section>
-<!-- >>> [SLOT:ACCOUNTING_EXTRA_SECTION] -->
 </main>
-<!-- <<< [SEC:MAIN_TABLES_AND_TABS] -->
 <!-- [/BLOCK:MAIN_TABLES_AND_TABS] -->
 
 <!-- [BLOCK:STOCK_MANAGEMENT_VIEW] -->
-<!-- >>> [SEC:STOCK_VIEW_AI_WORKSPACE] -->
 <section id="stockPageView" class="hidden max-w-7xl mx-auto px-3 pt-4 space-y-4">
   <!-- STOCK SECTION 1: DEDICATED AI PROMPT WORKSPACE (INBOUND & QR GENERATION) -->
   <section id="stockWorkspaceSection" class="bg-white rounded-2xl shadow-sm border border-sky-200 p-4">
@@ -770,8 +649,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
     </div>
   </section>
 
-<!-- <<< [SEC:STOCK_VIEW_AI_WORKSPACE] -->
-<!-- >>> [SEC:STOCK_VIEW_SCANNER] -->
   <!-- STOCK SECTION 2: QR CAMERA SCANNER, MULTI-QR MULTI-PHOTO UPLOAD & PHYSICAL COUNT CHECK -->
   <section id="stockScannerSection" class="rounded-2xl shadow-sm overflow-hidden scanner-theme-warehouse transition-colors duration-300">
     <div class="scanner-header-bar px-4 py-3 flex flex-wrap items-center justify-between gap-2">
@@ -901,8 +778,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
     </div>
   </section>
 
-<!-- <<< [SEC:STOCK_VIEW_SCANNER] -->
-<!-- >>> [SEC:STOCK_VIEW_LOTS_LIST] -->
   <!-- STOCK SECTION 3: LOTS / BILLS LIST -->
   <section id="stockLotsListSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -939,8 +814,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
     </div>
   </section>
 
-<!-- <<< [SEC:STOCK_VIEW_LOTS_LIST] -->
-<!-- >>> [SEC:STOCK_VIEW_QR_STICKERS] -->
   <!-- STOCK SECTION 4: UNIT QR STICKERS PREVIEW & PRINT / SAVE JPEG / PDF AREA -->
   <section id="stockQRPrintArea" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 no-print">
@@ -977,13 +850,10 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
       <div class="col-span-full text-center text-slate-400 py-8 text-sm no-print">เลือกล็อตสต็อกเพื่อแสดง QR Code รายหน่วยสำหรับสแกน เซฟรูป หรือสั่งพิมพ์</div>
     </div>
   </section>
-<!-- >>> [SLOT:STOCK_VIEW_EXTRA_SECTION] -->
 </section>
-<!-- <<< [SEC:STOCK_VIEW_QR_STICKERS] -->
 <!-- [/BLOCK:STOCK_MANAGEMENT_VIEW] -->
 
 <!-- [BLOCK:MODALS_AND_TOAST] -->
-<!-- >>> [SEC:MODAL_ENTRY] -->
 <!-- MODAL 1: MISSING FIELDS / AI COMPLETION / EDIT ENTRY -->
 <div id="entryModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
   <!-- Left Edge Navigation Arrow -->
@@ -1180,8 +1050,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_ENTRY] -->
-<!-- >>> [SEC:MODAL_IMAGE_VIEWER] -->
 <!-- MODAL 2: IMAGE VIEWER -->
 <div id="imageViewerModal" class="fixed inset-0 bg-black/85 z-50 hidden flex flex-col items-center justify-center p-4">
   <div class="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
@@ -1200,8 +1068,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_IMAGE_VIEWER] -->
-<!-- >>> [SEC:MODAL_USER_MGMT] -->
 <!-- MODAL 3: USER MANAGEMENT -->
 <div id="userModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
@@ -1217,8 +1083,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_USER_MGMT] -->
-<!-- >>> [SEC:MODAL_CELL_READER] -->
 <!-- MODAL 4: FULL TEXT CELL READER -->
 <div id="cellFullTextModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
@@ -1241,8 +1105,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_CELL_READER] -->
-<!-- >>> [SEC:MODAL_HEADER_OPTIONS] -->
 <!-- MODAL 5: HEADER OPTIONS & CUSTOM COLUMN MANAGER -->
 <div id="headerManagerModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
@@ -1274,8 +1136,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_HEADER_OPTIONS] -->
-<!-- >>> [SEC:MODAL_BATCH_EDIT] -->
 <!-- MODAL 6: MULTI-CELL BATCH EDIT -->
 <div id="multiEditModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
@@ -1294,8 +1154,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_BATCH_EDIT] -->
-<!-- >>> [SEC:MODAL_BILL_SYNC] -->
 <!-- MODAL 7: DUPLICATE BILL SYNC & SMART MERGE -->
 <div id="billSyncModal" class="fixed inset-0 bg-slate-900/75 z-[65] hidden flex items-center justify-center p-3 overflow-y-auto">
   <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-amber-400">
@@ -1340,8 +1198,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_BILL_SYNC] -->
-<!-- >>> [SEC:MODAL_STOCK_EDIT] -->
 <!-- MODAL 8: EDIT STOCK LOT / ATTACH MULTIPLE REAL BILL PHOTOS / SYNC TO BACKEND ACCOUNTING -->
 <div id="stockEditModal" class="fixed inset-0 bg-slate-900/75 z-[60] hidden flex items-center justify-center p-3 overflow-y-auto">
   <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-sky-500">
@@ -1419,8 +1275,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_STOCK_EDIT] -->
-<!-- >>> [SEC:MODAL_BILL_VIEWER] -->
 <!-- MODAL 9: STOCK REAL BILL IMAGE VIEWER & BACKEND ACCOUNTING LINK (SUPPORTS MULTIPLE RAW BILL IMAGES) -->
 <div id="billViewerModal" class="fixed inset-0 bg-black/85 z-[70] hidden flex flex-col items-center justify-center p-4">
   <div class="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
@@ -1462,8 +1316,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_BILL_VIEWER] -->
-<!-- >>> [SEC:MODAL_STOCK_SNAPSHOT] -->
 <!-- MODAL 10: STOCK COUNT SNAPSHOT (BILL SUMMARY + ORIGINAL QR RESTORE) -->
 <div id="stockSnapshotModal" class="fixed inset-0 bg-slate-900/75 z-[68] hidden flex items-center justify-center p-3 overflow-y-auto">
   <div class="bg-white rounded-2xl max-w-4xl w-full p-4 shadow-2xl space-y-3 my-auto border-4 border-amber-500">
@@ -1511,8 +1363,6 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_STOCK_SNAPSHOT] -->
-<!-- >>> [SEC:MODAL_STOCK_REVIEW] -->
 <!-- MODAL 11: SHARED STOCK BILL REVIEW & EDIT LIST BEFORE QR GENERATION -->
 <div id="stockReviewModal" class="fixed inset-0 bg-slate-900/75 z-[72] hidden flex items-center justify-center p-3 overflow-y-auto">
   <div class="bg-white rounded-2xl max-w-4xl w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-emerald-500">
@@ -1592,17 +1442,12 @@ ID | OWNS | DEPS | EXPOSE | SIDE_EFFECTS
   </div>
 </div>
 
-<!-- <<< [SEC:MODAL_STOCK_REVIEW] -->
-<!-- >>> [SLOT:MODALS_EXTRA] -->
-<!-- >>> [SEC:TOAST] -->
 <!-- TOAST NOTIFICATION -->
 <div id="toastBox" class="fixed bottom-5 right-5 z-[80] hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold border border-slate-700"></div>
-<!-- <<< [SEC:TOAST] -->
 <!-- [/BLOCK:MODALS_AND_TOAST] -->
 
 <!-- [BLOCK:SCRIPT_STATE_AND_STORAGE] -->
 <script>
-// >>> [SEC:STATE_INIT]
 // ==================== STATE & INITIALIZATION ====================
 const STORAGE_KEY_RECORDS = 'ai_tax_acc_records_v1';
 const STORAGE_KEY_USERS = 'ai_tax_acc_users_v1';
@@ -2085,9 +1930,7 @@ function showToast(msg) {
   t.classList.remove('hidden');
   setTimeout(() => t.classList.add('hidden'), 3500);
 }
-// <<< [SEC:STATE_INIT]
 
-// >>> [SEC:STORAGE_METER]
 // ==================== STORAGE METER (70% & 80% WARNINGS) ====================
 function updateStorageMeter() {
   const totalBytes = new Blob([
@@ -2123,14 +1966,11 @@ function updateStorageMeter() {
     banner.classList.add('hidden');
   }
 }
-// <<< [SEC:STORAGE_METER]
-// >>> [SLOT:STATE_EXTRA]
 </script>
 <!-- [/BLOCK:SCRIPT_STATE_AND_STORAGE] -->
 
 <!-- [BLOCK:SCRIPT_USER_AND_CLIPBOARD] -->
 <script>
-// >>> [SEC:USER_MGMT]
 // ==================== USER MANAGEMENT ====================
 function renderUserDropdown() {
   const sel = document.getElementById('activeUserSelect');
@@ -2179,9 +2019,7 @@ function deleteUser(idx) {
   renderUserDropdown();
   renderUserList();
 }
-// <<< [SEC:USER_MGMT]
 
-// >>> [SEC:CLIPBOARD_AI_PROMPTS]
 // ==================== CLIPBOARD & UNIVERSAL / STOCK AI PROMPTS ====================
 async function copyText(elementId, successMsg) {
   const el = document.getElementById(elementId);
@@ -2270,9 +2108,7 @@ function resetStockPromptTemplate() {
   syncStockAIPrompt();
   showToast('อัปเดต/รีเซ็ตคำสั่ง AI หน้าสต็อกเรียบร้อยแล้ว');
 }
-// <<< [SEC:CLIPBOARD_AI_PROMPTS]
 
-// >>> [SEC:AI_AUDIT_PROMPT]
 // ==================== AI AUDIT PROMPT GENERATOR ====================
 async function copyAuditPrompt() {
   const cleanData = records.map((r, i) => {
@@ -2315,14 +2151,11 @@ async function copyAuditPrompt() {
     alert('คัดลอกไม่สำเร็จ กรุณาอนุญาตสิทธิ์ Clipboard');
   }
 }
-// <<< [SEC:AI_AUDIT_PROMPT]
-// >>> [SLOT:USER_CLIPBOARD_EXTRA]
 </script>
 <!-- [/BLOCK:SCRIPT_USER_AND_CLIPBOARD] -->
 
 <!-- [BLOCK:SCRIPT_AI_IMPORT_AND_TAX] -->
 <script>
-// >>> [SEC:BILL_SYNC_MERGE_BRIDGE]
 // ==================== BILL SYNC, SMART MERGE, QR COLOR RESOLVER & UNIVERSAL STOCK BRIDGE ====================
 let activeBillSyncContext = null;
 
@@ -2986,9 +2819,7 @@ function confirmBillSync(strategy) {
     processNextAIItem();
   }
 }
-// <<< [SEC:BILL_SYNC_MERGE_BRIDGE]
 
-// >>> [SEC:AI_JSON_PARSE_CHECK]
 // ==================== AI JSON PARSING, DUPLICATE & MISSING CHECK ====================
 function processAIJson() {
   const raw = document.getElementById('aiResponseInput').value.trim();
@@ -3148,9 +2979,7 @@ function processNextAIItem() {
     processNextAIItem();
   }
 }
-// <<< [SEC:AI_JSON_PARSE_CHECK]
 
-// >>> [SEC:TAX_LEGAL_LOGIC]
 // ==================== TAX & LEGAL COMPLIANCE LOGIC ====================
 function calculateTaxColumns(rec) {
   const amt = Number(rec.amount) || 0;
@@ -3271,14 +3100,11 @@ function evaluateRecordWarnings(rec, index) {
 
   return warnings;
 }
-// <<< [SEC:TAX_LEGAL_LOGIC]
-// >>> [SLOT:AI_IMPORT_TAX_EXTRA]
 </script>
 <!-- [/BLOCK:SCRIPT_AI_IMPORT_AND_TAX] -->
 
 <!-- [BLOCK:SCRIPT_RENDER_TABLES] -->
 <script>
-// >>> [SEC:RENDER_TABLES]
 // ==================== RENDER TABLES, SELECTION, INLINE EDITING & ALERTS ====================
 let fullTextClickTimer = null;
 let activeInlinePopover = null;
@@ -4010,14 +3836,11 @@ function renderAlertsAndSummary() {
 function toggleAlertDetails() {
   document.getElementById('legalAlertList').classList.toggle('hidden');
 }
-// <<< [SEC:RENDER_TABLES]
-// >>> [SLOT:RENDER_EXTRA]
 </script>
 <!-- [/BLOCK:SCRIPT_RENDER_TABLES] -->
 
 <!-- [BLOCK:SCRIPT_MODAL_AND_IMAGES] -->
 <script>
-// >>> [SEC:SELECTION_STATE]
 // ==================== SHARED SELECTION & MULTI-EDIT STATE ====================
 let selectedRowIdx = -1;
 let selectedCellKey = '';
@@ -4041,9 +3864,7 @@ function modalEsc(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
-// <<< [SEC:SELECTION_STATE]
 
-// >>> [SEC:MODAL_SELECTS_THEME]
 // ==================== MODAL SELECTS, THEME & COMBOBOXES ====================
 function populateModalSelectOptions(selectedType, selectedEv, selectedVer) {
   const typeSel = document.getElementById('f_type');
@@ -4159,9 +3980,7 @@ function onModalCustomTypeInput() {
   applyModalTheme(getResolvedModalType());
   renderModalStockBillScanBox();
 }
-// <<< [SEC:MODAL_SELECTS_THEME]
 
-// >>> [SEC:ENTRY_STOCK_SCAN_MODE]
 // ==================== STOCK BILL SCAN MODE INSIDE ENTRY MODAL ("รับสินค้าเข้า") ====================
 function findLinkedLotForEntryModal() {
   if (!Array.isArray(stockLots)) return { lotIdx: -1, lot: null };
@@ -4583,9 +4402,7 @@ document.addEventListener('DOMContentLoaded', () => {
     observer.observe(stockEditModalEl, { attributes: true, attributeFilter: ['class'] });
   }
 });
-// <<< [SEC:ENTRY_STOCK_SCAN_MODE]
 
-// >>> [SEC:ENTRY_MODAL_CRUD]
 // ==================== MODAL & MANUAL ENTRY / EDIT ====================
 function updateModalNavControls(idx) {
   const prevBtn = document.getElementById('modalPrevBtn');
@@ -4942,9 +4759,7 @@ function switchTab(tabNum) {
     document.getElementById('tabBtn1').classList.remove('tab-active');
   }
 }
-// <<< [SEC:ENTRY_MODAL_CRUD]
 
-// >>> [SEC:CELL_READER_CTRL]
 // ==================== FULL-TEXT CELL READER CONTROLLER ====================
 function openCellFullTextModal(title, text, rowIdx) {
   fullTextTargetRow = rowIdx;
@@ -4971,9 +4786,7 @@ function editFromFullTextModal() {
     openEditModal(fullTextTargetRow);
   }
 }
-// <<< [SEC:CELL_READER_CTRL]
 
-// >>> [SEC:HEADER_OPTIONS_CTRL]
 // ==================== HEADER OPTIONS & CUSTOM COLUMN MANAGER ====================
 function getHeaderConfig(colKey, customColIdx) {
   if (colKey === 'type') {
@@ -5101,9 +4914,7 @@ function deleteCurrentCustomColumn() {
   renderAll();
   showToast(`🗑️ ลบคอลัมน์เสริม "${colName}" เรียบร้อยแล้ว`);
 }
-// <<< [SEC:HEADER_OPTIONS_CTRL]
 
-// >>> [SEC:BATCH_EDIT_CTRL]
 // ==================== MULTI-CELL BATCH EDIT CONTROLLER ====================
 function openMultiEditModal() {
   if (!multiSelectRows || multiSelectRows.size === 0) {
@@ -5234,9 +5045,7 @@ function applyMultiEdit() {
   renderAll();
   showToast(`✅ แก้ไขพร้อมกัน ${count} เซลล์เรียบร้อยแล้ว`);
 }
-// <<< [SEC:BATCH_EDIT_CTRL]
 
-// >>> [SEC:QUOTA_IMAGE_VIEWER]
 // ==================== STORAGE QUOTA GUARD, IMAGE COMPRESSION, CAMERA & VIEWER ====================
 function getStorageUsageStatus() {
   const keys = [
@@ -5386,14 +5195,11 @@ function viewSlipImage(idx) {
   document.getElementById('viewerImg').src = r.imageData;
   document.getElementById('imageViewerModal').classList.remove('hidden');
 }
-// <<< [SEC:QUOTA_IMAGE_VIEWER]
-// >>> [SLOT:MODAL_IMAGES_EXTRA]
 </script>
 <!-- [/BLOCK:SCRIPT_MODAL_AND_IMAGES] -->
 
 <!-- [BLOCK:SCRIPT_EXCEL_AND_PDF] -->
 <script>
-// >>> [SEC:EXCEL_IO]
 // ==================== EXCEL IMPORT & EXPORT (WITH AI SCHEMA SHEET & STOCK LOTS) ====================
 function exportToExcel() {
   const wb = XLSX.utils.book_new();
@@ -5598,9 +5404,7 @@ function importFromExcel(event) {
   reader.readAsArrayBuffer(file);
   event.target.value = '';
 }
-// <<< [SEC:EXCEL_IO]
 
-// >>> [SEC:PDF_EVIDENCE]
 // ==================== EXPORT PDF EVIDENCE WITH DYNAMIC REF NUMBERS ====================
 function exportEvidencePDF() {
   const itemsWithImages = records
@@ -5652,14 +5456,11 @@ function exportEvidencePDF() {
   doc.save(`หลักฐานสลิป_อ้างอิง_${new Date().toISOString().split('T')[0]}.pdf`);
   showToast(`📄 ส่งออก PDF หลักฐาน ${itemsWithImages.length} หน้า (เรียงรหัสอ้างอิงล่าสุด) เรียบร้อย!`);
 }
-// <<< [SEC:PDF_EVIDENCE]
-// >>> [SLOT:EXCEL_PDF_EXTRA]
 </script>
 <!-- [/BLOCK:SCRIPT_EXCEL_AND_PDF] -->
 
 <!-- [BLOCK:SCRIPT_STOCK_MANAGEMENT] -->
 <script>
-// >>> [SEC:STOCK_CORE]
 // ==================== STOCK MANAGEMENT, UNIT QR GENERATOR (A4 9-UP + TAPE ZONE + 3-PHASE A4 RENDERER + EXPORT SET + PDF PER BILL), COPY IMAGE & SHARED REVIEW ENGINE ====================
 const QR_CARD_W = 280;
 const QR_CARD_H = 328;
@@ -5729,9 +5530,7 @@ function resolveSafeA4ExportScale(requestedScale, groups, totalUnits) {
   }
   return { scale: effectiveScale, estimatedPages };
 }
-// <<< [SEC:STOCK_CORE]
 
-// >>> [SEC:A4_EXPORT_BUTTONSET]
 // ==================== MULTI-IMAGE A4 EXPORT BUTTON SET (1 BUTTON = 1 IMAGE + CLEAR) ====================
 function renderImageExportButtonSet(containerId, items, titleText = '') {
   const box = document.getElementById(containerId);
@@ -5805,9 +5604,7 @@ function clearImageExportButtonSet(containerId) {
     box.classList.add('hidden');
   }
 }
-// <<< [SEC:A4_EXPORT_BUTTONSET]
 
-// >>> [SEC:COPY_IMAGE_CLIPBOARD]
 // ==================== COPY IMAGE TO CLIPBOARD (FOR AI CHAT PASTE) ====================
 async function copyImageDataUrlToClipboard(dataUrl) {
   if (!dataUrl || String(dataUrl).trim() === '' || String(dataUrl) === window.location.href) {
@@ -5884,9 +5681,7 @@ function renderStockPage() {
   }
   renderStockQRGrid(targetIdx);
 }
-// <<< [SEC:COPY_IMAGE_CLIPBOARD]
 
-// >>> [SEC:DEEPLINK_HANDLER]
 // ==================== DEEP-LINK HANDLER (#bill=...) ====================
 function checkBillDeepLinkOnHash() {
   const hash = window.location.hash || '';
@@ -5899,9 +5694,7 @@ function checkBillDeepLinkOnHash() {
 }
 window.addEventListener('hashchange', checkBillDeepLinkOnHash);
 setTimeout(checkBillDeepLinkOnHash, 300);
-// <<< [SEC:DEEPLINK_HANDLER]
 
-// >>> [SEC:REAL_BILL_VIEWER]
 // ==================== REAL BILL VIEWER (MULTI-IMAGE) & ATTACHMENT LINKED WITH ACCOUNTING ====================
 function openStockBillViewer(billNo, lotId = '') {
   const info = findLinkedBillInfo(billNo, lotId);
@@ -6098,9 +5891,7 @@ function jumpToLinkedAccountingRecord() {
     openEditModal(rIdx);
   }
 }
-// <<< [SEC:REAL_BILL_VIEWER]
 
-// >>> [SEC:AI_JSON_EXTRACTOR]
 // ==================== ROBUST AI JSON EXTRACTOR & NORMALIZER ====================
 function extractAIJsonPayload(rawText) {
   let clean = String(rawText || '').trim();
@@ -6209,9 +6000,7 @@ function normalizeStockAIItems(parsed) {
 
   return parsed;
 }
-// <<< [SEC:AI_JSON_EXTRACTOR]
 
-// >>> [SEC:STOCK_REVIEW_ENGINE]
 // ==================== SHARED STOCK DRAFT & EDITABLE BILL REVIEW ENGINE ====================
 function parseStockAIItemsToDrafts(rawText, fallbackMeta = {}) {
   const rawParsed = extractAIJsonPayload(rawText);
@@ -6654,9 +6443,7 @@ function confirmStockReviewAndGenerateQR() {
 
   advanceStockReviewQueue();
 }
-// <<< [SEC:STOCK_REVIEW_ENGINE]
 
-// >>> [SEC:STOCK_AI_IMPORT_FLOW]
 // ==================== STOCK AI IMPORT & ASK-FIRST ACCOUNTING FLOW ====================
 function buildAccountingRecordFromStockLot(lot, aiItem = null) {
   const todayStr = new Date().toISOString().split('T')[0];
@@ -6782,9 +6569,7 @@ function processNextStockAIItem() {
 
   processNextStockAIItem();
 }
-// <<< [SEC:STOCK_AI_IMPORT_FLOW]
 
-// >>> [SEC:STOCK_LOTS_LIST]
 // ==================== STOCK LOTS LIST, COLOR GROUP BAR, QR STICKERS & A4 JPEG / PDF EXPORT ====================
 function renderStockLots() {
   const container = document.getElementById('stockLotsContainer');
@@ -6921,9 +6706,7 @@ function drawQRToCanvas(canvas, textPayload, targetSize = 152) {
     return false;
   }
 }
-// <<< [SEC:STOCK_LOTS_LIST]
 
-// >>> [SEC:QR_COLOR_CTRL]
 // ==================== QR COLOR GROUP & INDIVIDUAL FRAME COLOR CONTROLLERS ====================
 function renderStockQRColorGroupBar(lotIdx) {
   const lot = stockLots[lotIdx];
@@ -7363,9 +7146,7 @@ function saveSingleQRAsImage(lotIdx, uIdx) {
   disposeCanvas(out);
   showToast(`🖼️ บันทึกรูป JPEG (${scale}x) "${unit.unitCode}" เรียบร้อย`);
 }
-// <<< [SEC:QR_COLOR_CTRL]
 
-// >>> [SEC:A4_RENDERER]
 // ==================== A4 3-PHASE PAGE RENDERER (RAW BILL IMAGE / MISSING NOTICE -> FULL ITEM LIST -> QR SHEETS) ====================
 function createA4Canvas(scale) {
   const canvas = document.createElement('canvas');
@@ -7761,9 +7542,7 @@ async function buildBillGroupA4Pages(group, scale) {
 
   return { pages, rawCount, hasRaw: rawCount > 0, missing: rawCount === 0, billLabel };
 }
-// <<< [SEC:A4_RENDERER]
 
-// >>> [SEC:A4_JPEG_EXPORT]
 // ==================== A4 SHEET JPEG EXPORT (SINGLE CLICK IF 1 SHEET; BUTTON SET 1-BTN-1-IMG IF >1 SHEET) ====================
 async function exportUnitsAsA4Sheets(units, titlePrefix, fileBase, targetContainerId = 'stockQRExportButtonsBox') {
   if (!Array.isArray(units) || units.length === 0) {
@@ -7845,9 +7624,7 @@ async function saveAllQRAsImage() {
     showToast(`🖼️ บันทึกรูป A4 (${res.scale}x) จำนวน 1 แผ่น เรียบร้อย!${warn}`);
   }
 }
-// <<< [SEC:A4_JPEG_EXPORT]
 
-// >>> [SEC:QR_PDF_EXPORT]
 // ==================== PDF EXPORT FOR QR (PER-BILL GROUP ISOLATION + RAW BILL -> LIST -> QR) ====================
 function groupUnitsByBill(units) {
   const map = new Map();
@@ -8042,9 +7819,7 @@ function saveAllSnapshotQRsAsPdf(recIdx) {
     fileBase: `QR_Snapshot_${snap.date || 'scan'}_${units.length}pcs`
   });
 }
-// <<< [SEC:QR_PDF_EXPORT]
 
-// >>> [SEC:STOCK_EDIT_MODAL]
 // ==================== STOCK EDIT MODAL & MULTIPLE REAL BILL IMAGE UPLOAD ====================
 function syncStockEditPrimaryImage() {
   currentStockEditBillImage = currentStockEditBillImages[0] || '';
@@ -8358,9 +8133,7 @@ function deleteStockLot(lotIdx) {
   renderStockPage();
   showToast('🗑️ ลบล็อตสต็อกเรียบร้อยแล้ว (กด Undo เพื่อกู้คืนได้)');
 }
-// <<< [SEC:STOCK_EDIT_MODAL]
 
-// >>> [SEC:STOCK_RESET]
 // ==================== CLEAR ALL LOTS & RESET STOCK PAGE WORKSPACE ====================
 function clearAllStockLots() {
   if (!stockLots || stockLots.length === 0) {
@@ -8412,9 +8185,7 @@ function resetStockPageWorkspace() {
   renderStockPage();
   showToast('🔄 รีเซ็ตหน้าจัดการสต็อกเรียบร้อยแล้ว');
 }
-// <<< [SEC:STOCK_RESET]
 
-// >>> [SEC:QR_SCANNER]
 // ==================== CAMERA QR SCANNER, MULTI-QR PHOTO DECODER & DEDUPLICATION ====================
 function onScannerLocationChange(skipRender = false) {
   const sel = document.getElementById('scannerLocationSelect');
@@ -8949,9 +8720,7 @@ function updateScanAccountingPreview(forceScanZone = false) {
 
   return { remainingVal: totalRemaining, scanZoneValue, otherZoneValue, stockInTotal, cogs };
 }
-// <<< [SEC:QR_SCANNER]
 
-// >>> [SEC:SCAN_SNAPSHOT]
 // ==================== STOCK SCAN SNAPSHOT (FULL DATA + ORIGINAL QR + FRAME COLOR + BILL SUMMARY) ====================
 function buildBillSummaryFromItems(items) {
   const map = new Map();
@@ -9213,9 +8982,7 @@ function deleteStockScanLog(scanIdx) {
   updateScanAccountingPreview();
   showToast('🗑️ ลบประวัติสแกนแล้ว');
 }
-// <<< [SEC:SCAN_SNAPSHOT]
 
-// >>> [SEC:SNAPSHOT_MODAL]
 // ==================== STOCK SNAPSHOT MODAL (BILL SUMMARY, ORIGINAL QR, A4 JPEG/PDF EXPORT, RESTORE) ====================
 function snapshotFmtBaht(n) {
   return (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 });
@@ -9551,14 +9318,13 @@ function restoreSnapshotToStockLot(recIdx) {
   renderStockPage();
   showToast(`📥 กู้คืนเรียบร้อย: สร้างล็อตใหม่ ${created} ล็อต | เติมชิ้นในล็อตเดิม ${appended} ชิ้น`);
 }
-// <<< [SEC:SNAPSHOT_MODAL]
-// >>> [SLOT:STOCK_MANAGEMENT_EXTRA]
 </script>
+</body>
+</html>
 <!-- [/BLOCK:SCRIPT_STOCK_MANAGEMENT] -->
 
 <!-- [BLOCK:SCRIPT_MULTI_IMAGE_GALLERY] -->
 <script>
-// >>> [SEC:MULTI_IMAGE_GALLERY]
 (() => {
   const $ = id => document.getElementById(id);
   const uniq = (...a) => collectUniqueBillImages(...a);
@@ -9838,9 +9604,5 @@ function restoreSnapshotToStockLot(recIdx) {
 
   renderAll();
 })();
-// <<< [SEC:MULTI_IMAGE_GALLERY]
-// >>> [SLOT:GALLERY_EXTRA]
 </script>
 <!-- [/BLOCK:SCRIPT_MULTI_IMAGE_GALLERY] -->
-</body>
-</html>
