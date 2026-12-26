@@ -1,18 +1,22 @@
 <!-- [TOC]
-- [BLOCK:HEAD_AND_STYLES] : โครงสร้างหัวเอกสาร เมตาแท็ก ไลบรารีภายนอก (Tailwind, SheetJS, jsPDF, qrcode-generator, html5-qrcode, jsQR, Sarabun) และสไตล์ CSS (รวม print-color-adjust และ .qr-tape-zone สำหรับติดสก๊อตเทป)
-- [BLOCK:HEADER_TOPBAR] : แถบลอยบนสุดขนาดเล็ก (Undo, Redo, เซฟลงเว็บ, เซฟ-โหลด Excel พร้อมแถบเปลี่ยนสีแดงเมื่อยังไม่เซฟ Excel) และแถบเมนูหลักด้านบน (ไม่ตรึงค้าง) สลับหน้าบัญชี/สต็อก เลือกผู้คีย์ข้อมูล ตัววัดพื้นที่จัดเก็บ ปุ่มคำสั่งด่วน และแบนเนอร์แจ้งเตือนพื้นที่
-- [BLOCK:MAIN_AI_WORKSPACE] : ส่วนหลักและศูนย์สั่งงาน AI พร้อมกลาง (กล่องคำสั่งและกล่องวาง JSON พร้อมปุ่ม ก๊อป/วาง/ล้าง)
+- [BLOCK:HEAD_AND_STYLES] : โครงสร้างหัวเอกสาร เมตาแท็ก ไลบรารีภายนอก (Tailwind, SheetJS, jsPDF, qrcode-generator, html5-qrcode, jsQR, Sarabun) และสไตล์ CSS (รวม print-color-adjust, .qr-tape-zone, .pinch-zoom-stage และหัวตาราง 2 แถว)
+- [BLOCK:HEADER_TOPBAR] : แถบลอยบนสุดขนาดเล็ก (Undo, Redo, เซฟลงเว็บปุ่มเดียวรองรับ Local/IndexedDB, เซฟ-โหลด Excel พร้อมแถบเปลี่ยนสีแดงเมื่อยังไม่เซฟ Excel) และแถบเมนูหลักด้านบน (ไม่ตรึงค้าง) สลับหน้าบัญชี/สต็อก เลือกผู้คีย์ข้อมูล ตัววัดพื้นที่จัดเก็บ ปุ่มคำสั่งด่วน และแบนเนอร์แจ้งเตือนพื้นที่
+- [BLOCK:MAIN_AI_WORKSPACE] : ส่วนหลักและศูนย์สั่งงาน AI พร้อมกลาง (กล่องคำสั่งและกล่องวาง JSON พร้อมปุ่ม ก๊อป/วาง/ล้าง และช่องติ๊กเปิด/ปิดการถามขอเพิ่มคอลัมน์)
 - [BLOCK:MAIN_ALERTS_AND_SUMMARY] : ศูนย์แจ้งเตือนความเสี่ยงทางกฎหมายและการ์ดสรุปยอดรายรับ-รายจ่าย-กำไรทางภาษี
-- [BLOCK:MAIN_TABLES_AND_TABS] : แถบสลับชุดข้อมูล ปุ่มเครื่องมือ ตารางบัญชีหลังบ้าน (รวมรหัสบิล) และตารางรายงานสรรพากร 6 คอลัมน์
+- [BLOCK:MAIN_TABLES_AND_TABS] : แถบสลับชุดข้อมูล ปุ่มเครื่องมือ ตารางบัญชีหลังบ้าน (รวมรหัสบิลและแถวปุ่มเรียงลำดับบนสุด) และตารางรายงานสรรพากร 6 คอลัมน์
 - [BLOCK:STOCK_MANAGEMENT_VIEW] : หน้าจัดการสต็อก สร้าง QR Code รายหน่วย พิมพ์/เซฟเป็นรูป A4 (เซตปุ่มโหลด 1 ปุ่ม 1 รูป + ปุ่มล้าง) และส่งออกเป็น PDF แยกตามบิล (เรียง บิลดิบ -> ลิสต์รายการ -> QR เว้นที่ติดสก๊อตเทปด้านบน) แถบเลือกสีกรอบ QR ตามกลุ่มสี/แยกใบ กล้องสแกนและอัปโหลดหลายรูปหลาย QR ธีมโกดัง/ส่งประกอบ (สแกนเท่ากับมีอยู่แค่นั้น) ประวัติสแกน พร้อมปุ่มรีเซ็ตหน้านี้ ปุ่มล้างรายการสแกน และปุ่มล้างล็อตสต็อกทั้งหมด
-- [BLOCK:MODALS_AND_TOAST] : หน้าต่างป๊อปอัป (บันทึก/แก้ไขรายการ พร้อมโหมดสแกนบิลสินค้า เซตปุ่มโหลด A4 และกล่องสรุปผลนับสต็อก, ซิงค์บิลซ้ำ, ตรวจแก้บิล/ลิสต์สินค้าก่อนออก QR, แก้ไขสต็อก+แนบหลายรูปบิลและก๊อปปี้รูป, ดูรูปบิลจริงหลายรูป+ก๊อปปี้รูป, ดูรูปสลิป+ก๊อปปี้รูป, จัดการรายชื่อผู้คีย์, หน้าต่างดูรายละเอียดผลนับสต็อกที่บันทึกไว้พร้อมปุ่มเซฟ JPG/PDF แยกตามบิลและเซตปุ่มโหลด) และกล่องแจ้งเตือน Toast
-- [BLOCK:SCRIPT_STATE_AND_STORAGE] : การจัดการ State เริ่มต้นระบบ สต็อก รหัสต้นทุน การสลับหน้า คำนวณต้นทุนสินค้าแบบรวมยอดล่าสุดแยกจุด (โกดัง + ส่งประกอบ) การบันทึก LocalStorage และตัววัดความจุพื้นที่
+- [BLOCK:MODALS_AND_TOAST] : หน้าต่างป๊อปอัป (บันทึก/แก้ไขรายการ พร้อมปุ่มเซฟลง Excel ล่างสุด โหมดสแกนบิลสินค้า เซตปุ่มโหลด A4 และกล่องสรุปผลนับสต็อก, ซิงค์บิลซ้ำ, ตรวจแก้บิล/ลิสต์สินค้าก่อนออก QR, แก้ไขสต็อก+แนบหลายรูปบิลและก๊อปปี้รูป, ดูรูปบิลจริงหลายรูป+ซูม 2 นิ้ว+ก๊อปปี้รูป, ดูรูปสลิป+ซูม 2 นิ้ว+ก๊อปปี้รูป, จัดการรายชื่อผู้คีย์, หน้าต่างดูรายละเอียดผลนับสต็อกที่บันทึกไว้พร้อมปุ่มเซฟ JPG/PDF แยกตามบิลและเซตปุ่มโหลด) และกล่องแจ้งเตือน Toast
+- [BLOCK:MODAL_COLUMN_REQUEST] : หน้าต่างถามเพิ่มคอลัมน์เสริมจาก AI พร้อมช่องติ๊กให้ถามต่อ
+- [BLOCK:SCRIPT_STATE_AND_STORAGE] : การจัดการ State เริ่มต้นระบบ สต็อก รหัสต้นทุน การสลับหน้า คำนวณต้นทุนสินค้าแบบรวมยอดล่าสุดแยกจุด (โกดัง + ส่งประกอบ) การบันทึก LocalStorage พร้อมระบบสำรอง IndexedDB อัตโนมัติเมื่อพื้นที่เต็ม และตัววัดความจุพื้นที่
 - [BLOCK:SCRIPT_USER_AND_CLIPBOARD] : ระบบจัดการรายชื่อผู้คีย์ข้อมูล ฟังก์ชันคลิปบอร์ด พร้อมกลาง พร้อมหน้าสต็อก/โหมดสแกนบิล และพร้อมตรวจบัญชี (อัปเดตรองรับสีกรอบ QR, bill_no, จุดตรวจนับแยกโกดัง/ส่งประกอบ และ Snapshot ครบ)
 - [BLOCK:SCRIPT_AI_IMPORT_AND_TAX] : ระบบนำเข้า JSON จาก AI พร้อมกลาง ตัวแปลงสีกรอบ QR (resolveColorToHex/getUnitFrameColor) ตรวจเลขบิลซ้ำ Smart Merge เชื่อมรูปบิลจริงหลายรูป (billImages[]) และตรรกะคำนวณภาษี-ความเสี่ยงทางกฎหมาย
+- [BLOCK:SCRIPT_COLUMN_PROMPT] : การตั้งค่าถามขอเพิ่มคอลัมน์ และ processNextAIItem ตัวที่ใช้งานจริง (ทับตัวเดิมใน SCRIPT_AI_IMPORT_AND_TAX)
 - [BLOCK:SCRIPT_RENDER_TABLES] : ระบบแสดงผลตารางชุดที่ 1 (รวมคอลัมน์รหัสบิล ปุ่มสรุปบิล/QR เดิม และชิปลิงก์บิลในช่องรายละเอียด) และชุดที่ 2 พร้อมสรุปยอด (แยกโกดัง + ส่งประกอบ) และรายการแจ้งเตือน
-- [BLOCK:SCRIPT_MODAL_AND_IMAGES] : การจัดการหน้าต่างบันทึก/แก้ไขรายการ (รวมรหัสบิล โหมดสแกนบิลสินค้า เชื่อมล็อตสต็อก/ตรวจแก้บิลก่อนออก QR/เซตปุ่มโหลด A4 JPG/PDF กล่องสรุปผลนับสต็อก และการคงค่า stockScanSnapshot/linkedStockLotId) รองรับหลายรูปบิลดิบ (billImages[]) ใน entryModal คอลัมน์เสริม การบีบอัดรูปภาพสลิป และตัวดูรูป
+- [BLOCK:SCRIPT_TABLE_SORT] : เรียงลำดับตารางบัญชีหลังบ้านตามคอลัมน์ พร้อมยืนยันซ้ำและแสดงทิศทาง (ครอบ renderTable1)
+- [BLOCK:SCRIPT_MODAL_AND_IMAGES] : การจัดการหน้าต่างบันทึก/แก้ไขรายการ (รวมรหัสบิล ปุ่มเซฟลง Excel โหมดสแกนบิลสินค้า เชื่อมล็อตสต็อก/ตรวจแก้บิลก่อนออก QR/เซตปุ่มโหลด A4 JPG/PDF กล่องสรุปผลนับสต็อก และการคงค่า stockScanSnapshot/linkedStockLotId) รองรับหลายรูปบิลดิบ (billImages[]) ใน entryModal คอลัมน์เสริม การบีบอัดรูปภาพสลิป การอนุญาตโควตา IndexedDB และตัวดูรูปซูม 2 นิ้ว (Pinch-to-Zoom + Pan)
 - [BLOCK:SCRIPT_EXCEL_AND_PDF] : ระบบนำเข้า/ส่งออกไฟล์ Excel (รวมชีตสต็อกและ Frame_Color) พร้อมชีต AI Guide และระบบส่งออก PDF รวมหลักฐานสลิป
 - [BLOCK:SCRIPT_STOCK_MANAGEMENT] : ระบบจัดการสต็อก ตัวกลางตรวจแก้บิลและลิสต์สินค้าก่อนออก QR การแตก QR รายหน่วย ตัวเรนเดอร์แผ่น A4 3 ช่วง (รูปบิลดิบจริงหรือแผ่นแจ้งเตือนไม่มีรูปพร้อมเลขบิล -> ลิสต์รายการแบ่งหลายแผ่น -> แผ่น QR ไม่เกิน 9 ช่อง เว้นที่สก๊อตเทปด้านบน) ใช้ร่วมกับ Export รูป A4 และ PDF แยกตามบิล (ห้ามปนข้ามบิล) จัดการหลายรูปบิลใน stockEditModal/billViewerModal ก๊อปปี้รูปบิลเข้า Clipboard สแกนหลาย QR ในหลายรูป คัดแยกซ้ำ เทียบนับจริง หน้าสแกนแสดงยอดรวมโกดัง+ส่งประกอบ และบันทึกยอด 0 ชิ้นได้เมื่อยืนยัน ลิงก์รูปบิลจริง ดันเข้าบัญชีหลังบ้านภายหลัง บันทึกผลนับแบบ Snapshot และกู้ Snapshot เป็นล็อตสต็อก
+- [BLOCK:SCRIPT_MULTI_IMAGE_GALLERY] : ระบบจัดการแกลเลอรีหลายรูปในหน้าต่างแก้ไข/ดูสลิป/ดูบิลจริง และตัวดูรูปเต็มพร้อมรีเซ็ตซูม 2 นิ้ว
 [/TOC] -->
 
 <!-- [BLOCK:HEAD_AND_STYLES] -->
@@ -66,15 +70,46 @@
     0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
     50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
   }
-  /* Sticky Table Header */
+  /* Sticky Table Header (supports 1-row and 2-row headers) */
   .sticky-table thead th {
     position: sticky;
     top: 0;
     z-index: 20;
     box-shadow: inset 0 -2px 0 #475569;
   }
+  .sticky-table thead tr:first-child th {
+    position: sticky;
+    top: 0;
+    z-index: 21;
+  }
+  .sticky-table thead tr:nth-child(2) th {
+    position: sticky;
+    top: 34px;
+    z-index: 20;
+  }
   .sticky-table thead th:not([class*="bg-"]) {
     background-color: #1e293b;
+  }
+  /* Pinch-to-Zoom & Pan Image Stage */
+  .pinch-zoom-stage {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pinch-zoom-target {
+    transform-origin: center center;
+    will-change: transform;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
   }
   /* Inline Cell Editing */
   .editable-cell {
@@ -286,7 +321,7 @@
 <!-- [/BLOCK:HEAD_AND_STYLES] -->
 
 <!-- [BLOCK:HEADER_TOPBAR] -->
-<!-- FLOATING TOP MINI BAR: Undo, Redo, Save Web (Local), Save Excel, Load Excel + Dirty Red Indicator -->
+<!-- FLOATING TOP MINI BAR: Undo, Redo, Single Save Web Button (Local + IndexedDB fallback), Save Excel, Load Excel + Dirty Red Indicator (Visible on both pages) -->
 <div id="floatingQuickBar" class="floating-bar-clean px-2 py-1 shadow-md transition-colors duration-200">
   <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-1.5 text-xs">
     <button id="floatingUndoBtn" onclick="undoAction()" disabled title="ย้อนกลับ (Undo)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold border border-white/20">
@@ -295,7 +330,7 @@
     <button id="floatingRedoBtn" onclick="redoAction()" disabled title="ทำซ้ำ (Redo)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold border border-white/20">
       ↪️ Redo
     </button>
-    <button id="floatingSaveWebBtn" onclick="manualSaveAll()" title="บันทึกข้อมูลลงเว็บ (Local Storage)" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold border border-white/20">
+    <button id="floatingSaveWebBtn" onclick="manualSaveAll()" title="บันทึกข้อมูลลงเว็บ (รองรับ Local Storage และ IndexedDB อัตโนมัติเมื่อเต็ม ใช้ได้ทั้งหน้าบัญชีและสต็อก)" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold border border-white/20">
       💾 เซฟลงเว็บ
     </button>
     <button id="floatingSaveExcelBtn" onclick="exportToExcel()" title="บันทึกเป็นไฟล์ Excel (เซฟของโปรแกรมบัญชีร้าน.xlsx)" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold border border-white/20">
@@ -334,7 +369,7 @@
       </div>
     </div>
 
-    <!-- Storage Capacity Meter -->
+    <!-- Storage Capacity Meter (LocalStorage + IndexedDB Fallback) -->
     <div class="flex-1 max-w-xs mx-2">
       <div class="flex justify-between text-xs mb-1">
         <span id="storageLabel" class="text-slate-300">พื้นที่เก็บข้อมูลรูป/บัญชี: 0%</span>
@@ -353,10 +388,7 @@
       <button id="redoBtn" onclick="redoAction()" disabled title="ทำซ้ำ (Redo)" class="btn-touch bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-3 py-2 rounded-xl shadow text-sm">
         ↪️ Redo
       </button>
-      <button onclick="manualSaveAll()" title="บันทึกข้อมูลที่กรอกไว้ลง Local Storage ของเบราว์เซอร์ทันที" class="btn-touch bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 text-sm">
-        <span>💾 เซฟ Local ทันที</span>
-      </button>
-      <span id="lastSavedBadge" class="text-[11px] text-emerald-300 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">Local พร้อมใช้งาน</span>
+      <span id="lastSavedBadge" class="text-[11px] text-emerald-300 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700">เว็บพร้อมใช้งาน</span>
       <button onclick="copyAuditPrompt()" class="btn-touch bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 text-sm">
         <span>🕵️ ก๊อปให้ AI ตรวจบัญชีทั้งหมด</span>
       </button>
@@ -372,7 +404,7 @@
 
   <!-- Storage Warning Banner -->
   <div id="storageAlertBanner" class="hidden bg-red-600 text-white text-center py-1.5 px-4 text-sm font-bold">
-    ⚠️ แจ้งเตือนขนาดไฟล์! ข้อมูลรูปภาพใกล้เต็มความจุเบราว์เซอร์แล้ว กรุณา "เซฟเป็น Excel" และ "ส่งออก PDF หลักฐาน" จากนั้นล้างรูปเก่าออก
+    ⚠️ แจ้งเตือนขนาดไฟล์! ข้อมูลรูปภาพใกล้เต็มความจุ Local Storage แล้ว (ระบบรองรับการสลับบันทึกอัตโนมัติลง IndexedDB และแนะนำให้เซฟ Excel สำรองไว้ด้วย)
   </div>
 </header>
 <!-- [/BLOCK:HEADER_TOPBAR] -->
@@ -390,6 +422,10 @@
       <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full font-semibold border border-blue-200">
         เกณฑ์: ภาษีบุคคลธรรมดาหักตามจริง (ไม่มี VAT) | ลงบัญชีภายใน 3 วันทำการ | รองรับบิลสต็อก
       </span>
+      <label class="flex items-center gap-2 text-xs font-bold text-purple-800 bg-purple-50 border border-purple-200 rounded-xl px-3 py-2 cursor-pointer">
+        <input type="checkbox" id="allowColumnPromptCheckbox" checked onchange="typeof setAllowColumnPrompt === 'function' && setAllowColumnPrompt(this.checked)" class="w-4 h-4">
+        <span>ให้ AI แจ้งขอเพิ่มคอลัมน์เสริมอัตโนมัติ</span>
+      </label>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -519,13 +555,32 @@
     </div>
 
     <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 text-xs text-slate-600 flex flex-wrap justify-between items-center gap-2">
-      <span>💡 <strong>เคล็ดลับ:</strong> แตะเซลล์เพื่อเน้นแถว/เปิดอ่านข้อความเต็ม | ดับเบิลคลิกที่เซลล์เพื่อแก้ไข | ดับเบิลแท็บชื่อคอลัมน์เพื่อเพิ่ม/ลดรายการ</span>
+      <span>💡 <strong>เคล็ดลับ:</strong> แตะเซลล์เพื่อเน้นแถว/เปิดอ่านข้อความเต็ม | ดับเบิลคลิกที่เซลล์เพื่อแก้ไข | ดับเบิลแท็บชื่อคอลัมน์เพื่อเพิ่ม/ลดรายการ | กดแถวบนสุดเพื่อเรียงลำดับ</span>
     </div>
 
     <!-- TAB 1: BACKEND TABLE -->
     <div id="viewTab1" class="overflow-auto max-h-[75vh] relative">
       <table class="w-full text-left border-collapse text-sm sticky-table">
         <thead>
+          <tr id="table1SortRow" class="bg-slate-900 text-slate-200 text-[11px] h-[34px]">
+            <th data-sort-col="refCode" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('refCode', -1, 'รหัสอ้างอิง')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="rawInput" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('rawInput', -1, 'A: หลักฐาน')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="recordedDate" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('recordedDate', -1, 'B: วันที่ลงบัญชี')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="recordedBy" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('recordedBy', -1, 'C: ผู้นำเข้า')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="transactionDate" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('transactionDate', -1, 'D: วันที่เกิดรายการ')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="billNo" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('billNo', -1, 'รหัสบิล')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="type" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('type', -1, 'E: ประเภท')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="category" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('category', -1, 'F: หมวดหมู่')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="vendorCustomer" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('vendorCustomer', -1, 'G: คู่ค้า/ลูกค้า')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="description" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('description', -1, 'H: รายละเอียด')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="amount" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('amount', -1, 'I: ยอดเงินสุทธิ')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="evidenceStatus" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('evidenceStatus', -1, 'J: สถานะบิล')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="taxDeductible" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('taxDeductible', -1, 'K: หักภาษีได้')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="nonDeductible" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('nonDeductible', -1, 'L: บวกกลับ/ไม่มีบิล')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th data-sort-col="verified" class="h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('verified', -1, 'M: ตรวจทาน')" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>
+            <th id="customColsSortHeaderContainer" class="hidden"></th>
+            <th class="h-[34px] py-1 px-1.5 leading-none text-center bg-slate-900">—</th>
+          </tr>
           <tr class="bg-slate-800 text-white text-xs uppercase">
             <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">รหัสอ้างอิง</th>
             <th ondblclick="openHeaderManagerModal('other')" title="ดับเบิลแท็บเพื่อเพิ่ม/จัดการคอลัมน์" class="p-2.5 border-r border-slate-700 whitespace-nowrap cursor-pointer">A: หลักฐาน/ไฟล์รูป</th>
@@ -1037,33 +1092,45 @@
 
     <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-300/70">
       <button type="button" onclick="closeModal('entryModal')" class="btn-touch px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold">ยกเลิก</button>
+      <button type="button" onclick="saveEntryAndExportExcel()" class="btn-touch px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow">
+        📊 เซฟลง Excel
+      </button>
       <button type="button" onclick="saveEntryDraft()" class="btn-touch px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow">
-        💾 เซฟร่าง (Local)
+        💾 เซฟร่าง (เว็บ)
       </button>
       <button type="button" onclick="saveEntryFromModal(true)" class="btn-touch px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold">
         ⏭️ ข้ามส่วนที่ขาด (แจ้งเตือนทีหลัง)
       </button>
       <button type="button" onclick="saveEntryFromModal(false)" class="btn-touch px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow">
-        💾 บันทึกรายการ (Local)
+        💾 บันทึกรายการ (เว็บ)
       </button>
     </div>
   </div>
 </div>
 
-<!-- MODAL 2: IMAGE VIEWER -->
-<div id="imageViewerModal" class="fixed inset-0 bg-black/85 z-50 hidden flex flex-col items-center justify-center p-4">
+<!-- MODAL 2: IMAGE VIEWER (WITH TWO-FINGER PINCH-TO-ZOOM & PAN) -->
+<div id="imageViewerModal" class="fixed inset-0 bg-black/85 z-50 hidden flex flex-col items-center justify-center p-3 sm:p-4">
   <div class="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
-    <div class="p-3 bg-slate-900 text-white flex justify-between items-center gap-2">
-      <span id="viewerCaption" class="font-bold text-sm truncate">หลักฐานอ้างอิง</span>
-      <div class="flex items-center gap-2">
+    <div class="p-3 bg-slate-900 text-white flex flex-wrap justify-between items-center gap-2">
+      <span id="viewerCaption" class="font-bold text-sm truncate flex-1 min-w-[140px]">หลักฐานอ้างอิง</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="typeof stepImageZoom === 'function' && stepImageZoom('viewerImg', -0.5)" title="ย่อรูป" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">➖</button>
+        <span id="viewerZoomLabel" class="text-xs font-mono font-bold px-1.5 min-w-[44px] text-center">100%</span>
+        <button type="button" onclick="typeof stepImageZoom === 'function' && stepImageZoom('viewerImg', 0.5)" title="ขยายรูป" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">➕</button>
+        <button type="button" onclick="typeof resetImageZoom === 'function' && resetImageZoom('viewerImg')" title="รีเซ็ตขนาดเดิม" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">1x</button>
         <button type="button" onclick="typeof copyImageDataUrlToClipboard === 'function' && copyImageDataUrlToClipboard(document.getElementById('viewerImg').src)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
           📋 ก๊อปปี้รูปให้ AI
         </button>
         <button onclick="closeModal('imageViewerModal')" class="text-2xl font-bold px-2">&times;</button>
       </div>
     </div>
-    <div class="p-4 flex justify-center bg-slate-100 max-h-[75vh] overflow-auto">
-      <img id="viewerImg" src="" class="max-w-full max-h-[70vh] object-contain rounded shadow">
+    <div class="px-3 py-1 bg-slate-800 text-slate-200 text-[11px] text-center">
+      🤌 ใช้ 2 นิ้วย่อขยายที่รูป หรือลากเลื่อนเมื่อขยาย / แตะ 2 ครั้งเพื่อซูม-รีเซ็ต
+    </div>
+    <div class="p-3 bg-slate-100 max-h-[78vh] overflow-y-auto flex flex-col items-center gap-2">
+      <div id="viewerZoomStage" class="pinch-zoom-stage w-full h-[60vh] bg-slate-200/70 rounded-xl border border-slate-300">
+        <img id="viewerImg" src="" class="pinch-zoom-target rounded shadow">
+      </div>
     </div>
   </div>
 </div>
@@ -1275,19 +1342,30 @@
   </div>
 </div>
 
-<!-- MODAL 9: STOCK REAL BILL IMAGE VIEWER & BACKEND ACCOUNTING LINK (SUPPORTS MULTIPLE RAW BILL IMAGES) -->
+<!-- MODAL 9: STOCK REAL BILL IMAGE VIEWER & BACKEND ACCOUNTING LINK (SUPPORTS MULTIPLE RAW BILL IMAGES + TWO-FINGER PINCH ZOOM) -->
 <div id="billViewerModal" class="fixed inset-0 bg-black/85 z-[70] hidden flex flex-col items-center justify-center p-4">
   <div class="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
-    <div class="p-3 bg-slate-900 text-white flex justify-between items-center">
+    <div class="p-3 bg-slate-900 text-white flex justify-between items-center gap-2">
       <div>
         <span id="billViewerTitle" class="font-bold text-sm block">🧾 ดูรูปบิลจริง</span>
         <span id="billViewerLinkStatus" class="text-[11px] text-amber-300"></span>
       </div>
       <button onclick="closeModal('billViewerModal')" class="text-2xl font-bold px-2">&times;</button>
     </div>
-    <div class="p-4 bg-slate-100 max-h-[65vh] overflow-auto flex flex-col items-center justify-center">
-      <div id="billViewerImgWrap" class="hidden w-full flex flex-col items-center gap-3">
-        <img id="billViewerImg" src="" class="max-w-full max-h-[60vh] object-contain rounded shadow">
+    <div class="p-3 bg-slate-100 max-h-[68vh] overflow-y-auto flex flex-col items-center justify-start gap-2">
+      <div id="billViewerImgWrap" class="hidden w-full flex flex-col items-center gap-2">
+        <div class="w-full flex flex-wrap items-center justify-between gap-1.5 bg-slate-800 text-white px-2.5 py-1.5 rounded-xl text-xs">
+          <span class="text-[11px] text-slate-200">🤌 ใช้ 2 นิ้วย่อขยายได้ / แตะดูเต็มจอ</span>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="typeof stepImageZoom === 'function' && stepImageZoom('billViewerImg', -0.5)" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded font-bold">➖</button>
+            <span id="billViewerZoomLabel" class="font-mono font-bold px-1.5 min-w-[42px] text-center">100%</span>
+            <button type="button" onclick="typeof stepImageZoom === 'function' && stepImageZoom('billViewerImg', 0.5)" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded font-bold">➕</button>
+            <button type="button" onclick="typeof resetImageZoom === 'function' && resetImageZoom('billViewerImg')" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded font-bold">1x</button>
+          </div>
+        </div>
+        <div id="billViewerZoomStage" class="pinch-zoom-stage w-full h-[48vh] bg-slate-200/70 rounded-xl border border-slate-300">
+          <img id="billViewerImg" src="" class="pinch-zoom-target rounded shadow">
+        </div>
         <div id="bv_multiImgList" class="hidden w-full flex flex-col items-center gap-3"></div>
       </div>
       <div id="billViewerEmptyBox" class="hidden text-center py-8 space-y-2 text-slate-600 text-sm">
@@ -1446,9 +1524,29 @@
 <div id="toastBox" class="fixed bottom-5 right-5 z-[80] hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-semibold border border-slate-700"></div>
 <!-- [/BLOCK:MODALS_AND_TOAST] -->
 
+<!-- [BLOCK:MODAL_COLUMN_REQUEST] -->
+<div id="columnRequestModal" class="fixed inset-0 bg-slate-900/75 z-[76] hidden flex items-center justify-center p-3 overflow-y-auto">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 my-auto border-4 border-purple-500">
+    <h3 class="text-base font-bold text-purple-900">🤖 AI ขอเพิ่มคอลัมน์เสริม</h3>
+    <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 text-sm space-y-1 break-words">
+      <div>ชื่อคอลัมน์: <strong id="crm_colName"></strong></div>
+      <div>ตัวอย่างค่า: <span id="crm_colValue"></span></div>
+    </div>
+    <label class="flex items-start gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+      <input type="checkbox" id="crm_keepAskingCheckbox" class="w-5 h-5 shrink-0">
+      <span>ให้มีการเรียกร้องเพิ่มคอลัมน์อีกไหม (หากไม่ติ๊ก จะไม่ถามขอเพิ่มคอลัมน์อีก และนำข้อมูลไปต่อท้ายในรายละเอียดแทน)</span>
+    </label>
+    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t">
+      <button type="button" onclick="resolveColumnRequestModal(false)" class="btn-touch px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">📝 ไม่เพิ่มคอลัมน์ (ใส่ในรายละเอียด)</button>
+      <button type="button" onclick="resolveColumnRequestModal(true)" class="btn-touch px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow">📐 เพิ่มคอลัมน์นี้ในตาราง</button>
+    </div>
+  </div>
+</div>
+<!-- [/BLOCK:MODAL_COLUMN_REQUEST] -->
+
 <!-- [BLOCK:SCRIPT_STATE_AND_STORAGE] -->
 <script>
-// ==================== STATE & INITIALIZATION ====================
+// ==================== STATE, LOCALSTORAGE & INDEXEDDB FALLBACK ====================
 const STORAGE_KEY_RECORDS = 'ai_tax_acc_records_v1';
 const STORAGE_KEY_USERS = 'ai_tax_acc_users_v1';
 const STORAGE_KEY_ACTIVE_USER = 'ai_tax_acc_active_user_v1';
@@ -1457,6 +1555,12 @@ const STORAGE_KEY_TAXONOMY = 'ai_tax_acc_taxonomy_v1';
 const STORAGE_KEY_STOCK_LOTS = 'ai_tax_acc_stock_lots_v1';
 const STORAGE_KEY_STOCK_SCANS = 'ai_tax_acc_stock_scans_v1';
 const STORAGE_KEY_EXCEL_DIRTY = 'ai_tax_acc_excel_dirty_v1';
+const STORAGE_KEY_SAVED_AT = 'ai_tax_acc_saved_at_v1';
+const STORAGE_KEY_STORAGE_MODE = 'ai_tax_acc_storage_mode_v1';
+
+const IDB_DB_NAME = 'ai_tax_acc_db_v1';
+const IDB_STORE_NAME = 'app_state_store';
+const IDB_STATE_KEY = 'main_state';
 
 const DEFAULT_TAXONOMY = {
   types: ['รายจ่าย', 'รายรับ', 'รับสินค้าเข้า', 'ตรวจนับสต๊อก', 'โอนระหว่างบัญชี', '-'],
@@ -1466,59 +1570,60 @@ const DEFAULT_TAXONOMY = {
   vendors: []
 };
 
-let records = JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS) || '[]');
-let users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '["เจ้าของกิจการ", "แอดมินบัญชี"]');
+function safeJsonParse(raw, fallback) {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+let records = safeJsonParse(localStorage.getItem(STORAGE_KEY_RECORDS), []);
+let users = safeJsonParse(localStorage.getItem(STORAGE_KEY_USERS), ['เจ้าของกิจการ', 'แอดมินบัญชี']);
+if (!Array.isArray(users) || users.length === 0) users = ['เจ้าของกิจการ', 'แอดมินบัญชี'];
 let activeUser = localStorage.getItem(STORAGE_KEY_ACTIVE_USER) || users[0];
-let customColumns = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_COLS) || '[]');
-let stockLots = JSON.parse(localStorage.getItem(STORAGE_KEY_STOCK_LOTS) || '[]');
-let stockScans = JSON.parse(localStorage.getItem(STORAGE_KEY_STOCK_SCANS) || '[]');
+let customColumns = safeJsonParse(localStorage.getItem(STORAGE_KEY_CUSTOM_COLS), []);
+let stockLots = safeJsonParse(localStorage.getItem(STORAGE_KEY_STOCK_LOTS), []);
+let stockScans = safeJsonParse(localStorage.getItem(STORAGE_KEY_STOCK_SCANS), []);
 let activeMainPage = 'accounting';
 let isExcelDirty = localStorage.getItem(STORAGE_KEY_EXCEL_DIRTY) === '1';
+let usingIndexedDBFallback = localStorage.getItem(STORAGE_KEY_STORAGE_MODE) === 'indexeddb';
+let idbWriteQueue = Promise.resolve();
+let lastIdbSavePromise = Promise.resolve(true);
 
-let storedTax = {};
-try {
-  storedTax = JSON.parse(localStorage.getItem(STORAGE_KEY_TAXONOMY) || '{}');
-} catch (e) {
-  storedTax = {};
-}
-let taxonomy = {
-  types: Array.isArray(storedTax.types) && storedTax.types.length ? storedTax.types : [...DEFAULT_TAXONOMY.types],
-  categories: Array.isArray(storedTax.categories) && storedTax.categories.length ? storedTax.categories : [...DEFAULT_TAXONOMY.categories],
-  evidenceOptions: Array.isArray(storedTax.evidenceOptions) && storedTax.evidenceOptions.length ? storedTax.evidenceOptions : [...DEFAULT_TAXONOMY.evidenceOptions],
-  verifiedOptions: Array.isArray(storedTax.verifiedOptions) && storedTax.verifiedOptions.length ? storedTax.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
-  vendors: Array.isArray(storedTax.vendors) ? storedTax.vendors : [],
-  stockTypesMigrated: Boolean(storedTax.stockTypesMigrated),
-  transferTypeMigrated: Boolean(storedTax.transferTypeMigrated),
-  evidenceDashMigrated: Boolean(storedTax.evidenceDashMigrated)
-};
-
-if (!taxonomy.stockTypesMigrated) {
-  ['รับสินค้าเข้า', 'ตรวจนับสต๊อก'].forEach(reqType => {
-    if (!taxonomy.types.includes(reqType)) {
-      taxonomy.types.push(reqType);
-    }
-  });
-  taxonomy.stockTypesMigrated = true;
-}
-
-if (!taxonomy.transferTypeMigrated) {
-  if (!taxonomy.types.includes('โอนระหว่างบัญชี')) {
-    const dashIdx = taxonomy.types.indexOf('-');
-    if (dashIdx >= 0) {
-      taxonomy.types.splice(dashIdx, 0, 'โอนระหว่างบัญชี');
-    } else {
-      taxonomy.types.push('โอนระหว่างบัญชี');
-    }
+let storedTax = safeJsonParse(localStorage.getItem(STORAGE_KEY_TAXONOMY), {});
+function buildTaxonomyObject(src) {
+  const tax = {
+    types: Array.isArray(src?.types) && src.types.length ? src.types : [...DEFAULT_TAXONOMY.types],
+    categories: Array.isArray(src?.categories) && src.categories.length ? src.categories : [...DEFAULT_TAXONOMY.categories],
+    evidenceOptions: Array.isArray(src?.evidenceOptions) && src.evidenceOptions.length ? src.evidenceOptions : [...DEFAULT_TAXONOMY.evidenceOptions],
+    verifiedOptions: Array.isArray(src?.verifiedOptions) && src.verifiedOptions.length ? src.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
+    vendors: Array.isArray(src?.vendors) ? src.vendors : [],
+    stockTypesMigrated: Boolean(src?.stockTypesMigrated),
+    transferTypeMigrated: Boolean(src?.transferTypeMigrated),
+    evidenceDashMigrated: Boolean(src?.evidenceDashMigrated)
+  };
+  if (!tax.stockTypesMigrated) {
+    ['รับสินค้าเข้า', 'ตรวจนับสต๊อก'].forEach(reqType => {
+      if (!tax.types.includes(reqType)) tax.types.push(reqType);
+    });
+    tax.stockTypesMigrated = true;
   }
-  taxonomy.transferTypeMigrated = true;
-}
-
-if (!taxonomy.evidenceDashMigrated) {
-  if (!taxonomy.evidenceOptions.includes('-')) {
-    taxonomy.evidenceOptions.push('-');
+  if (!tax.transferTypeMigrated) {
+    if (!tax.types.includes('โอนระหว่างบัญชี')) {
+      const dashIdx = tax.types.indexOf('-');
+      if (dashIdx >= 0) tax.types.splice(dashIdx, 0, 'โอนระหว่างบัญชี');
+      else tax.types.push('โอนระหว่างบัญชี');
+    }
+    tax.transferTypeMigrated = true;
   }
-  taxonomy.evidenceDashMigrated = true;
+  if (!tax.evidenceDashMigrated) {
+    if (!tax.evidenceOptions.includes('-')) tax.evidenceOptions.push('-');
+    tax.evidenceDashMigrated = true;
+  }
+  return tax;
 }
+let taxonomy = buildTaxonomyObject(storedTax);
 
 let pendingAIQueue = [];
 let currentModalImageBase64 = '';
@@ -1529,7 +1634,98 @@ let undoStack = [];
 let redoStack = [];
 const MAX_HISTORY = 50;
 
-window.onload = () => {
+function openAppIndexedDB() {
+  return new Promise((resolve, reject) => {
+    if (typeof window === 'undefined' || !('indexedDB' in window)) {
+      reject(new Error('IndexedDB is not supported'));
+      return;
+    }
+    const req = window.indexedDB.open(IDB_DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+        db.createObjectStore(IDB_STORE_NAME);
+      }
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = () => reject(req.error || new Error('Failed to open IndexedDB'));
+  });
+}
+
+function writeStateToIndexedDB(payload) {
+  idbWriteQueue = idbWriteQueue.catch(() => false).then(async () => {
+    try {
+      const db = await openAppIndexedDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(IDB_STORE_NAME);
+        store.put(payload, IDB_STATE_KEY);
+        tx.oncomplete = () => {
+          try { db.close(); } catch (e) {}
+          resolve(true);
+        };
+        tx.onerror = () => {
+          try { db.close(); } catch (e) {}
+          resolve(false);
+        };
+        tx.onabort = () => {
+          try { db.close(); } catch (e) {}
+          resolve(false);
+        };
+      });
+    } catch (e) {
+      return false;
+    }
+  });
+  return idbWriteQueue;
+}
+
+async function readStateFromIndexedDB() {
+  try {
+    const db = await openAppIndexedDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE_NAME, 'readonly');
+      const store = tx.objectStore(IDB_STORE_NAME);
+      const req = store.get(IDB_STATE_KEY);
+      req.onsuccess = () => {
+        try { db.close(); } catch (e) {}
+        resolve(req.result || null);
+      };
+      req.onerror = () => {
+        try { db.close(); } catch (e) {}
+        resolve(null);
+      };
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+window.onload = async () => {
+  try {
+    const localSavedAt = Number(localStorage.getItem(STORAGE_KEY_SAVED_AT) || '0');
+    const idbState = await readStateFromIndexedDB();
+    const idbSavedAt = Number((idbState && idbState.savedAt) || '0');
+    const idbHasMoreData = idbState && (
+      (records.length === 0 && Array.isArray(idbState.records) && idbState.records.length > 0) ||
+      (stockLots.length === 0 && Array.isArray(idbState.stockLots) && idbState.stockLots.length > 0) ||
+      (stockScans.length === 0 && Array.isArray(idbState.stockScans) && idbState.stockScans.length > 0)
+    );
+
+    if (idbState && (usingIndexedDBFallback || idbSavedAt > localSavedAt || idbHasMoreData)) {
+      if (Array.isArray(idbState.records)) records = idbState.records;
+      if (Array.isArray(idbState.users) && idbState.users.length) users = idbState.users;
+      if (idbState.activeUser) activeUser = idbState.activeUser;
+      if (Array.isArray(idbState.customColumns)) customColumns = idbState.customColumns;
+      if (idbState.taxonomy) taxonomy = buildTaxonomyObject(idbState.taxonomy);
+      if (Array.isArray(idbState.stockLots)) stockLots = idbState.stockLots;
+      if (Array.isArray(idbState.stockScans)) stockScans = idbState.stockScans;
+      if (typeof idbState.isExcelDirty === 'boolean') {
+        isExcelDirty = idbState.isExcelDirty;
+      }
+    }
+  } catch (e) {}
+
   syncTaxonomyFromAllRecords();
   renderUserDropdown();
   if (typeof syncAIPrompt === 'function') syncAIPrompt();
@@ -1538,6 +1734,8 @@ window.onload = () => {
   if (typeof renderStockPage === 'function') renderStockPage();
   updateHistoryButtons();
   updateFloatingBarState();
+  updateStorageMeter();
+  updateLastSavedBadge();
 };
 
 function setExcelDirty(dirty) {
@@ -1616,16 +1814,7 @@ function restoreSnapshot(snapStr) {
   stockLots = Array.isArray(parsed.stockLots) ? parsed.stockLots : [];
   stockScans = Array.isArray(parsed.stockScans) ? parsed.stockScans : [];
   if (parsed.taxonomy) {
-    taxonomy = {
-      types: Array.isArray(parsed.taxonomy.types) && parsed.taxonomy.types.length ? parsed.taxonomy.types : [...DEFAULT_TAXONOMY.types],
-      categories: Array.isArray(parsed.taxonomy.categories) && parsed.taxonomy.categories.length ? parsed.taxonomy.categories : [...DEFAULT_TAXONOMY.categories],
-      evidenceOptions: Array.isArray(parsed.taxonomy.evidenceOptions) && parsed.taxonomy.evidenceOptions.length ? parsed.taxonomy.evidenceOptions : [...DEFAULT_TAXONOMY.evidenceOptions],
-      verifiedOptions: Array.isArray(parsed.taxonomy.verifiedOptions) && parsed.taxonomy.verifiedOptions.length ? parsed.taxonomy.verifiedOptions : [...DEFAULT_TAXONOMY.verifiedOptions],
-      vendors: Array.isArray(parsed.taxonomy.vendors) ? parsed.taxonomy.vendors : [],
-      stockTypesMigrated: true,
-      transferTypeMigrated: true,
-      evidenceDashMigrated: true
-    };
+    taxonomy = buildTaxonomyObject(parsed.taxonomy);
   }
 }
 
@@ -1874,10 +2063,34 @@ function updateLastSavedBadge() {
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
   const ss = String(now.getSeconds()).padStart(2, '0');
-  badge.textContent = `เซฟ Local ${hh}:${mm}:${ss}`;
+  badge.textContent = usingIndexedDBFallback
+    ? `เซฟ IndexedDB ${hh}:${mm}:${ss}`
+    : `เซฟเว็บ ${hh}:${mm}:${ss}`;
 }
 
 function saveState(options = {}) {
+  if (typeof options.forceExcelDirty === 'boolean') {
+    setExcelDirty(options.forceExcelDirty);
+  } else if (options.markExcelDirty !== false) {
+    setExcelDirty(true);
+  } else {
+    updateFloatingBarState();
+  }
+
+  const savedAt = Date.now();
+  const fullPayload = {
+    records,
+    users,
+    activeUser,
+    customColumns,
+    taxonomy,
+    stockLots,
+    stockScans,
+    isExcelDirty,
+    savedAt
+  };
+
+  let localSavedOk = false;
   try {
     localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
     localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
@@ -1886,26 +2099,57 @@ function saveState(options = {}) {
     localStorage.setItem(STORAGE_KEY_TAXONOMY, JSON.stringify(taxonomy));
     localStorage.setItem(STORAGE_KEY_STOCK_LOTS, JSON.stringify(stockLots));
     localStorage.setItem(STORAGE_KEY_STOCK_SCANS, JSON.stringify(stockScans));
-    if (typeof options.forceExcelDirty === 'boolean') {
-      setExcelDirty(options.forceExcelDirty);
-    } else if (options.markExcelDirty !== false) {
-      setExcelDirty(true);
-    } else {
-      updateFloatingBarState();
+    localStorage.setItem(STORAGE_KEY_SAVED_AT, String(savedAt));
+    localStorage.setItem(STORAGE_KEY_STORAGE_MODE, 'local');
+    usingIndexedDBFallback = false;
+    localSavedOk = true;
+  } catch (e) {
+    // LocalStorage full: clear bulky keys so stale partial data isn't left behind, then switch to IndexedDB
+    try {
+      localStorage.removeItem(STORAGE_KEY_RECORDS);
+      localStorage.removeItem(STORAGE_KEY_STOCK_LOTS);
+      localStorage.removeItem(STORAGE_KEY_STOCK_SCANS);
+      localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+      localStorage.setItem(STORAGE_KEY_ACTIVE_USER, activeUser);
+      localStorage.setItem(STORAGE_KEY_CUSTOM_COLS, JSON.stringify(customColumns));
+      localStorage.setItem(STORAGE_KEY_TAXONOMY, JSON.stringify(taxonomy));
+      localStorage.setItem(STORAGE_KEY_SAVED_AT, String(savedAt));
+      localStorage.setItem(STORAGE_KEY_STORAGE_MODE, 'indexeddb');
+    } catch (innerErr) {}
+    usingIndexedDBFallback = true;
+  }
+
+  lastIdbSavePromise = writeStateToIndexedDB(fullPayload).then((ok) => {
+    if (!localSavedOk && !ok) {
+      alert('⚠️ หน่วยความจำเบราว์เซอร์เต็มและไม่สามารถบันทึก IndexedDB ได้! กรุณากด "เซฟลง Excel" และ "ส่งออก PDF หลักฐาน" ทันที');
+    } else if (!localSavedOk && ok && !window._notifiedIdbFallback) {
+      window._notifiedIdbFallback = true;
+      showToast('💾 Local Storage เต็ม — ระบบสลับมาบันทึกข้อมูลลง IndexedDB ให้อัตโนมัติแล้ว');
     }
     updateStorageMeter();
     updateLastSavedBadge();
-  } catch (e) {
-    alert('⚠️ หน่วยความจำเบราว์เซอร์เต็ม! กรุณากด "เซฟเป็น Excel" และ "ส่งออก PDF หลักฐาน" ทันที จากนั้นลบรายการเก่าหรือรูปภาพออก');
-  }
+    return ok;
+  });
+
+  updateStorageMeter();
+  updateLastSavedBadge();
+  return lastIdbSavePromise;
 }
 
-function manualSaveAll() {
+async function manualSaveAll() {
   syncTaxonomyFromAllRecords();
   if (typeof syncAIPrompt === 'function') syncAIPrompt();
   if (typeof syncStockAIPrompt === 'function') syncStockAIPrompt();
-  saveState({ markExcelDirty: false });
-  showToast('✅ บันทึกลงเว็บ (Local Storage) เรียบร้อยแล้ว');
+  const idbOk = await saveState({ markExcelDirty: false });
+  if (usingIndexedDBFallback) {
+    if (idbOk) {
+      showToast('✅ เซฟลงเว็บ (IndexedDB) เรียบร้อยแล้ว (รองรับแทน Local Storage ที่เต็ม)');
+    } else {
+      showToast('⚠️ บันทึกลง IndexedDB ไม่สำเร็จ กรุณากด "เซฟลง Excel" สำรองข้อมูลไว้');
+    }
+  } else {
+    showToast('✅ เซฟลงเว็บ (Local Storage + IndexedDB สำรอง) เรียบร้อยแล้ว');
+  }
 }
 
 function deleteAllRecords() {
@@ -1931,8 +2175,47 @@ function showToast(msg) {
   setTimeout(() => t.classList.add('hidden'), 3500);
 }
 
-// ==================== STORAGE METER (70% & 80% WARNINGS) ====================
+// ==================== STORAGE METER (LOCALSTORAGE + INDEXEDDB FALLBACK) ====================
 function updateStorageMeter() {
+  const bar = document.getElementById('storageBar');
+  const label = document.getElementById('storageLabel');
+  const mbText = document.getElementById('storageMB');
+  const banner = document.getElementById('storageAlertBanner');
+  if (!bar || !label || !mbText || !banner) return;
+
+  if (usingIndexedDBFallback) {
+    const payloadBytes = new Blob([createSnapshot()]).size;
+    const dataMB = (payloadBytes / (1024 * 1024)).toFixed(2);
+    label.textContent = `โหมด IndexedDB (สำรองแทน Local เต็ม)`;
+    mbText.textContent = `ใช้ไป ${dataMB} MB`;
+    bar.className = 'bg-sky-400 h-2.5 transition-all duration-300';
+    bar.style.width = '18%';
+    banner.classList.add('hidden');
+
+    if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+      navigator.storage.estimate().then(est => {
+        if (!usingIndexedDBFallback) return;
+        const quota = Number(est && est.quota) || 0;
+        const usage = Number(est && est.usage) || payloadBytes;
+        if (quota > 0) {
+          const pct = Math.min(100, Math.max(2, Math.round((usage / quota) * 100)));
+          const quotaMB = (quota / (1024 * 1024)).toFixed(0);
+          mbText.textContent = `${dataMB} / ${quotaMB} MB`;
+          bar.style.width = `${pct}%`;
+          if (pct >= 85) {
+            bar.className = 'bg-red-600 h-2.5 transition-all duration-300';
+            banner.classList.remove('hidden');
+            banner.textContent = `🚨 พื้นที่ IndexedDB ใกล้เต็ม (${pct}%) กรุณาเซฟ Excel และส่งออก PDF สำรองไว้ทันที`;
+          } else {
+            bar.className = 'bg-sky-400 h-2.5 transition-all duration-300';
+            banner.classList.add('hidden');
+          }
+        }
+      }).catch(() => {});
+    }
+    return;
+  }
+
   const totalBytes = new Blob([
     localStorage.getItem(STORAGE_KEY_RECORDS) || '',
     localStorage.getItem(STORAGE_KEY_USERS) || '',
@@ -1944,23 +2227,18 @@ function updateStorageMeter() {
   const pct = Math.min(100, Math.round((totalBytes / maxBytes) * 100));
   const mb = (totalBytes / (1024 * 1024)).toFixed(2);
 
-  const bar = document.getElementById('storageBar');
-  const label = document.getElementById('storageLabel');
-  const mbText = document.getElementById('storageMB');
-  const banner = document.getElementById('storageAlertBanner');
-
   label.textContent = `พื้นที่เก็บข้อมูลรูป/บัญชี: ${pct}%`;
   mbText.textContent = `${mb} / 4.5 MB`;
   bar.style.width = `${pct}%`;
 
   if (pct >= 80) {
-    bar.className = 'bg-red-600 h-2.5 transition-all duration-300';
+    bar.className = 'bg-amber-500 h-2.5 transition-all duration-300';
     banner.classList.remove('hidden');
-    banner.textContent = `🚨 วิกฤต! พื้นที่เก็บข้อมูลถึง ${pct}% แล้ว (เกิน 80%) กรุณาเซฟ Excel และส่งออก PDF หลักฐานทันทีก่อนข้อมูลเต็ม!`;
+    banner.textContent = `⚠️ ข้อมูล Local Storage ถึง ${pct}% แล้ว (หากเต็ม 100% ระบบจะสลับไปเก็บใน IndexedDB ให้อัตโนมัติ แนะนำให้เซฟ Excel สำรองไว้ด้วย)`;
   } else if (pct >= 70) {
     bar.className = 'bg-amber-500 h-2.5 transition-all duration-300';
     banner.classList.remove('hidden');
-    banner.textContent = `⚠️ แจ้งเตือน! พื้นที่เก็บข้อมูลถึง ${pct}% แล้ว (เกิน 70%) แนะนำให้เซฟ Excel และส่งออก PDF สำรองไว้ก่อน`;
+    banner.textContent = `⚠️ แจ้งเตือน! พื้นที่เก็บข้อมูล Local Storage ถึง ${pct}% แล้ว แนะนำให้เซฟ Excel สำรองไว้เป็นระยะ`;
   } else {
     bar.className = 'bg-emerald-500 h-2.5 transition-all duration-300';
     banner.classList.add('hidden');
@@ -3103,6 +3381,194 @@ function evaluateRecordWarnings(rec, index) {
 </script>
 <!-- [/BLOCK:SCRIPT_AI_IMPORT_AND_TAX] -->
 
+<!-- [BLOCK:SCRIPT_COLUMN_PROMPT] -->
+<script>
+// ==================== AI CUSTOM COLUMN PROMPT (overrides processNextAIItem) ====================
+const STORAGE_KEY_ALLOW_COL_PROMPT = 'ai_tax_acc_allow_col_prompt_v1';
+let allowColumnPrompt = true;
+try {
+  allowColumnPrompt = localStorage.getItem(STORAGE_KEY_ALLOW_COL_PROMPT) !== '0';
+} catch (e) {}
+let pendingColumnRequestResolve = null;
+
+function syncAllowColumnPromptUI() {
+  const box = document.getElementById('allowColumnPromptCheckbox');
+  if (box) box.checked = allowColumnPrompt;
+}
+
+function setAllowColumnPrompt(enabled, silent = false) {
+  allowColumnPrompt = Boolean(enabled);
+  let saved = true;
+  try {
+    localStorage.setItem(STORAGE_KEY_ALLOW_COL_PROMPT, allowColumnPrompt ? '1' : '0');
+  } catch (e) {
+    saved = false;
+  }
+  syncAllowColumnPromptUI();
+  if (!saved) {
+    showToast('⚠️ พื้นที่เต็ม การตั้งค่านี้จะใช้ได้จนกว่าจะปิดหน้าเท่านั้น');
+  } else if (!silent) {
+    showToast(allowColumnPrompt ? '📐 เปิดการถามขอเพิ่มคอลัมน์จาก AI แล้ว' : '📝 ปิดการเรียกร้องเพิ่มคอลัมน์แล้ว');
+  }
+}
+
+function askColumnAdditionWithCheckbox(colName, colValue) {
+  return new Promise(resolve => {
+    pendingColumnRequestResolve = resolve;
+    document.getElementById('crm_colName').textContent = colName;
+    document.getElementById('crm_colValue').textContent =
+      (colValue && typeof colValue === 'object') ? JSON.stringify(colValue) : String(colValue ?? '-');
+    document.getElementById('crm_keepAskingCheckbox').checked = allowColumnPrompt;
+    document.getElementById('columnRequestModal').classList.remove('hidden');
+  });
+}
+
+function resolveColumnRequestModal(shouldCreate) {
+  const resolve = pendingColumnRequestResolve;
+  if (!resolve) return;
+  pendingColumnRequestResolve = null;
+  const keepAsking = document.getElementById('crm_keepAskingCheckbox').checked;
+  document.getElementById('columnRequestModal').classList.add('hidden');
+  setAllowColumnPrompt(keepAsking, true);
+  if (!keepAsking) showToast('📝 ปิดการเรียกร้องเพิ่มคอลัมน์แล้ว');
+  resolve(Boolean(shouldCreate));
+}
+
+async function processNextAIItem() {
+  try {
+    await runNextAIItem();
+  } catch (err) {
+    alert('❌ นำเข้ารายการจาก AI ไม่สำเร็จ\nรายละเอียด: ' + err.message);
+  }
+}
+
+async function runNextAIItem() {
+  if (pendingAIQueue.length === 0) {
+    if (typeof syncAIPrompt === 'function') syncAIPrompt();
+    renderAll();
+    if (typeof renderStockPage === 'function') renderStockPage();
+    showToast('✅ นำเข้าข้อมูลจาก AI เรียบร้อยแล้ว');
+    return;
+  }
+
+  const item = pendingAIQueue.shift();
+  const todayStr = new Date().toISOString().split('T')[0];
+  const resolvedType = (item.type || '').toString().trim() || 'รายจ่าย';
+  const isIncome = resolvedType === 'รายรับ';
+  const isExpense = resolvedType === 'รายจ่าย';
+  const isStockIn = resolvedType === 'รับสินค้าเข้า';
+  const isStockCount = resolvedType === 'ตรวจนับสต๊อก';
+  const isTransfer = resolvedType === 'โอนระหว่างบัญชี';
+  const isMemoOrOther = !isIncome && !isExpense && !isStockIn && !isStockCount && !isTransfer;
+  const billNo = (item.bill_no || item.billNo || item.invoice_no || '').toString().trim();
+  const parsedAmount = parseNumericClean(item.amount);
+  let descText = (item.description || '').toString().trim();
+
+  // Ask about columns before anything is created or saved
+  const customData = {};
+  if (item.extra_columns && typeof item.extra_columns === 'object') {
+    for (const k of Object.keys(item.extra_columns)) {
+      const v = item.extra_columns[k];
+      if (!customColumns.includes(k) && allowColumnPrompt) {
+        if (await askColumnAdditionWithCheckbox(k, v)) customColumns.push(k);
+      }
+      if (customColumns.includes(k)) {
+        customData[k] = v;
+      } else {
+        const text = (v && typeof v === 'object') ? JSON.stringify(v) : v;
+        descText = descText ? `${descText} (${k}: ${text})` : `${k}: ${text}`;
+      }
+    }
+  }
+
+  let createdLot = null;
+  if (Array.isArray(item.stock_items) && item.stock_items.length > 0) {
+    createdLot = createStockLotFromAIItem(item, billNo, 'รับเข้า', { linkedToAccounting: true });
+    if (createdLot) {
+      showToast(`📦 พร้อมกลาง: สร้างรายการสต็อก & QR ${createdLot.units.length} ชิ้นใน "การจัดการสต็อก" แล้ว`);
+    }
+  }
+
+  const isDuplicate = records.some(r =>
+    r.transactionDate === item.transaction_date &&
+    Number(r.amount) === parsedAmount &&
+    (r.vendorCustomer || '').trim() === (item.vendor_customer || '').trim()
+  );
+
+  const missing = Array.isArray(item.missing_fields) ? [...item.missing_fields] : [];
+  const noAmount = item.amount === undefined || item.amount === null || item.amount === '';
+  if (!item.transaction_date && !missing.includes('transaction_date')) missing.push('transaction_date');
+  if (isIncome || isExpense || isStockIn) {
+    if (!item.vendor_customer && !missing.includes('vendor_customer')) missing.push('vendor_customer');
+  }
+  if (!isMemoOrOther && noAmount && !missing.includes('amount')) missing.push('amount');
+
+  const defaultEvidence = resolvedType === '-' ? '-' : 'มีใบเสร็จ';
+  const resolvedEvidence = (item.evidence_status && String(item.evidence_status).trim())
+    ? String(item.evidence_status).trim()
+    : defaultEvidence;
+
+  let defaultVerified = 'รอตรวจ';
+  if (item.verified && String(item.verified).trim()) {
+    defaultVerified = String(item.verified).trim();
+  } else if (isIncome || isStockCount) {
+    defaultVerified = 'ไม่ต้องมีเอกสาร';
+  } else if (missing.length > 0 || isDuplicate) {
+    defaultVerified = 'ตามเอกสารเพิ่ม';
+  }
+
+  const defaultCat = isTransfer
+    ? 'โอนระหว่างบัญชี'
+    : ((isStockIn || isStockCount) ? 'ต้นทุนสินค้า' : (isMemoOrOther ? 'บันทึกประจำวัน' : 'ทั่วไป'));
+
+  const lotImgs = createdLot ? collectUniqueBillImages(createdLot.billImages, createdLot.billImageData) : [];
+
+  const newRecord = {
+    rawInput: 'AI_Import_' + todayStr,
+    imageData: lotImgs[0] || '',
+    ...(lotImgs.length > 0 ? { billImages: lotImgs } : {}),
+    recordedDate: todayStr,
+    recordedBy: activeUser,
+    transactionDate: item.transaction_date || '',
+    billNo,
+    type: resolvedType,
+    category: item.category || defaultCat,
+    vendorCustomer: item.vendor_customer || '',
+    description: descText,
+    amount: parsedAmount,
+    evidenceStatus: resolvedEvidence,
+    verified: defaultVerified,
+    isDuplicate,
+    skippedMissing: false,
+    customData,
+    linkedStockLotId: createdLot ? createdLot.id : ''
+  };
+
+  calculateTaxColumns(newRecord);
+
+  const billMatch = billNo ? findDuplicateBillMatch(billNo, -1, createdLot ? createdLot.id : '') : null;
+  if (billMatch) {
+    openBillSyncModal({ mode: 'ai_import', newRecord, match: billMatch });
+    return;
+  }
+
+  records.push(newRecord);
+  registerTaxonomyFromRecord(newRecord);
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
+  saveState();
+
+  if (missing.length > 0 || isDuplicate) {
+    openEditModal(records.length - 1, missing, isDuplicate);
+  } else {
+    await runNextAIItem();
+  }
+}
+
+syncAllowColumnPromptUI();
+document.addEventListener('DOMContentLoaded', syncAllowColumnPromptUI);
+</script>
+<!-- [/BLOCK:SCRIPT_COLUMN_PROMPT] -->
+
 <!-- [BLOCK:SCRIPT_RENDER_TABLES] -->
 <script>
 // ==================== RENDER TABLES, SELECTION, INLINE EDITING & ALERTS ====================
@@ -3839,6 +4305,118 @@ function toggleAlertDetails() {
 </script>
 <!-- [/BLOCK:SCRIPT_RENDER_TABLES] -->
 
+<!-- [BLOCK:SCRIPT_TABLE_SORT] -->
+<script>
+// ==================== TABLE 1 COLUMN SORTING ====================
+let table1SortState = { colKey: '', customIdx: -1, dir: '', sig: '' };
+const TABLE1_DATE_COLS = ['recordedDate', 'transactionDate'];
+const TABLE1_NUM_COLS = ['amount', 'taxDeductible', 'nonDeductible'];
+
+function getTable1SortValue(r, colKey, customIdx) {
+  if (colKey === 'customData') return (r.customData && r.customData[customColumns[customIdx]]) || '';
+  if (colKey === 'evidenceStatus') return r.evidenceStatus || (r.type === '-' ? '-' : 'มีใบเสร็จ');
+  return r[colKey] ?? '';
+}
+
+function getTable1Signature(colKey, customIdx) {
+  return JSON.stringify(records.map(r => [getTable1SortValue(r, colKey, customIdx), r.transactionDate, r.billNo, r.amount, r.description]));
+}
+
+function getTable1DirText(colKey, dir, short = false) {
+  const asc = dir === 'asc';
+  if (TABLE1_DATE_COLS.includes(colKey)) return asc ? 'เก่า → ใหม่' : 'ใหม่ → เก่า';
+  if (TABLE1_NUM_COLS.includes(colKey)) return asc ? 'น้อย → มาก' : 'มาก → น้อย';
+  if (colKey === 'refCode') {
+    if (short) return asc ? '1 → N' : 'N → 1';
+    return asc ? 'เดิม (1 → N)' : 'ย้อนกลับ (N → 1)';
+  }
+  if (short) return asc ? 'ก → ฮ' : 'ฮ → ก';
+  return asc ? 'ก → ฮ / น้อย → มาก' : 'ฮ → ก / มาก → น้อย';
+}
+
+function requestSortTable1(colKey, customIdx = -1, colLabel = '') {
+  if (records.length < 2) {
+    showToast('ยังมีรายการไม่พอให้เรียงลำดับ');
+    return;
+  }
+  const label = colKey === 'customData' ? customColumns[customIdx] : (colLabel || colKey);
+  const same = table1SortState.colKey === colKey && table1SortState.customIdx === customIdx;
+  // REF comes from row position, so its first press reverses the rows
+  let nextDir = colKey === 'refCode' ? 'desc' : 'asc';
+  if (same) nextDir = table1SortState.dir === 'asc' ? 'desc' : 'asc';
+  const dirText = getTable1DirText(colKey, nextDir);
+
+  if (!confirm(`ย้ำยืนยัน: ต้องการเรียงลำดับตารางบัญชีหลังบ้านใหม่ตาม "${label}" (${dirText}) ใช่หรือไม่?\n(ลำดับแถวและรหัสอ้างอิง REF จะถูกเรียงใหม่ตามที่คุณเลือก)`)) return;
+
+  pushHistory();
+
+  if (colKey === 'refCode') {
+    records.reverse();
+  } else {
+    const sign = nextDir === 'asc' ? 1 : -1;
+    records.sort((a, b) => {
+      const va = getTable1SortValue(a, colKey, customIdx);
+      const vb = getTable1SortValue(b, colKey, customIdx);
+      if (TABLE1_DATE_COLS.includes(colKey)) {
+        if (!va || !vb) return (va ? 0 : 1) - (vb ? 0 : 1);
+        return sign * String(va).localeCompare(String(vb));
+      }
+      if (TABLE1_NUM_COLS.includes(colKey)) return sign * ((Number(va) || 0) - (Number(vb) || 0));
+      return sign * String(va).localeCompare(String(vb), 'th', { numeric: true, sensitivity: 'base' });
+    });
+  }
+
+  // Selections are tied to row positions
+  selectedRowIdx = -1;
+  selectedCellKey = '';
+  multiSelectRows.clear();
+  multiSelectCol = '';
+  multiSelectCustomIdx = -1;
+
+  table1SortState = { colKey, customIdx, dir: nextDir, sig: getTable1Signature(colKey, customIdx) };
+  saveState();
+  renderAll();
+  showToast(`↕️ เรียงตาม "${label}" (${dirText}) แล้ว`);
+}
+
+function updateSortRowUI() {
+  const row = document.getElementById('table1SortRow');
+  const anchor = document.getElementById('customColsSortHeaderContainer');
+  if (!row || !anchor) return;
+
+  // Clear the arrow when undo, edits or other sorting changed the order
+  if (table1SortState.colKey && table1SortState.sig !== getTable1Signature(table1SortState.colKey, table1SortState.customIdx)) {
+    table1SortState = { colKey: '', customIdx: -1, dir: '', sig: '' };
+  }
+
+  row.querySelectorAll('.custom-sort-th').forEach(el => el.remove());
+  customColumns.forEach((c, cIdx) => {
+    anchor.insertAdjacentHTML('beforebegin',
+      `<th data-sort-col="customData" data-sort-cidx="${cIdx}" class="custom-sort-th h-[34px] py-1 px-1.5 leading-none border-r border-slate-700 bg-slate-900"><button type="button" onclick="requestSortTable1('customData', ${cIdx})" class="w-full h-[24px] rounded bg-slate-700 px-1.5 font-bold whitespace-nowrap">↕️ เรียง</button></th>`);
+  });
+
+  row.querySelectorAll('th[data-sort-col]').forEach(th => {
+    const btn = th.querySelector('button');
+    const colKey = th.dataset.sortCol;
+    const cIdx = th.dataset.sortCidx === undefined ? -1 : Number(th.dataset.sortCidx);
+    const active = table1SortState.colKey === colKey && table1SortState.customIdx === cIdx;
+    btn.textContent = active
+      ? `${table1SortState.dir === 'asc' ? '⬆️' : '⬇️'} ${getTable1DirText(colKey, table1SortState.dir, true)}`
+      : '↕️ เรียง';
+    btn.classList.toggle('bg-amber-500', active);
+    btn.classList.toggle('text-slate-950', active);
+    btn.classList.toggle('bg-slate-700', !active);
+  });
+}
+
+const renderTable1BeforeSort = renderTable1;
+renderTable1 = function () {
+  renderTable1BeforeSort.apply(this, arguments);
+  updateSortRowUI();
+};
+</script>
+<!-- [/BLOCK:SCRIPT_TABLE_SORT] -->
+
 <!-- [BLOCK:SCRIPT_MODAL_AND_IMAGES] -->
 <script>
 // ==================== SHARED SELECTION & MULTI-EDIT STATE ====================
@@ -3863,6 +4441,255 @@ function modalEsc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// ==================== TWO-FINGER PINCH-TO-ZOOM & PAN ENGINE ====================
+const pinchZoomStates = {};
+
+function getImageZoomScale(imgId) {
+  const st = pinchZoomStates[imgId];
+  return st ? st.scale : 1;
+}
+
+function isImageZoomInteracting(imgId) {
+  const st = pinchZoomStates[imgId];
+  if (!st) return false;
+  if (st.scale > 1.02) return true;
+  return (Date.now() - (st.lastGestureEndTime || 0)) < 350;
+}
+window.isImageZoomInteracting = isImageZoomInteracting;
+
+function applyPinchZoomTransform(st) {
+  if (!st || !st.img || !st.stage) return;
+  st.scale = Math.max(1, Math.min(6, st.scale));
+  if (st.scale <= 1.01) {
+    st.scale = 1;
+    st.tx = 0;
+    st.ty = 0;
+  } else {
+    const rect = st.stage.getBoundingClientRect();
+    const maxTx = Math.max(60, (rect.width * (st.scale - 1)) / 2 + 40);
+    const maxTy = Math.max(60, (rect.height * (st.scale - 1)) / 2 + 40);
+    st.tx = Math.max(-maxTx, Math.min(maxTx, st.tx));
+    st.ty = Math.max(-maxTy, Math.min(maxTy, st.ty));
+  }
+  st.img.style.transform = `translate3d(${st.tx.toFixed(1)}px, ${st.ty.toFixed(1)}px, 0) scale(${st.scale.toFixed(3)})`;
+  st.stage.style.cursor = st.scale > 1 ? 'grab' : 'zoom-in';
+  if (st.labelEl) {
+    st.labelEl.textContent = `${Math.round(st.scale * 100)}%`;
+  }
+}
+
+function resetImageZoom(imgId) {
+  const st = pinchZoomStates[imgId];
+  if (!st) return;
+  st.scale = 1;
+  st.tx = 0;
+  st.ty = 0;
+  applyPinchZoomTransform(st);
+}
+window.resetImageZoom = resetImageZoom;
+
+function stepImageZoom(imgId, delta) {
+  const st = pinchZoomStates[imgId];
+  if (!st) return;
+  const prevScale = st.scale;
+  const nextScale = Math.max(1, Math.min(6, prevScale + delta));
+  const factor = nextScale / (prevScale || 1);
+  st.tx *= factor;
+  st.ty *= factor;
+  st.scale = nextScale;
+  applyPinchZoomTransform(st);
+}
+window.stepImageZoom = stepImageZoom;
+
+function initPinchZoomStage(stageId, imgId, labelId) {
+  const stage = document.getElementById(stageId);
+  const img = document.getElementById(imgId);
+  const labelEl = labelId ? document.getElementById(labelId) : null;
+  if (!stage || !img || stage.dataset.pinchBound === '1') return;
+  stage.dataset.pinchBound = '1';
+
+  const st = {
+    stage,
+    img,
+    labelEl,
+    scale: 1,
+    tx: 0,
+    ty: 0,
+    lastTapTime: 0,
+    lastGestureEndTime: 0
+  };
+  pinchZoomStates[imgId] = st;
+
+  let gesture = {
+    mode: 'none',
+    startDist: 0,
+    startScale: 1,
+    startMidX: 0,
+    startMidY: 0,
+    startTx: 0,
+    startTy: 0,
+    startX: 0,
+    startY: 0,
+    moved: false
+  };
+
+  const getStageRelativePoint = (clientX, clientY) => {
+    const r = stage.getBoundingClientRect();
+    return {
+      x: clientX - (r.left + r.width / 2),
+      y: clientY - (r.top + r.height / 2)
+    };
+  };
+
+  const startPinchFromTouches = (t1, t2) => {
+    const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
+    const mid = getStageRelativePoint((t1.clientX + t2.clientX) / 2, (t1.clientY + t2.clientY) / 2);
+    gesture.mode = 'pinch';
+    gesture.startDist = dist;
+    gesture.startScale = st.scale;
+    gesture.startMidX = mid.x;
+    gesture.startMidY = mid.y;
+    gesture.startTx = st.tx;
+    gesture.startTy = st.ty;
+  };
+
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      gesture.moved = true;
+      startPinchFromTouches(e.touches[0], e.touches[1]);
+    } else if (e.touches.length === 1) {
+      gesture.moved = false;
+      if (st.scale > 1.02) {
+        gesture.mode = 'pan';
+        gesture.startX = e.touches[0].clientX;
+        gesture.startY = e.touches[0].clientY;
+        gesture.startTx = st.tx;
+        gesture.startTy = st.ty;
+      } else {
+        gesture.mode = 'tap';
+        gesture.startX = e.touches[0].clientX;
+        gesture.startY = e.touches[0].clientY;
+      }
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      gesture.moved = true;
+      if (gesture.mode !== 'pinch') {
+        startPinchFromTouches(e.touches[0], e.touches[1]);
+        return;
+      }
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const curDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
+      const nextScale = Math.max(1, Math.min(6, gesture.startScale * (curDist / gesture.startDist)));
+      const curMid = getStageRelativePoint((t1.clientX + t2.clientX) / 2, (t1.clientY + t2.clientY) / 2);
+      const factor = nextScale / (gesture.startScale || 1);
+
+      st.tx = curMid.x - (gesture.startMidX - gesture.startTx) * factor;
+      st.ty = curMid.y - (gesture.startMidY - gesture.startTy) * factor;
+      st.scale = nextScale;
+      applyPinchZoomTransform(st);
+    } else if (e.touches.length === 1 && gesture.mode === 'pan' && st.scale > 1.02) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - gesture.startX;
+      const dy = e.touches[0].clientY - gesture.startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) gesture.moved = true;
+      st.tx = gesture.startTx + dx;
+      st.ty = gesture.startTy + dy;
+      applyPinchZoomTransform(st);
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchend', (e) => {
+    if (gesture.moved) {
+      st.lastGestureEndTime = Date.now();
+    }
+    if (e.touches.length === 1 && gesture.mode === 'pinch') {
+      if (st.scale > 1.02) {
+        gesture.mode = 'pan';
+        gesture.startX = e.touches[0].clientX;
+        gesture.startY = e.touches[0].clientY;
+        gesture.startTx = st.tx;
+        gesture.startTy = st.ty;
+      } else {
+        gesture.mode = 'none';
+      }
+      return;
+    }
+
+    if (e.touches.length === 0) {
+      if (!gesture.moved && e.changedTouches && e.changedTouches.length === 1) {
+        const now = Date.now();
+        if (now - st.lastTapTime < 280) {
+          e.preventDefault();
+          st.lastGestureEndTime = now;
+          st.lastTapTime = 0;
+          if (st.scale > 1.05) {
+            resetImageZoom(imgId);
+          } else {
+            const tapPt = getStageRelativePoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            const targetScale = 2.5;
+            st.scale = targetScale;
+            st.tx = -tapPt.x * (targetScale - 1);
+            st.ty = -tapPt.y * (targetScale - 1);
+            applyPinchZoomTransform(st);
+          }
+        } else {
+          st.lastTapTime = now;
+        }
+      }
+      gesture.mode = 'none';
+    }
+  });
+
+  stage.addEventListener('touchcancel', () => {
+    gesture.mode = 'none';
+  });
+
+  // Mouse wheel & drag pan support for desktop/hybrid devices
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.35 : -0.35;
+    const prevScale = st.scale;
+    const nextScale = Math.max(1, Math.min(6, prevScale + delta));
+    const pt = getStageRelativePoint(e.clientX, e.clientY);
+    const factor = nextScale / (prevScale || 1);
+    st.tx = pt.x - (pt.x - st.tx) * factor;
+    st.ty = pt.y - (pt.y - st.ty) * factor;
+    st.scale = nextScale;
+    applyPinchZoomTransform(st);
+  }, { passive: false });
+
+  let mousePan = null;
+  stage.addEventListener('mousedown', (e) => {
+    if (st.scale <= 1.02 || e.button !== 0) return;
+    e.preventDefault();
+    mousePan = { startX: e.clientX, startY: e.clientY, startTx: st.tx, startTy: st.ty, moved: false };
+    stage.style.cursor = 'grabbing';
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!mousePan) return;
+    const dx = e.clientX - mousePan.startX;
+    const dy = e.clientY - mousePan.startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) mousePan.moved = true;
+    st.tx = mousePan.startTx + dx;
+    st.ty = mousePan.startTy + dy;
+    applyPinchZoomTransform(st);
+  });
+  window.addEventListener('mouseup', () => {
+    if (!mousePan) return;
+    if (mousePan.moved) st.lastGestureEndTime = Date.now();
+    mousePan = null;
+    stage.style.cursor = st.scale > 1 ? 'grab' : 'zoom-in';
+  });
+
+  applyPinchZoomTransform(st);
 }
 
 // ==================== MODAL SELECTS, THEME & COMBOBOXES ====================
@@ -4377,8 +5204,11 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') navigateEditModal(1);
 });
 
-// Keep #mbs_linkedLotBox reactive when billNo changes or #stockEditModal closes
+// Keep #mbs_linkedLotBox reactive when billNo changes or #stockEditModal closes, and bind pinch-to-zoom stages
 document.addEventListener('DOMContentLoaded', () => {
+  initPinchZoomStage('viewerZoomStage', 'viewerImg', 'viewerZoomLabel');
+  initPinchZoomStage('billViewerZoomStage', 'billViewerImg', 'billViewerZoomLabel');
+
   const billInp = document.getElementById('f_billNo');
   if (billInp) {
     billInp.addEventListener('input', () => {
@@ -4668,7 +5498,54 @@ function saveEntryDraft() {
   renderAll();
   updateModalNavControls(targetIdx);
   renderModalStockBillScanBox();
-  showToast('💾 บันทึกร่างลง Local เรียบร้อยแล้ว (แก้ไขต่อได้)');
+  showToast('💾 บันทึกร่างลงเว็บเรียบร้อยแล้ว (แก้ไขต่อได้)');
+}
+
+function saveEntryAndExportExcel() {
+  const idx = Number(document.getElementById('editIndex').value);
+  const recObj = buildRecordFromModalForm(false, idx);
+
+  if (recObj.billNo && typeof findDuplicateBillMatch === 'function') {
+    const match = findDuplicateBillMatch(recObj.billNo, idx, recObj.linkedStockLotId || '');
+    if (match) {
+      openBillSyncModal({
+        mode: 'modal_edit',
+        sourceIdx: idx,
+        skipMissing: false,
+        newRecord: recObj,
+        match,
+        onDone: () => {
+          if (typeof exportToExcel === 'function') exportToExcel();
+        }
+      });
+      return;
+    }
+  }
+
+  pushHistory();
+  let targetIdx = idx;
+  if (idx >= 0) {
+    records[idx] = recObj;
+  } else {
+    records.push(recObj);
+    targetIdx = records.length - 1;
+    document.getElementById('editIndex').value = targetIdx;
+    document.getElementById('modalTitle').textContent = `✏️ แก้ไขรายการ REF-${String(targetIdx + 1).padStart(3, '0')}`;
+  }
+
+  syncEntryBillImageToLinkedLot(recObj);
+  registerTaxonomyFromRecord(recObj);
+  if (typeof syncAIPrompt === 'function') syncAIPrompt();
+  saveState();
+  renderAll();
+  updateModalNavControls(targetIdx);
+  renderModalStockBillScanBox();
+
+  if (typeof exportToExcel === 'function') {
+    exportToExcel();
+  } else {
+    showToast('⚠️ ฟังก์ชันส่งออก Excel ยังไม่พร้อมใช้งาน');
+  }
 }
 
 function saveEntryFromModal(skipMissing) {
@@ -4706,7 +5583,7 @@ function saveEntryFromModal(skipMissing) {
   if (pendingAIQueue.length > 0) {
     processNextAIItem();
   } else {
-    showToast('💾 บันทึกรายการลง Local เรียบร้อยแล้ว');
+    showToast('💾 บันทึกรายการลงเว็บเรียบร้อยแล้ว');
   }
 }
 
@@ -5046,8 +5923,15 @@ function applyMultiEdit() {
   showToast(`✅ แก้ไขพร้อมกัน ${count} เซลล์เรียบร้อยแล้ว`);
 }
 
-// ==================== STORAGE QUOTA GUARD, IMAGE COMPRESSION, CAMERA & VIEWER ====================
+// ==================== STORAGE QUOTA GUARD (WITH INDEXEDDB FALLBACK), IMAGE COMPRESSION, CAMERA & VIEWER ====================
 function getStorageUsageStatus() {
+  if (typeof usingIndexedDBFallback !== 'undefined' && usingIndexedDBFallback) {
+    const payloadBytes = new Blob([typeof createSnapshot === 'function' ? createSnapshot() : '']).size;
+    const maxBytes = 50 * 1024 * 1024;
+    const pct = Math.min(99, Math.round((payloadBytes / maxBytes) * 100));
+    return { totalBytes: payloadBytes, maxBytes, pct, freeBytes: Math.max(0, maxBytes - payloadBytes), usingIndexedDB: true };
+  }
+
   const keys = [
     STORAGE_KEY_RECORDS,
     STORAGE_KEY_USERS,
@@ -5059,7 +5943,7 @@ function getStorageUsageStatus() {
   const maxBytes = 4.5 * 1024 * 1024;
   const pct = Math.min(100, Math.round((totalBytes / maxBytes) * 100));
   const freeBytes = Math.max(0, maxBytes - totalBytes);
-  return { totalBytes, maxBytes, pct, freeBytes };
+  return { totalBytes, maxBytes, pct, freeBytes, usingIndexedDB: false };
 }
 
 function canStoreAdditionalDataUrl(dataUrl, extraBytes = 0) {
@@ -5068,13 +5952,21 @@ function canStoreAdditionalDataUrl(dataUrl, extraBytes = 0) {
   const projectedBytes = status.totalBytes + addBytes;
   const projectedPct = Math.round((projectedBytes / status.maxBytes) * 100);
   const safeLimit = status.maxBytes * 0.97;
+  const hasIndexedDB = typeof window !== 'undefined' && 'indexedDB' in window;
 
-  if (projectedBytes >= safeLimit) {
+  if (status.usingIndexedDB || projectedBytes >= safeLimit) {
+    if (hasIndexedDB) {
+      if (!window._notifiedIdbQuotaAssist) {
+        window._notifiedIdbQuotaAssist = true;
+        showToast('💾 Local Storage เต็ม — ระบบรองรับบันทึกรูปและข้อมูลลง IndexedDB ให้อัตโนมัติ');
+      }
+      return { ok: true, usingIndexedDB: true, projectedPct, status };
+    }
     showToast(`🚨 พื้นที่ localStorage ใกล้เต็มมาก (~${projectedPct}%)! กรุณากด "เซฟเป็น Excel" และ "ส่งออก PDF" แล้วลบรูปเก่าก่อนเพิ่มรูปใหม่`);
     return { ok: false, projectedPct, status };
   }
   if (projectedPct >= 80) {
-    showToast(`⚠️ พื้นที่เก็บข้อมูลถึง ${projectedPct}% แล้ว! แนะนำให้รีบ "เซฟเป็น Excel" และ "ส่งออก PDF" สำรองข้อมูลไว้ทันที`);
+    showToast(`⚠️ พื้นที่ Local Storage ถึง ${projectedPct}% แล้ว (หากเต็มระบบจะสลับลง IndexedDB ให้อัตโนมัติ)`);
   } else if (projectedPct >= 70) {
     showToast(`💡 พื้นที่เก็บข้อมูลถึง ${projectedPct}% แล้ว — แนะนำให้สำรอง Excel / PDF ไว้เป็นระยะ`);
   }
@@ -5082,7 +5974,7 @@ function canStoreAdditionalDataUrl(dataUrl, extraBytes = 0) {
 }
 
 function compressImageFile(file, onDone, options = {}) {
-  const { pct } = getStorageUsageStatus();
+  const { pct, usingIndexedDB } = getStorageUsageStatus();
   const isBill = Boolean(options && options.isBill);
 
   let maxDim;
@@ -5090,24 +5982,24 @@ function compressImageFile(file, onDone, options = {}) {
   if (Number.isFinite(options.maxDim) && options.maxDim > 0) {
     maxDim = options.maxDim;
   } else if (isBill) {
-    maxDim = pct >= 80 ? 900 : (pct >= 65 ? 1100 : 1400);
+    maxDim = (!usingIndexedDB && pct >= 80) ? 900 : ((!usingIndexedDB && pct >= 65) ? 1100 : 1400);
   } else {
-    maxDim = pct >= 80 ? 800 : (pct >= 75 ? 900 : 1000);
+    maxDim = (!usingIndexedDB && pct >= 80) ? 800 : ((!usingIndexedDB && pct >= 75) ? 900 : 1000);
   }
 
   if (Number.isFinite(options.quality) && options.quality > 0 && options.quality <= 1) {
     quality = options.quality;
   } else if (isBill) {
-    quality = pct >= 80 ? 0.65 : (pct >= 65 ? 0.72 : 0.78);
+    quality = (!usingIndexedDB && pct >= 80) ? 0.65 : ((!usingIndexedDB && pct >= 65) ? 0.72 : 0.78);
   } else {
-    quality = pct >= 80 ? 0.65 : (pct >= 75 ? 0.70 : 0.74);
+    quality = (!usingIndexedDB && pct >= 80) ? 0.65 : ((!usingIndexedDB && pct >= 75) ? 0.70 : 0.74);
   }
 
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
-      // Compress image adaptively for bill A4 clarity & localStorage quota safety
+      // Compress image adaptively for bill A4 clarity & storage quota safety
       const canvas = document.createElement('canvas');
       let w = img.width, h = img.height;
       if (w > maxDim || h > maxDim) {
@@ -5169,7 +6061,7 @@ function handleQuickRowPhoto(event, rowIdx) {
     records[rowIdx].rawInput = file.name || `Photo_${new Date().toISOString().split('T')[0]}.jpg`;
     saveState();
     renderAll();
-    showToast('📷 บันทึกรูปถ่ายเอกสารลง Local เรียบร้อยแล้ว');
+    showToast('📷 บันทึกรูปถ่ายเอกสารลงเว็บเรียบร้อยแล้ว');
   }, { isBill });
   event.target.value = '';
 }
@@ -5193,6 +6085,7 @@ function viewSlipImage(idx) {
   const refCode = `REF-${String(idx + 1).padStart(3, '0')}`;
   document.getElementById('viewerCaption').textContent = `หลักฐานอ้างอิง ${refCode} | ${r.vendorCustomer || '-'} (${Number(r.amount).toLocaleString()} บาท)`;
   document.getElementById('viewerImg').src = r.imageData;
+  resetImageZoom('viewerImg');
   document.getElementById('imageViewerModal').classList.remove('hidden');
 }
 </script>
@@ -9363,13 +10256,14 @@ function restoreSnapshotToStockLot(recIdx) {
     });
   }
 
-  // ตัวดูรูปเต็ม
+  // ตัวดูรูปเต็ม (พร้อมรีเซ็ตซูม 2 นิ้วเมื่อเปิดหรือสลับรูป)
   window.openFullImageGalleryViewer = (imgs, start = 0, caption = '', primary = imgs[0]) => {
     if (!imgs.length) return;
     const main = $('viewerImg');
     const strip = box('viewerThumbsStrip', main.parentElement.parentElement);
     const go = i => {
       main.src = imgs[i];
+      if (typeof window.resetImageZoom === 'function') window.resetImageZoom('viewerImg');
       $('viewerCaption').textContent = `${imgs[i] === primary ? '⭐ รูปหลัก | ' : ''}${caption} (${i + 1}/${imgs.length})`;
     };
     thumbs(strip, imgs.length > 1 ? imgs : [], { view: go });
@@ -9540,7 +10434,11 @@ function restoreSnapshotToStockLot(recIdx) {
   const view = i => openFullImageGalleryViewer(draft, i, 'รูปบิลจริง');
   function paint(focus = 0) {
     main.src = draft[focus] || '';
-    main.onclick = () => view(focus);
+    if (typeof window.resetImageZoom === 'function') window.resetImageZoom('billViewerImg');
+    main.onclick = () => {
+      if (typeof window.isImageZoomInteracting === 'function' && window.isImageZoomInteracting('billViewerImg')) return;
+      view(focus);
+    };
     toggle($('billViewerImgWrap'), draft.length);
     toggle($('billViewerEmptyBox'), !draft.length);
     toggle($('bv_copyImgBtn'), draft.length);
@@ -9598,6 +10496,12 @@ function restoreSnapshotToStockLot(recIdx) {
     if (id === 'billViewerModal' && dirty) {
       if (!confirm('ปิดโดยไม่บันทึกการแก้ไขรูปบิลหรือไม่?')) return;
       dirty = false;
+    }
+    if (id === 'imageViewerModal' && typeof window.resetImageZoom === 'function') {
+      window.resetImageZoom('viewerImg');
+    }
+    if (id === 'billViewerModal' && typeof window.resetImageZoom === 'function') {
+      window.resetImageZoom('billViewerImg');
     }
     baseClose(id);
   };
