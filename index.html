@@ -15,6 +15,7 @@
 - [BLOCK:SCRIPT_TABLE_SORT] : เรียงลำดับตารางบัญชีหลังบ้านตามคอลัมน์ พร้อมยืนยันซ้ำและแสดงทิศทาง (ครอบ renderTable1)
 - [BLOCK:SCRIPT_MODAL_AND_IMAGES] : การจัดการหน้าต่างบันทึก/แก้ไขรายการ (รวมรหัสบิล ปุ่มเซฟลง Excel โหมดสแกนบิลสินค้า เชื่อมล็อตสต็อก/ตรวจแก้บิลก่อนออก QR/เซตปุ่มโหลด A4 JPG/PDF กล่องสรุปผลนับสต็อก และการคงค่า stockScanSnapshot/linkedStockLotId) รองรับหลายรูปบิลดิบ (billImages[]) ใน entryModal คอลัมน์เสริม การบีบอัดรูปภาพสลิป การอนุญาตโควตา IndexedDB และตัวดูรูปซูม 2 นิ้ว (Pinch-to-Zoom + Pan)
 - [BLOCK:SCRIPT_EXCEL_AND_PDF] : ระบบนำเข้า/ส่งออกไฟล์ Excel (รวมชีตสต็อกและ Frame_Color) พร้อมชีต AI Guide และระบบส่งออก PDF รวมหลักฐานสลิป
+- [BLOCK:SCRIPT_EXCEL_IMAGES] : โหลด JSZip และ exportToExcel/importFromExcel ตัวที่ใช้งานจริง ฝังและโหลดรูปหลักฐานใน Excel (ใช้ exportToExcel เดิมสร้างชีตหลัก)
 - [BLOCK:SCRIPT_STOCK_MANAGEMENT] : ระบบจัดการสต็อก ตัวกลางตรวจแก้บิลและลิสต์สินค้าก่อนออก QR การแตก QR รายหน่วย ตัวเรนเดอร์แผ่น A4 3 ช่วง (รูปบิลดิบจริงหรือแผ่นแจ้งเตือนไม่มีรูปพร้อมเลขบิล -> ลิสต์รายการแบ่งหลายแผ่น -> แผ่น QR ไม่เกิน 9 ช่อง เว้นที่สก๊อตเทปด้านบน) ใช้ร่วมกับ Export รูป A4 และ PDF แยกตามบิล (ห้ามปนข้ามบิล) จัดการหลายรูปบิลใน stockEditModal/billViewerModal ก๊อปปี้รูปบิลเข้า Clipboard สแกนหลาย QR ในหลายรูป คัดแยกซ้ำ เทียบนับจริง หน้าสแกนแสดงยอดรวมโกดัง+ส่งประกอบ และบันทึกยอด 0 ชิ้นได้เมื่อยืนยัน ลิงก์รูปบิลจริง ดันเข้าบัญชีหลังบ้านภายหลัง บันทึกผลนับแบบ Snapshot และกู้ Snapshot เป็นล็อตสต็อก
 - [BLOCK:SCRIPT_MULTI_IMAGE_GALLERY] : ระบบจัดการแกลเลอรีหลายรูปในหน้าต่างแก้ไข/ดูสลิป/ดูบิลจริง และตัวดูรูปเต็มพร้อมรีเซ็ตซูม 2 นิ้ว
 [/TOC] -->
@@ -6351,6 +6352,397 @@ function exportEvidencePDF() {
 }
 </script>
 <!-- [/BLOCK:SCRIPT_EXCEL_AND_PDF] -->
+
+<!-- [BLOCK:SCRIPT_EXCEL_IMAGES] -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+// ==================== EXCEL WITH EVIDENCE IMAGES (overrides exportToExcel / importFromExcel) ====================
+const XI_SHEET_MAIN = '1_บัญชีหลังบ้าน';
+const XI_SHEET_IMG = '5_รูปหลักฐาน_Evidence_Images';
+const XI_SHEET_CHUNK = '5_คลังรูปภาพสำรอง_Chunks';
+const XI_FILE = 'เซฟของโปรแกรมบัญชีร้าน.xlsx';
+const XI_NS_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const XI_NS_PKG = 'http://schemas.openxmlformats.org/package/2006/relationships';
+
+// Reuse the original sheet 1-4 builder, but capture the workbook instead of downloading it
+const xiOriginalExport = exportToExcel;
+function xiBuildBaseWorkbook() {
+  const keepWrite = XLSX.writeFile;
+  const keepToast = showToast;
+  const keepDirty = typeof setExcelDirty === 'function' ? setExcelDirty : null;
+  let wb = null;
+  try {
+    XLSX.writeFile = book => { wb = book; };
+    showToast = () => {};
+    if (keepDirty) setExcelDirty = () => {};
+    xiOriginalExport();
+  } finally {
+    XLSX.writeFile = keepWrite;
+    showToast = keepToast;
+    if (keepDirty) setExcelDirty = keepDirty;
+  }
+  return wb;
+}
+
+function xiCollectEntries() {
+  const list = [];
+  records.forEach((r, i) => {
+    collectUniqueBillImages(r.billImages, r.imageData).forEach((url, n) => list.push({
+      url,
+      meta: { Source_Type: 'record', Row_Index: i, Ref_ID: `REF-${String(i + 1).padStart(3, '0')}`, Bill_No: r.billNo || '', Lot_ID: r.linkedStockLotId || '', Image_Order: n + 1, Is_Primary: n === 0 ? 'ใช่' : '' }
+    }));
+  });
+  (stockLots || []).forEach((lot, i) => {
+    collectUniqueBillImages(lot.billImages, lot.billImageData).forEach((url, n) => list.push({
+      url,
+      meta: { Source_Type: 'stockLot', Row_Index: i, Ref_ID: lot.id, Bill_No: lot.billNo || '', Lot_ID: lot.id, Image_Order: n + 1, Is_Primary: n === 0 ? 'ใช่' : '' }
+    }));
+  });
+  return list;
+}
+
+function xiPrepareImage(url) {
+  return new Promise(resolve => {
+    if (!/^data:image\//i.test(url)) return resolve(null);
+    const img = new Image();
+    img.onload = () => {
+      let data = url;
+      let m = data.match(/^data:image\/(jpeg|jpg|png|gif);base64,/i);
+      if (!m) {
+        const cv = document.createElement('canvas');
+        cv.width = img.naturalWidth;
+        cv.height = img.naturalHeight;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0);
+        data = cv.toDataURL('image/jpeg', 0.9);
+        m = data.match(/^data:image\/(jpeg);base64,/i);
+      }
+      if (!m) return resolve(null);
+      const scale = Math.min(120 / img.naturalWidth, 104 / img.naturalHeight);
+      resolve({
+        ext: m[1].toLowerCase().replace('jpg', 'jpeg'),
+        base64: data.slice(m[0].length),
+        cx: Math.max(1, Math.round(img.naturalWidth * scale)) * 9525,
+        cy: Math.max(1, Math.round(img.naturalHeight * scale)) * 9525
+      });
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+function xiParse(text) {
+  return new DOMParser().parseFromString(text, 'application/xml');
+}
+
+function xiTags(node, name) {
+  return Array.from(node.getElementsByTagNameNS('*', name));
+}
+
+function xiResolve(fromPath, target) {
+  if (target.startsWith('/')) return target.slice(1);
+  const parts = fromPath.split('/').slice(0, -1);
+  target.split('/').forEach(p => {
+    if (p === '..') parts.pop();
+    else if (p !== '.') parts.push(p);
+  });
+  return parts.join('/');
+}
+
+function xiRelsPath(path) {
+  return path.replace(/([^/]+)$/, '_rels/$1.rels');
+}
+
+async function xiReadRels(zip, path) {
+  const file = zip.file(xiRelsPath(path));
+  if (!file) return [];
+  return xiTags(xiParse(await file.async('string')), 'Relationship').map(r => ({
+    id: r.getAttribute('Id'),
+    type: r.getAttribute('Type') || '',
+    path: xiResolve(path, r.getAttribute('Target') || '')
+  }));
+}
+
+async function xiSheetPath(zip, sheetName) {
+  const book = xiParse(await zip.file('xl/workbook.xml').async('string'));
+  const sheet = xiTags(book, 'sheet').find(s => s.getAttribute('name') === sheetName);
+  if (!sheet) return '';
+  const rid = sheet.getAttributeNS(XI_NS_REL, 'id');
+  const rel = (await xiReadRels(zip, 'xl/workbook.xml')).find(r => r.id === rid);
+  return rel ? rel.path : '';
+}
+
+async function xiAddDrawing(zip, sheetName, number, col, placements) {
+  if (!placements.length) return;
+  const sheetPath = await xiSheetPath(zip, sheetName);
+  if (!sheetPath) throw new Error('ไม่พบชีต ' + sheetName);
+
+  const rids = new Map();
+  const anchors = placements.map((p, i) => {
+    if (!rids.has(p.pic.file)) rids.set(p.pic.file, 'rIdImg' + (rids.size + 1));
+    return `<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>${p.row}</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="${p.pic.cx}" cy="${p.pic.cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 1}" name="Picture ${i + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rids.get(p.pic.file)}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${p.pic.cx}" cy="${p.pic.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+  }).join('');
+
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  zip.file(`xl/drawings/drawing${number}.xml`, `${head}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${XI_NS_REL}">${anchors}</xdr:wsDr>`);
+  const imageRels = Array.from(rids, ([file, id]) => `<Relationship Id="${id}" Type="${XI_NS_REL}/image" Target="../media/${file}"/>`).join('');
+  zip.file(`xl/drawings/_rels/drawing${number}.xml.rels`, `${head}<Relationships xmlns="${XI_NS_PKG}">${imageRels}</Relationships>`);
+
+  const relsPath = xiRelsPath(sheetPath);
+  let rels = zip.file(relsPath) ? await zip.file(relsPath).async('string') : `${head}<Relationships xmlns="${XI_NS_PKG}"></Relationships>`;
+  rels = rels.replace(/<Relationships([^>]*?)\/>/, '<Relationships$1></Relationships>');
+  zip.file(relsPath, rels.replace('</Relationships>', `<Relationship Id="rIdXiDraw" Type="${XI_NS_REL}/drawing" Target="/xl/drawings/drawing${number}.xml"/></Relationships>`));
+
+  let xml = await zip.file(sheetPath).async('string');
+  if (!xml.includes('xmlns:r=')) xml = xml.replace('<worksheet', `<worksheet xmlns:r="${XI_NS_REL}"`);
+  zip.file(sheetPath, xml.replace('</worksheet>', '<drawing r:id="rIdXiDraw"/></worksheet>'));
+
+  let types = await zip.file('[Content_Types].xml').async('string');
+  let extra = '';
+  ['jpeg', 'png', 'gif'].forEach(ext => {
+    if (!new RegExp(`Extension="${ext}"`, 'i').test(types)) extra += `<Default Extension="${ext}" ContentType="image/${ext}"/>`;
+  });
+  extra += `<Override PartName="/xl/drawings/drawing${number}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`;
+  zip.file('[Content_Types].xml', types.replace('</Types>', extra + '</Types>'));
+}
+
+exportToExcel = async function () {
+  try {
+    const wb = xiBuildBaseWorkbook();
+    if (!wb) throw new Error('สร้างข้อมูล Excel ไม่สำเร็จ');
+    const entries = xiCollectEntries();
+    const useZip = typeof JSZip !== 'undefined';
+    let failed = 0;
+
+    const ws1 = wb.Sheets[XI_SHEET_MAIN];
+    let previewCol = 0;
+    if (records.length) {
+      previewCol = XLSX.utils.decode_range(ws1['!ref']).e.c + 1;
+      const counts = records.map(r => collectUniqueBillImages(r.billImages, r.imageData).length);
+      XLSX.utils.sheet_add_aoa(ws1,
+        [['Image_Preview (รูปหลักฐาน)', 'Image_Count (จำนวนรูป)'], ...counts.map(n => ['', n])],
+        { origin: { r: 0, c: previewCol } });
+      ws1['!cols'] = Array.from({ length: previewCol + 2 }, (_, c) => ({ wch: c === previewCol ? 19 : 18 }));
+      if (useZip) ws1['!rows'] = [{}, ...counts.map(n => n ? { hpt: 84 } : {})];
+    }
+
+    if (entries.length && useZip) {
+      const ws5 = XLSX.utils.json_to_sheet(entries.map(e => ({ ...e.meta, Image_File: '', Image_Preview: '' })));
+      ws5['!cols'] = Array.from({ length: 9 }, (_, c) => ({ wch: c === 8 ? 19 : 14 }));
+      ws5['!rows'] = [{}, ...entries.map(() => ({ hpt: 84 }))];
+
+      const pics = new Map();
+      for (const e of entries) {
+        if (pics.has(e.url)) continue;
+        const pic = await xiPrepareImage(e.url);
+        if (pic) pic.file = `evidence_${pics.size + 1}.${pic.ext === 'jpeg' ? 'jpg' : pic.ext}`;
+        else failed++;
+        pics.set(e.url, pic);
+      }
+      entries.forEach((e, i) => {
+        const pic = pics.get(e.url);
+        XLSX.utils.sheet_add_aoa(ws5, [[pic ? pic.file : 'อ่านรูปไม่ได้']], { origin: { r: i + 1, c: 7 } });
+      });
+      XLSX.utils.book_append_sheet(wb, ws5, XI_SHEET_IMG);
+
+      const zip = await JSZip.loadAsync(XLSX.write(wb, { bookType: 'xlsx', type: 'array' }));
+      pics.forEach(pic => { if (pic) zip.file('xl/media/' + pic.file, pic.base64, { base64: true }); });
+
+      await xiAddDrawing(zip, XI_SHEET_MAIN, 1, previewCol, entries
+        .filter(e => e.meta.Source_Type === 'record' && e.meta.Image_Order === 1 && pics.get(e.url))
+        .map(e => ({ row: e.meta.Row_Index + 1, pic: pics.get(e.url) })));
+      await xiAddDrawing(zip, XI_SHEET_IMG, 2, 8, entries
+        .map((e, i) => ({ row: i + 1, pic: pics.get(e.url) }))
+        .filter(p => p.pic));
+
+      const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = XI_FILE;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    } else {
+      if (entries.length) {
+        const rows = [];
+        entries.forEach(e => {
+          for (let i = 0; i * 28000 < e.url.length; i++) {
+            rows.push({ ...e.meta, Chunk_No: i + 1, Chunk_Data: e.url.slice(i * 28000, (i + 1) * 28000) });
+          }
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), XI_SHEET_CHUNK);
+      }
+      XLSX.writeFile(wb, XI_FILE);
+    }
+
+    if (failed) {
+      alert(`⚠️ บันทึกไฟล์แล้ว แต่มี ${failed} รูปที่อ่านไม่ได้และไม่ได้ฝังลง Excel กรุณาตรวจรูปในรายการก่อนลบข้อมูลในเครื่อง`);
+    } else {
+      if (typeof setExcelDirty === 'function') setExcelDirty(false);
+      const note = entries.length && !useZip ? ' (โหมดสำรอง: รูปเก็บเป็นข้อความ)' : '';
+      showToast(`💾 ดาวน์โหลด Excel พร้อมรูป ${entries.length} รูปแล้ว${note}`);
+    }
+  } catch (err) {
+    alert('❌ เซฟ Excel ไม่สำเร็จ: ' + err.message);
+  }
+};
+
+async function xiReadAnchors(zip, sheetName) {
+  const sheetPath = await xiSheetPath(zip, sheetName);
+  if (!sheetPath) return [];
+  const out = [];
+  const drawings = (await xiReadRels(zip, sheetPath)).filter(r => r.type.endsWith('/drawing'));
+  for (const d of drawings) {
+    const rels = await xiReadRels(zip, d.path);
+    const doc = xiParse(await zip.file(d.path).async('string'));
+    for (const anchor of [...xiTags(doc, 'oneCellAnchor'), ...xiTags(doc, 'twoCellAnchor')]) {
+      const from = xiTags(anchor, 'from')[0];
+      const blip = xiTags(anchor, 'blip')[0];
+      if (!from || !blip) continue;
+      const rel = rels.find(r => r.id === blip.getAttributeNS(XI_NS_REL, 'embed'));
+      const media = rel && zip.file(rel.path);
+      if (!media) continue;
+      const ext = rel.path.split('.').pop().toLowerCase();
+      const mime = ext === 'jpg' ? 'jpeg' : ext;
+      out.push({
+        row: Number(xiTags(from, 'row')[0].textContent),
+        url: `data:image/${mime};base64,${await media.async('base64')}`
+      });
+    }
+  }
+  return out;
+}
+
+async function xiReadImages(buffer, wb, rows) {
+  const ws5 = wb.Sheets[XI_SHEET_IMG];
+  const chunkWs = wb.Sheets[XI_SHEET_CHUNK];
+
+  if (chunkWs) {
+    const groups = new Map();
+    XLSX.utils.sheet_to_json(chunkWs).forEach(c => {
+      const key = [c.Source_Type, c.Ref_ID, c.Row_Index, c.Image_Order].join('|');
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(c);
+    });
+    return Array.from(groups.values(), parts => {
+      parts.sort((a, b) => a.Chunk_No - b.Chunk_No);
+      return { ...parts[0], url: parts.map(p => p.Chunk_Data).join('') };
+    });
+  }
+
+  if (typeof JSZip === 'undefined') {
+    if (ws5) throw new Error('โหลดตัวอ่านรูป (JSZip) ไม่ได้ กรุณาต่ออินเทอร์เน็ตแล้วเปิดหน้าใหม่ ข้อมูลเดิมยังไม่ถูกเปลี่ยน');
+    return [];
+  }
+
+  const zip = await JSZip.loadAsync(buffer);
+  if (ws5) {
+    const meta = new Map(XLSX.utils.sheet_to_json(ws5).map(m => [m.__rowNum__, m]));
+    return (await xiReadAnchors(zip, XI_SHEET_IMG))
+      .filter(a => meta.has(a.row))
+      .map(a => ({ ...meta.get(a.row), url: a.url }));
+  }
+  return (await xiReadAnchors(zip, wb.SheetNames[0])).map(a => {
+    const i = rows.findIndex(r => r.__rowNum__ === a.row);
+    return { Source_Type: 'record', Row_Index: i, Image_Order: 1, url: a.url };
+  });
+}
+
+function xiRowToRecord(row) {
+  const text = v => (v === undefined || v === null) ? '' : String(v).trim();
+  const customData = {};
+  Object.keys(row).forEach(k => {
+    if (k.startsWith('Extra_')) {
+      const col = k.slice(6);
+      if (!customColumns.includes(col)) customColumns.push(col);
+      customData[col] = row[k];
+    }
+  });
+  const type = text(row['E_Type (ประเภท)']) || 'รายจ่าย';
+  const raw = row['A_Raw_Input (ไฟล์หลักฐาน)'] || '';
+  const rec = {
+    rawInput: raw === '-' ? '' : raw,
+    imageData: '',
+    recordedDate: row['B_Recorded_Date (วันที่ลงบัญชี)'] || '',
+    recordedBy: row['C_Recorded_By (ผู้นำเข้าข้อมูล)'] || activeUser,
+    transactionDate: row['D_Transaction_Date (วันที่เกิดรายการ)'] || '',
+    billNo: text(row['Bill_No (รหัสบิล)'] ?? row['รหัสบิล']),
+    type,
+    category: row['F_Category (หมวดหมู่)'] || '',
+    vendorCustomer: row['G_Vendor_Customer (คู่ค้า)'] || '',
+    description: row['H_Description (รายละเอียด)'] || '',
+    amount: Number(row['I_Amount (ยอดเงินสุทธิ)']) || 0,
+    evidenceStatus: text(row['J_Evidence_Status (ความสมบูรณ์ของบิล)']) || (type === '-' ? '-' : 'มีใบเสร็จ'),
+    verified: text(row['M_Verified (ตรวจทานแล้ว)']) || ((type === 'รายรับ' || type === 'ตรวจนับสต๊อก') ? 'ไม่ต้องมีเอกสาร' : 'รอตรวจ'),
+    customData
+  };
+  calculateTaxColumns(rec);
+  return rec;
+}
+
+importFromExcel = async function (event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const wb = XLSX.read(new Uint8Array(buffer), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+    if (rows.length === 0) {
+      alert('ไม่พบข้อมูลในไฟล์ Excel');
+      return;
+    }
+    const images = await xiReadImages(buffer, wb, rows);
+    images.sort((a, b) => (Number(a.Image_Order) || 0) - (Number(b.Image_Order) || 0));
+
+    pushHistory();
+    const imported = rows.map(xiRowToRecord);
+    const refIndex = new Map();
+    rows.forEach((r, i) => refIndex.set(r['Ref_ID (รหัสอ้างอิงPDF)'], i));
+
+    const loaded = new Set();
+    let lotsChanged = false;
+    images.forEach(img => {
+      if (img.Source_Type === 'record') {
+        const i = refIndex.has(img.Ref_ID) ? refIndex.get(img.Ref_ID) : Number(img.Row_Index);
+        const rec = imported[i];
+        if (!rec) return;
+        rec.billImages = collectUniqueBillImages(rec.billImages, img.url);
+        rec.imageData = rec.billImages[0];
+        if (img.Lot_ID) rec.linkedStockLotId = img.Lot_ID;
+        loaded.add(img.url);
+      } else {
+        const bill = String(img.Bill_No || '').trim();
+        const lot = (stockLots || []).find(l => l.id === img.Lot_ID) ||
+          (bill && bill !== '-' ? (stockLots || []).find(l => String(l.billNo || '').trim() === bill) : null);
+        if (!lot) return;
+        lot.billImages = collectUniqueBillImages(lot.billImages, lot.billImageData, img.url);
+        lot.billImageData = lot.billImages[0];
+        lotsChanged = true;
+        loaded.add(img.url);
+      }
+    });
+
+    const isReplace = confirm(`พบข้อมูล ${imported.length} รายการ และรูป ${loaded.size} รูปใน Excel ต้องการนำมาแทนที่ข้อมูลเดิม (กด ตกลง) หรือ ต่อท้ายข้อมูลเดิม (กด ยกเลิก)?`);
+    records = isReplace ? imported : records.concat(imported);
+
+    syncTaxonomyFromAllRecords();
+    if (typeof syncAIPrompt === 'function') syncAIPrompt();
+    saveState({ markExcelDirty: !isReplace });
+    if (isReplace && typeof setExcelDirty === 'function') setExcelDirty(false);
+    renderAll();
+    if (lotsChanged && typeof renderStockPage === 'function') renderStockPage();
+    showToast(`📂 โหลด ${imported.length} รายการ พร้อมรูป ${loaded.size} รูปแล้ว`);
+  } catch (err) {
+    alert('เกิดข้อผิดพลาดในการอ่านไฟล์ Excel: ' + err.message);
+  }
+};
+</script>
+<!-- [/BLOCK:SCRIPT_EXCEL_IMAGES] -->
 
 <!-- [BLOCK:SCRIPT_STOCK_MANAGEMENT] -->
 <script>
